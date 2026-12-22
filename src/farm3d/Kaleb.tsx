@@ -17,7 +17,7 @@ const INSET = 1.0;
  */
 export function Kaleb({ pen, working }: { pen: Rect; working: boolean }) {
   const root = useRef<Group>(null);
-  const motion = useRef<Motion>({ phase: 0, walk: 0, hop: 0, mood: 'calm', seed: 0.42, rest: 0, run: 0 });
+  const motion = useRef<Motion>({ phase: 0, walk: 0, hop: 0, mood: 'calm', seed: 0.42, rest: 0, run: 0, look: 0 });
   const lap = useRef(0);
   const w = pen.w - INSET * 2;
   const d = pen.d - INSET * 2;

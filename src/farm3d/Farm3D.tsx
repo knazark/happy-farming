@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Canvas } from '@react-three/fiber';
+import { PointerWatch } from './PointerWatch';
 import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { useGame } from '../state/GameContext';
 import { getPerPlotUnlockInfo } from '../engine/economy';
@@ -194,6 +195,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
             gl.domElement.addEventListener('webglcontextlost', () => onUnavailable?.(), { once: true });
           }}
         >
+          <PointerWatch />
           <Scene layout={layout} zoom={view.zoom} target={target} palette={palette} season={state.season} night={night}>
             {state.plots.map((plot, i) => {
               const [x, z] = plotPosition(i, layout);

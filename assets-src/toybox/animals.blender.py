@@ -72,10 +72,10 @@ ANIMALS = {
         tail=dict(kind="pom", color=WHITE),
     ),
     "cat": dict(
-        kind="quad", body=(0.27, 0.42, 0.27), body_z=0.50, head=0.33, head_at=(0, -0.42, 0.82),
-        coat=(0.96, 0.60, 0.18), leg=0.24, leg_r=0.075, leg_xy=(0.15, 0.27), foot=CREAM,
+        kind="quad", body=(0.29, 0.42, 0.29), body_z=0.50, head=0.37, head_at=(0, -0.42, 0.84),
+        coat=(0.96, 0.60, 0.18), leg=0.24, leg_r=0.10, leg_xy=(0.16, 0.27), foot=CREAM,
         snout=dict(at=(0, -0.29, -0.10), r=(0.13, 0.08, 0.09), color=CREAM), nose=PINK,
-        ears=dict(kind="cone", color=(0.96, 0.60, 0.18)), tail=dict(kind="long", color=(0.96, 0.60, 0.18), up=True),
+        ears=dict(kind="cone", color=(0.96, 0.60, 0.18), size=1.5, inner=PINK), tail=dict(kind="long", color=(0.96, 0.60, 0.18), up=True),
         patches=[((0, 0.15, 0.78), 0.16), ((0, 0.40, 0.72), 0.13)], patch_color=(0.80, 0.42, 0.10),
     ),
     "dog": dict(
@@ -287,7 +287,10 @@ def build(name, spec):
         P.ball(H + Vector((-0.05, -hr * 0.1, hr * 0.98)), (0.15, 0.17, 0.12), spec["mane"], "head")
     if "ears" in spec and spec["ears"].get("kind") == "cone":
         for sx, tag in ((1, "L"), (-1, "R")):
-            P.cone(H + Vector((sx * hr * 0.55, hr * 0.05, hr * 0.92)), hr * 0.30, 0.02, hr * 0.62, spec["ears"]["color"], "ear." + tag, rot=(0, sx * 0.3, 0))
+            k = spec["ears"].get("size", 1.0)
+            P.cone(H + Vector((sx * hr * 0.55, hr * 0.05, hr * (0.92 + (k - 1) * 0.22))), hr * 0.30 * k, 0.02, hr * 0.62 * k, spec["ears"]["color"], "ear." + tag, rot=(0, sx * 0.3, 0))
+            if "inner" in spec["ears"]:
+                P.cone(H + Vector((sx * hr * 0.55, -hr * 0.06 * k, hr * (0.90 + (k - 1) * 0.22))), hr * 0.18 * k, 0.01, hr * 0.44 * k, spec["ears"]["inner"], "ear." + tag, rot=(0, sx * 0.3, 0))
     elif "ears" in spec:
         e = spec["ears"]
         for sx, tag in ((1, "L"), (-1, "R")):

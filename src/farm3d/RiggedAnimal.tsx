@@ -2,13 +2,17 @@ import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { Color, type AnimationAction, type Group, type Mesh, type MeshStandardMaterial } from 'three';
+import { Color, Quaternion, Vector3, type AnimationAction, type Group, type Mesh, type MeshStandardMaterial } from 'three';
 import type { Motion } from './Critter';
 import { feeding } from './critters';
 import { damp } from './motion';
 import { outlineMaterial, texturedMaterial, toyMaterial } from './style';
 
 const WHITE = new Color('#ffffff');
+const UP = new Vector3(0, 1, 0);
+const turn = new Quaternion();
+const parentWorld = new Quaternion();
+const rootWorld = new Quaternion();
 
 /** What the animal can be doing, and the clip names different packs use for it. */
 const CLIP_NAMES = {
@@ -103,6 +107,17 @@ export function RiggedAnimal({ url, motion, head = 1 }: { url: string; motion: R
     /* eslint-enable react-hooks/immutability */
     // The clips never scale the head, so its size is ours to set (after the mixer has run this frame).
     headBone?.scale.setScalar(head);
+    // Looking at something: turn the head about the animal's own up axis, on top of whatever the clip does.
+    const look = m.look * (1 - m.walk) * (1 - eat.current);
+    if (headBone?.parent && group.current && Math.abs(look) > 0.002) {
+      // head = parent⁻¹ · root · turn · root⁻¹ · parent · head, all in world terms
+      headBone.parent.getWorldQuaternion(parentWorld);
+      group.current.getWorldQuaternion(rootWorld);
+      turn.setFromAxisAngle(UP, look);
+      turn.premultiply(rootWorld).multiply(rootWorld.invert());
+      turn.multiply(parentWorld).premultiply(rootWorld.copy(parentWorld).invert());
+      headBone.quaternion.premultiply(turn);
+    }
   });
 
   return (

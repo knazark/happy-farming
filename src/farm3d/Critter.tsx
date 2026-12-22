@@ -17,6 +17,8 @@ export type Motion = {
   mood: 'calm' | 'ready' | 'hungry';
   /** Per-animal offset so no two move in step. */
   seed: number;
+  /** Head turn towards whatever caught its eye, radians, already smoothed. */
+  look: number;
   /** 0 on its feet .. 1 settled down (lying, or sitting for those that sit). */
   rest: number;
   /** 0 walking .. 1 running. */

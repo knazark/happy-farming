@@ -15,6 +15,8 @@ import { Critter, type Motion } from './Critter';
 import { CRITTERS, stepPhase } from './critters';
 import { Label } from './Label';
 import { damp } from './motion';
+import { herd, pushApart, type Body } from './herd';
+import { attention, cheerDelay, lookYaw, petted } from './attention';
 
 const WALK_SPEED = 0.55;
 const TIP_MS = 3000;
@@ -44,7 +46,15 @@ export function Animal3D({ slot, status, grown = 1, pen, start, rigged = true, o
   const target = useRef<[number, number]>(start);
   const pause = useRef(0);
   const speed = useRef(0);
-  const motion = useRef<Motion>({ phase: 0, walk: 0, hop: 0, mood: 'calm', seed: Math.abs(start[0] * 0.37 + start[1] * 0.61) % 1, rest: 0, run: 0 });
+  const motion = useRef<Motion>({ phase: 0, walk: 0, hop: 0, mood: 'calm', seed: Math.abs(start[0] * 0.37 + start[1] * 0.61) % 1, rest: 0, run: 0, look: 0 });
+  const self = useRef<Body>({ x: start[0], z: start[1], r: 0.4, seed: 0 });
+  useEffect(() => {
+    const me = self.current;
+    herd.add(me);
+    return () => { herd.delete(me); };
+  }, []);
+  const seenTap = useRef(attention.tapAt);
+  const cheerAt = useRef(0);
   const resting = useRef(false);
   const lean = useRef(0);
   const fast = plan.kind === 'quad' && !!plan.fast;
@@ -71,6 +81,24 @@ export function Animal3D({ slot, status, grown = 1, pen, start, rigged = true, o
     const halfD = Math.max(0.1, pen.d / 2 - inset);
     g.position.x = MathUtils.clamp(g.position.x, pen.cx - halfW, pen.cx + halfW);
     g.position.z = MathUtils.clamp(g.position.z, pen.cz - halfD, pen.cz + halfD);
+
+    // Nobody stands inside anybody else: ease out of a neighbour's space.
+    const me = self.current;
+    me.r = scale * 0.5;
+    me.seed = m.seed;
+    me.x = g.position.x;
+    me.z = g.position.z;
+    const [pushX, pushZ] = fixed ? [0, 0] : pushApart(me, herd);
+    const crowded = pushX !== 0 || pushZ !== 0;
+    if (crowded) {
+      const ease = Math.min(1, dt * 6);
+      g.position.x += pushX * ease;
+      g.position.z += pushZ * ease;
+      // Where it was heading is taken: stop here instead of shoving.
+      if (Math.hypot(target.current[0] - g.position.x, target.current[1] - g.position.z) < me.r * 3) {
+        target.current = [g.position.x, g.position.z];
+      }
+    }
 
     const dx = target.current[0] - g.position.x;
     const dz = target.current[1] - g.position.z;
@@ -124,6 +152,22 @@ export function Animal3D({ slot, status, grown = 1, pen, start, rigged = true, o
     const settled = !walking && !waiting && resting.current && pause.current > 1 && m.hop === 0;
     m.rest = damp(m.rest, settled ? 1 : 0, 3.5, dt);
 
+    // Curious: the head follows the player's pointer, or whoever was just petted.
+    const nowMs = performance.now();
+    const eye = nowMs < attention.until && !fixed ? lookYaw(g.position.x, g.position.z, g.rotation.y, attention.x, attention.z) : 0;
+    m.look = damp(m.look, eye, 5, dt);
+    // Joy spreads: when a neighbour is petted, this one jumps too, a beat later the further it is.
+    if (attention.tapAt !== seenTap.current) {
+      seenTap.current = attention.tapAt;
+      const wait = fixed ? null : cheerDelay(Math.hypot(attention.tapX - g.position.x, attention.tapZ - g.position.z));
+      cheerAt.current = wait === null ? 0 : attention.tapAt + wait * 1000;
+    }
+    if (cheerAt.current && nowMs >= cheerAt.current) {
+      cheerAt.current = 0;
+      if (m.hop === 0) m.hop = 1;
+      resting.current = false;
+    }
+
     // A tap makes it jump: stretch on the way up, squash on landing. Ready animals bounce on the spot.
     const air = Math.sin(m.hop * Math.PI);
     const eager = status.kind === 'ready' && !fixed ? Math.abs(Math.sin(t * 4 + m.seed * 6)) * 0.12 * scale : 0;
@@ -141,6 +185,10 @@ export function Animal3D({ slot, status, grown = 1, pen, start, rigged = true, o
         e.stopPropagation();
         motion.current.hop = 1;
         resting.current = false;
+        if (root.current) {
+          petted(root.current.position.x, root.current.position.z, performance.now());
+          seenTap.current = attention.tapAt; // its own jump is already under way
+        }
         if (status.kind === 'producing') setTip(true);
         onClick();
       }}
