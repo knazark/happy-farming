@@ -428,7 +428,8 @@ export function Farmstead({ layout, palette, season, night }: { layout: FarmLayo
   const doorX = d.house[0] - 1.1;
   const doorZ = d.house[1] + 3.2;
   const fieldEdgeZ = field.cz - field.d / 2 - 0.5;
-  const steps = Math.max(1, Math.round((fieldEdgeZ - doorZ) / 0.75));
+  // None when the porch already reaches the field: a stone there lay half inside the field's border and flickered.
+  const steps = Math.max(0, Math.floor((fieldEdgeZ - doorZ) / 0.75));
 
   return (
     <>

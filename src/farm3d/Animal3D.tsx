@@ -93,6 +93,12 @@ export function Animal3D({ slot, status, grown = 1, pen, start, rigged = true, o
       m.phase = stepPhase(m.phase, step, stride);
     } else {
       speed.current = damp(speed.current, 0, 6, dt);
+      // One that is waiting for you turns its face to you (the camera looks from +x, +z).
+      if (waiting && !fixed) {
+        let turn = Math.PI / 4 - g.rotation.y;
+        turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+        g.rotation.y += turn * (1 - Math.exp(-dt * 3));
+      }
       if (!fixed && !waiting) {
         if (pause.current <= 0) {
           // Young ones barely stop, never settle down, and now and then jump for joy.

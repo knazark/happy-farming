@@ -258,9 +258,9 @@ def build(name, spec):
     hx = hr * 0.5
     eye_y, eye_z = H.y - hr * 0.76, H.z + hr * 0.08
     for sx in (1, -1):
-        P.ball((sx * hx, eye_y, eye_z), (hr * 0.2, hr * 0.17, hr * 0.23), EYE, "head")
-        P.ball((sx * hx + hr * 0.07, eye_y - hr * 0.15, eye_z + hr * 0.1), hr * 0.075, (1, 1, 1), "head")
-        P.ball((sx * hx - hr * 0.06, eye_y - hr * 0.15, eye_z - hr * 0.08), hr * 0.035, (1, 1, 1), "head")
+        P.ball((sx * hx, eye_y, eye_z), (hr * 0.2, hr * 0.17, hr * 0.23), EYE, "eyes")
+        P.ball((sx * hx + hr * 0.07, eye_y - hr * 0.15, eye_z + hr * 0.1), hr * 0.075, (1, 1, 1), "eyes")
+        P.ball((sx * hx - hr * 0.06, eye_y - hr * 0.15, eye_z - hr * 0.08), hr * 0.035, (1, 1, 1), "eyes")
         P.ball((sx * hr * 0.74, H.y - hr * 0.5, H.z - hr * 0.26), (hr * 0.17, hr * 0.07, hr * 0.12), BLUSH, "head")
     if "snout" in spec:
         s = spec["snout"]; S = H + Vector(s["at"])
@@ -361,6 +361,8 @@ def build(name, spec):
     bone("body", (0, 0, leg), (0, 0, leg + 0.3), "root")
     neck = B.lerp(H, 0.5)
     bone("head", neck, neck + Vector((0, 0, 0.3)), "body")
+    # the eyes have a bone of their own, upright at eye height, so they can blink (squash along it)
+    bone("eyes", (0, eye_y, eye_z), (0, eye_y, eye_z + 0.1), "head")
     if "ears" in spec:
         e = spec["ears"]
         cone = e.get("kind") == "cone"
@@ -438,13 +440,21 @@ def animate(arm, bird, has_ears, has_wings, has_tail):
         side = 1 / math.sqrt(up)
         arm.pose.bones["body"].scale = (side, up, side)
 
-    def swing(phase, reach):
+    def swing(phase, reach, lift=0.16):
+        """Legs step in diagonal pairs; each one is picked up as it comes forward, not dragged."""
         for n in legs:
             if bird:
                 off = 0 if n.endswith("L") else math.pi
             else:
                 off = 0 if n in ("leg.FL", "leg.BR") else math.pi
             rot(n, [("X", math.sin(phase + off) * reach)])
+            arm.pose.bones[n].scale = (1, 1 - lift * max(0.0, -math.cos(phase + off)), 1)
+
+    def blink(u, *moments):
+        """Eyes shut for a moment at each of the given points of the clip (0..1)."""
+        pb = arm.pose.bones.get("eyes")
+        if pb and any(m <= u < m + 0.045 for m in moments):
+            pb.scale = (1, 0.1, 1)
 
     def ears(angle):
         rot("ear.L", [("Y", angle)]); rot("ear.R", [("Y", -angle)])
@@ -469,21 +479,23 @@ def animate(arm, bird, has_ears, has_wings, has_tail):
         ears(math.sin(p) * 0.06 + flick)
         rot("tail", [("Z", math.sin(p * 3) * 0.45)])
         wings(max(0, math.sin(p * 2 - 1)) * 0.12)
+        blink(u, 0.30, 0.74, 0.80)
 
     def walk(p, u):
         lift(abs(math.sin(p)) * 0.05)
         squash(1 + math.cos(p * 2) * 0.03)
         rot("body", [("Y", math.sin(p) * (0.13 if bird else 0.07)), ("X", math.sin(p * 2) * 0.03)])
         swing(p, 0.62)
-        rot("head", [("X", -math.sin(p * 2) * (0.10 if bird else 0.05)), ("Y", -math.sin(p) * 0.05)])
-        ears(math.sin(p * 2 - 0.6) * 0.16)
-        rot("tail", [("Z", math.sin(p) * 0.4)])
+        # head, ears and tail trail a beat behind the body: that lag is what makes it feel soft
+        rot("head", [("X", -math.sin(p * 2 - 0.7) * (0.12 if bird else 0.07)), ("Y", -math.sin(p - 0.5) * 0.06)])
+        ears(math.sin(p * 2 - 1.3) * 0.22)
+        rot("tail", [("Z", math.sin(p - 0.9) * 0.5), ("X", math.sin(p * 2 - 1.2) * 0.12)])
 
     def run(p, u):
         lift(abs(math.sin(p)) * 0.13)
         squash(1 + math.cos(p * 2) * 0.07)
         rot("body", [("X", 0.10 + math.sin(p * 2) * 0.07), ("Y", math.sin(p) * 0.09)])
-        swing(p, 0.95)
+        swing(p, 0.95, 0.26)
         rot("head", [("X", -0.10 - math.sin(p * 2) * 0.07)])
         ears(-0.3 + math.sin(p * 2) * 0.2)
         rot("tail", [("Z", math.sin(p * 2) * 0.5), ("X", -0.4)])
@@ -504,6 +516,7 @@ def animate(arm, bird, has_ears, has_wings, has_tail):
         for n in legs:
             rot(n, [("X", 0.32 if (bird or n[4] == "F") else -0.85)])
         ears(math.sin(p) * 0.05)
+        blink(u, 0.42)
         rot("tail", [("Z", math.sin(p * 2) * 0.3)])
 
     def clicked(p, u):
@@ -557,7 +570,13 @@ def export(name, arm, body, preview_clip="Walk", preview_frame=6):
     d = Vector((0.8, -1, 0.45)).normalized(); cam.location = Vector((0, -0.1, 0.5)) + d * 8
     cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
     shots = []
-    for tag, clip_name, frame in (("rest", None, 1), ("walk", preview_clip, preview_frame), ("eat", "Eat", 10), ("sit", "Sit", 10)):
+    views = [("rest", None, 1), ("walk", preview_clip, preview_frame), ("eat", "Eat", 10), ("sit", "Sit", 10)]
+    if os.environ.get("TOYBOX_STRIP"):
+        # a strip of the walk seen from the side, and a blink, for checking the motion
+        d = Vector((1, -0.35, 0.18)).normalized(); cam.location = Vector((0, -0.1, 0.5)) + d * 8
+        cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
+        views = [(f"w{f:02d}", "Walk", f) for f in (1, 4, 7, 10, 13, 16, 19)] + [("blink", "Idle", 23)]
+    for tag, clip_name, frame in views:
         arm.animation_data.action = bpy.data.actions.get(clip_name) if clip_name else None
         if not clip_name:
             for pb in arm.pose.bones:
