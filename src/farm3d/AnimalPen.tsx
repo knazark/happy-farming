@@ -132,7 +132,8 @@ export function AnimalPen({ pen, petArea, now, snow, onAnimalClick, onOpenShop }
       ))}
 
       <Html position={[pen.cx + pen.w / 2, 0.2, pen.cz + pen.d / 2 + 0.5]} center zIndexRange={[6, 0]}>
-        <div className="f3d-buttons">
+        {/* Stop these from reaching the canvas, which would raycast them onto some plot. */}
+        <div className="f3d-buttons" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
           {hasHungry && (
             <button type="button" className="f3d-btn" onClick={feedAll}>🌾 Годувати всіх</button>
           )}

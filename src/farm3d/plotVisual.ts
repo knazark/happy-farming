@@ -32,6 +32,11 @@ function timing(startedAt: number, total: number, now: number): { progress: numb
   return { progress, remaining: Math.max(0, total - elapsed) };
 }
 
+/** Whether a plot's look changes with time; the rest can skip clock-driven re-renders. */
+export function needsClock(plot: PlotState): boolean {
+  return plot.status === 'growing' || plot.status === 'gathering_wood';
+}
+
 export function plotVisual(plot: PlotState, now: number): PlotVisual {
   switch (plot.status) {
     case 'locked':

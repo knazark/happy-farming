@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { growthStage, plotVisual, formatTime } from './plotVisual';
+import { growthStage, plotVisual, formatTime, needsClock } from './plotVisual';
 
 describe('plotVisual', () => {
   it('stage thresholds', () => {
@@ -27,5 +27,13 @@ describe('plotVisual', () => {
   it('formats time like the 2D view', () => {
     expect(formatTime(75)).toBe('⏱1:15');
     expect(formatTime(9.7)).toBe('⏱9с');
+  });
+  it('only plots with a running timer need the clock', () => {
+    expect(needsClock({ status: 'growing', cropId: 'carrot', plantedAt: 0, growthTime: 100 })).toBe(true);
+    expect(needsClock({ status: 'gathering_wood', startedAt: 0, gatherTime: 100 })).toBe(true);
+    expect(needsClock({ status: 'locked' })).toBe(false);
+    expect(needsClock({ status: 'empty' })).toBe(false);
+    expect(needsClock({ status: 'ready', cropId: 'wheat' })).toBe(false);
+    expect(needsClock({ status: 'wood_ready' })).toBe(false);
   });
 });

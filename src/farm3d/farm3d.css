@@ -22,6 +22,7 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
   user-select: none;
 }
+.f3d-label-tap { cursor: pointer; }
 .f3d-label small { font-size: 0.82em; font-weight: 500; opacity: 0.75; }
 .f3d-label-ready { background: #f59e0b; color: #fff; }
 .f3d-label-locked { background: rgba(240, 240, 240, 0.85); color: #6b7b6b; }

@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
 import type { PlotState } from '../types';
 import { CROPS } from '../constants/crops';
-import { formatTime, type PlotVisual } from './plotVisual';
+import { formatTime, plotVisual } from './plotVisual';
 import { TILE } from './layout';
 import { CropModel } from './CropModel';
 import { Label } from './Label';
@@ -55,16 +55,20 @@ function Badges({ plot }: { plot: PlotState }) {
   );
 }
 
-export const PlotTile = memo(function PlotTile({ x, z, plot, visual, unlock, soil: soilColor, onClick }: {
+export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock, soil: soilColor, onPlotClick }: {
+  index: number;
   x: number;
   z: number;
   plot: PlotState;
-  visual: PlotVisual;
+  /** Clock for plots with a running timer; pass 0 for the rest so they skip re-rendering. */
+  now: number;
   unlock?: UnlockInfo;
   /** Base soil colour for the season. */
   soil: string;
-  onClick: () => void;
+  onPlotClick: (index: number) => void;
 }) {
+  const visual = plotVisual(plot, now);
+  const onClick = () => onPlotClick(index);
   const [hover, setHover] = useState(false);
   const content = useRef<Group>(null);
   const bouncing = visual.kind === 'ready' || visual.kind === 'wood_ready';
@@ -125,7 +129,7 @@ export const PlotTile = memo(function PlotTile({ x, z, plot, visual, unlock, soi
       </group>
 
       {locked && unlock && (
-        <Label position={[0, 0.5, 0]} tone={canAfford ? 'afford' : 'locked'}>
+        <Label position={[0, 0.5, 0]} tone={canAfford ? 'afford' : 'locked'} onClick={onClick}>
           <span>🔒 {unlock.cost}💰</span>
           {unlock.playerLevel < unlock.level && <small>Рів. {unlock.level}</small>}
         </Label>
@@ -139,7 +143,7 @@ export const PlotTile = memo(function PlotTile({ x, z, plot, visual, unlock, soi
         </Label>
       )}
       {visual.kind === 'ready' && (
-        <Label position={[0, 1.5, 0]} tone="ready">
+        <Label position={[0, 1.5, 0]} tone="ready" onClick={onClick}>
           <span>{CROPS[visual.cropId].emoji} Зібрати</span>
           <Badges plot={plot} />
         </Label>
@@ -149,7 +153,7 @@ export const PlotTile = memo(function PlotTile({ x, z, plot, visual, unlock, soi
           {visual.phase === 'chopping' ? '🪓' : '🪵'} {formatTime(visual.remaining)}
         </Label>
       )}
-      {visual.kind === 'wood_ready' && <Label position={[0, 1.3, 0]} tone="ready">🪵 Зібрати</Label>}
+      {visual.kind === 'wood_ready' && <Label position={[0, 1.3, 0]} tone="ready" onClick={onClick}>🪵 Зібрати</Label>}
     </group>
   );
 });

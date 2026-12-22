@@ -130,10 +130,10 @@ export function Animal3D({ slot, status, pen, start, onClick }: {
         </group>
       </group>
       {status.kind === 'ready' && (
-        <Label position={[0, scale + 0.55, 0]} tone="ready">{animal.productEmoji}</Label>
+        <Label position={[0, scale + 0.55, 0]} tone="ready" onClick={onClick}>{animal.productEmoji}</Label>
       )}
       {status.kind === 'hungry' && (
-        <Label position={[0, scale + 0.55, 0]} tone="alert">{getItemEmoji(animal.feedCrop)}❗</Label>
+        <Label position={[0, scale + 0.55, 0]} tone="alert" onClick={onClick}>{getItemEmoji(animal.feedCrop)}❗</Label>
       )}
       {status.kind === 'producing' && tip && (
         <Label position={[0, scale + 0.55, 0]}>

@@ -5,7 +5,8 @@ import { getPerPlotUnlockInfo } from '../engine/economy';
 import { MAX_ANIMALS } from '../constants/game';
 import { decorSpots, farmLayout, plotPosition } from './layout';
 import { cameraFit, cameraTarget, clampPan, panForDrag } from './cameraFit';
-import { plotVisual } from './plotVisual';
+import { needsClock } from './plotVisual';
+import { dragMove, dragStart, type Drag } from './dragPan';
 import { scenePalette } from './palette';
 import { useNightMode } from './useNightMode';
 import { PlotTile } from './PlotTile';
@@ -21,9 +22,6 @@ export interface Farm3DProps {
   onUnavailable?: () => void;
 }
 
-/** A press that moves less than this many pixels is a click, not a scroll. */
-const DRAG_THRESHOLD = 6;
-
 export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnavailable }: Farm3DProps) {
   const { state } = useGame();
   const box = useRef<HTMLDivElement>(null);
@@ -31,7 +29,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 250);
+    const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
 
@@ -61,8 +59,10 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
   const [rawPan, setRawPan] = useState<number | null>(null);
   const pan = rawPan === null ? fit.panMin : clampPan(rawPan, fit);
   const target = useMemo(() => cameraTarget(fit, pan), [fit, pan]);
-  const drag = useRef<{ y: number; pan: number; moved: boolean } | null>(null);
+  const drag = useRef<Drag | null>(null);
   const canPan = fit.panMax > fit.panMin;
+  // Phones render at up to 1.5x: the difference from 2x is invisible on a low-poly scene and costs 40% more pixels.
+  const maxDpr = useMemo(() => (window.matchMedia?.('(pointer: coarse)').matches ? 1.5 : 2), []);
 
   return (
     <div
@@ -70,15 +70,16 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
       ref={box}
       style={{ '--f3d-s': Math.min(1.15, Math.max(0.75, fit.zoom / 40)) } as CSSProperties}
       onPointerDown={(e) => {
-        drag.current = { y: e.clientY, pan, moved: false };
+        drag.current = dragStart(e.clientY, pan);
       }}
       onPointerMove={(e) => {
-        const d = drag.current;
-        if (!d || !canPan) return;
-        const dy = e.clientY - d.y;
-        if (!d.moved && Math.abs(dy) < DRAG_THRESHOLD) return;
-        d.moved = true;
-        setRawPan(clampPan(d.pan + panForDrag(dy, fit), fit));
+        const next = dragMove(drag.current, e.clientY, e.buttons, fit);
+        drag.current = next.drag;
+        if (next.pan !== null) setRawPan(next.pan);
+      }}
+      onPointerUp={() => {
+        // A scroll stays marked until its trailing click is swallowed below; a plain press ends here.
+        if (!drag.current?.moved) drag.current = null;
       }}
       onPointerCancel={() => {
         drag.current = null;
@@ -95,7 +96,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
       {size.w > 0 && (
         <Canvas
           shadows
-          dpr={[1, 2]}
+          dpr={[1, maxDpr]}
           onCreated={({ gl }) => {
             gl.domElement.addEventListener('webglcontextlost', () => onUnavailable?.(), { once: true });
           }}
@@ -106,13 +107,14 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
               return (
                 <PlotTile
                   key={i}
+                  index={i}
                   x={x}
                   z={z}
                   plot={plot}
-                  visual={plotVisual(plot, now)}
+                  now={needsClock(plot) ? now : 0}
                   unlock={unlockMap.get(i)}
                   soil={palette.soil}
-                  onClick={() => onPlotClick(i)}
+                  onPlotClick={onPlotClick}
                 />
               );
             })}

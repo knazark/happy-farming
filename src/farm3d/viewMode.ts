@@ -3,8 +3,8 @@ export type ViewMode = '2d' | '3d';
 const KEY = 'hf_view';
 export const VIEW_CHANGE_EVENT = 'hf-view-change';
 
-export function resolveViewMode(saved: string | null, webglAvailable: boolean): ViewMode {
-  if (!webglAvailable) return '2d';
+export function resolveViewMode(saved: string | null, webglAvailable: boolean, unavailable = false): ViewMode {
+  if (!webglAvailable || unavailable) return '2d';
   return saved === '2d' ? '2d' : '3d';
 }
 
@@ -37,8 +37,25 @@ export function detectWebGL(): boolean {
   return webglCache;
 }
 
-/** Saves the choice and tells every mounted view to re-read it. */
-export function setViewMode(mode: ViewMode): void {
-  saveViewMode(mode);
-  window.dispatchEvent(new Event(VIEW_CHANGE_EVENT));
+// 3D broke in this session (lost WebGL context, failed chunk, render error). Not persisted:
+// the next visit, or an explicit choice in the HUD, tries 3D again.
+let unavailable = false;
+
+export function is3dUnavailable(): boolean {
+  return unavailable;
+}
+
+type EventSink = Pick<EventTarget, 'dispatchEvent'>;
+
+/** Drops this session to 2D without touching the saved choice. */
+export function markUnavailable(target: EventSink = window): void {
+  unavailable = true;
+  target.dispatchEvent(new Event(VIEW_CHANGE_EVENT));
+}
+
+/** Saves the choice and tells every mounted view to re-read it. Picking a view retries 3D. */
+export function setViewMode(mode: ViewMode, storage: Pick<Storage, 'setItem'> = localStorage, target: EventSink = window): void {
+  unavailable = false;
+  saveViewMode(mode, storage);
+  target.dispatchEvent(new Event(VIEW_CHANGE_EVENT));
 }
