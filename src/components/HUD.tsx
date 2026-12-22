@@ -1,7 +1,5 @@
 import { Coin } from './Coin';
-import { setViewMode } from '../farm3d/viewMode';
 import { isSoundOn, setSoundOn } from '../utils/soundSettings';
-import { useViewMode } from '../farm3d/useViewMode';
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGame } from '../state/GameContext';
@@ -39,7 +37,6 @@ export function HUD() {
   const weatherTimeLeft = Math.max(0, Math.ceil((state.weather.changesAt - now) / 1000));
 
   const [nightMode, setNightMode] = useState(false);
-  const { mode: viewMode, canUse3d } = useViewMode();
   const [soundOn, setSoundOnState] = useState(() => isSoundOn());
 
   // Restore night mode on mount
@@ -135,17 +132,6 @@ export function HUD() {
         >
           {soundOn ? '🔊' : '🔇'}
         </button>
-        {canUse3d && viewMode === '2d' && (
-          // Only shown when 3D failed and the game fell back: lets the player try it again.
-          <button
-            className="hud-night-btn hud-view-btn"
-            onClick={() => setViewMode('3d')}
-            title="Спробувати 3D ще раз"
-            aria-label="Спробувати 3D ще раз"
-          >
-            3D
-          </button>
-        )}
         <span className="hud-coins"><Coin /> {state.coins}</span>
       </div>
     </div>

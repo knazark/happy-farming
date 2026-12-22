@@ -27,7 +27,7 @@ export interface Farm3DProps {
   onPlotClick: (plotIndex: number) => void;
   onAnimalClick: (animalIndex: number) => void;
   onOpenShop?: () => void;
-  /** Called when the WebGL context is lost, so the caller can fall back to 2D. */
+  /** Called when the WebGL context is lost, so the caller can say the farm is unavailable. */
   onUnavailable?: () => void;
 }
 

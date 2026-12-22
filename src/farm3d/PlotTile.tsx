@@ -150,7 +150,19 @@ export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock,
   const soil = locked ? (hover ? '#a9b8a0' : '#9aa892') : hover ? '#8d6748' : bouncing ? '#7a5638' : soilColor;
 
   return (
-    <group position={[x, 0, z]}>
+    <group
+      position={[x, 0, z]}
+      // On the whole plot, sign included: passing from one to the other must not blink the hover.
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        setHover(true);
+        document.body.style.cursor = 'pointer';
+      }}
+      onPointerOut={() => {
+        setHover(false);
+        document.body.style.cursor = 'auto';
+      }}
+    >
       <group ref={root}>
       <RoundedBox
         args={[TILE, locked ? 0.08 : 0.24, TILE]}
@@ -162,15 +174,6 @@ export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock,
         onClick={(e) => {
           e.stopPropagation();
           onClick();
-        }}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          setHover(true);
-          document.body.style.cursor = 'pointer';
-        }}
-        onPointerOut={() => {
-          setHover(false);
-          document.body.style.cursor = 'auto';
         }}
       >
         <Mat color={soil} />

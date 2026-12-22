@@ -11,10 +11,7 @@ import { ProfilePage } from './pages/ProfilePage';
 import { FriendFarmPage } from './pages/FriendFarmPage';
 import { useFriends } from './hooks/useFriends';
 import { useFocusTrap } from './hooks/useFocusTrap';
-import { FarmView } from './components/FarmView';
 import { sfx, voice } from './utils/farmSounds';
-import { useViewMode } from './farm3d/useViewMode';
-import { markUnavailable } from './farm3d/viewMode';
 import { FarmErrorBoundary } from './farm3d/FarmErrorBoundary';
 import { animalStatus } from './farm3d/animalStatus';
 import { AnimalsList } from './components/AnimalsList';
@@ -93,7 +90,8 @@ export function GameContent() {
     position: { x: number; y: number };
   } | null>(null);
   const [activePanel, setActivePanel] = useState<PanelId>(null);
-  const { mode: viewMode } = useViewMode();
+  // The 3D farm could not start or lost its drawing context: say so instead of a blank screen.
+  const [farmBroken, setFarmBroken] = useState(false);
   const { pendingRequests } = useFriends();
   const { effects, spawnEffect } = useHarvestEffect();
 
@@ -224,10 +222,6 @@ export function GameContent() {
     (slot) => animalStatus(slot, Date.now(), state.feedActiveUntil).kind !== 'producing',
   ).length;
 
-  const farm2d = (
-    <FarmView onPlotClick={handlePlotClick} onAnimalClick={handleAnimalClick} onOpenShop={() => setActivePanel('shop')} />
-  );
-  const show3d = viewMode === '3d';
   // The scene's own buttons sit just under the floating header, however tall it wraps.
   useEffect(() => {
     const hud = document.querySelector<HTMLElement>('.hud');
@@ -236,10 +230,21 @@ export function GameContent() {
     const ro = new ResizeObserver(() => root.style.setProperty('--hud-h', `${hud.offsetHeight}px`));
     ro.observe(hud);
     return () => ro.disconnect();
-  }, [show3d]);
+  }, []);
+
+  const farmDown = (
+    <div className="farm-down" role="alert">
+      <div className="farm-down-card">
+        <div className="farm-down-icon">🚜</div>
+        <h2>Ферма не завантажилась</h2>
+        <p>Цьому пристрою чи браузеру не вдалося показати 3D-графіку. Спробуйте оновити сторінку або відкрити гру в іншому браузері.</p>
+        <button type="button" className="btn btn-buy" onClick={() => window.location.reload()}>Оновити сторінку</button>
+      </div>
+    </div>
+  );
 
   return (
-    <div className={`game-layout-v2 season-${state.season}${show3d ? ' view-3d' : ''}`}>
+    <div className={`game-layout-v2 season-${state.season} view-3d`}>
       <SeasonalBackground />
       <WeatherEffects />
       <ToastContainer />
@@ -247,18 +252,17 @@ export function GameContent() {
       <HUD />
 
       <div className="game-center">
-        {show3d ? (
-          <FarmErrorBoundary fallback={farm2d}>
-            <Suspense fallback={farm2d}>
+        {farmBroken ? farmDown : (
+          <FarmErrorBoundary fallback={farmDown}>
+            <Suspense fallback={null}>
               <Farm3D
                 onPlotClick={handlePlotClick}
                 onAnimalClick={handleAnimalClick}
-                onOpenShop={() => setActivePanel('shop')}
-                onUnavailable={markUnavailable}
+                onUnavailable={() => setFarmBroken(true)}
               />
             </Suspense>
           </FarmErrorBoundary>
-        ) : farm2d}
+        )}
       </div>
 
       {/* Bottom bar */}

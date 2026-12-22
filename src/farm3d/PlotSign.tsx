@@ -77,15 +77,20 @@ function faceTexture(face: SignFace): CanvasTexture {
 
 /** A wooden sign stuck in a plot that is not yours yet. It faces the player, and nods when affordable. */
 export function PlotSign({ face, seed }: { face: SignFace; seed: number }) {
-  const material = useMemo(() => texturedMaterial(faceTexture(face)), [face]);
+  const material = useMemo(() => {
+    const m = texturedMaterial(faceTexture(face));
+    // the painted face lies right on the board: keep the two from fighting over the same depth
+    m.polygonOffset = true;
+    m.polygonOffsetFactor = -2;
+    m.polygonOffsetUnits = -2;
+    return m;
+  }, [face]);
   const board = useRef<Group>(null);
   const buy = face.tone === 'buy';
   useFrame(({ clock }) => {
     if (!board.current) return;
-    const t = clock.elapsedTime;
-    // an affordable sign bobs, so the eye finds it
-    board.current.position.y = buy ? Math.abs(Math.sin(t * 2.4 + seed)) * 0.07 : 0;
-    board.current.rotation.z = Math.sin(t * 1.3 + seed) * (buy ? 0.035 : 0.012);
+    // Barely moving: a field of sixteen signs all hopping read as flicker.
+    board.current.rotation.z = Math.sin(clock.elapsedTime * 0.9 + seed) * 0.012;
   });
   return (
     // the camera looks from +x, +z: turn the board to it; each sign leans its own way a little
@@ -99,7 +104,7 @@ export function PlotSign({ face, seed }: { face: SignFace; seed: number }) {
           <boxGeometry args={[0.92, 0.575, 0.06]} />
           <Mat color={buy ? '#c9a05c' : '#a8845a'} />
         </mesh>
-        <mesh position={[0, 0.66, 0.034]} rotation={[-0.12, 0, 0]} material={material}>
+        <mesh position={[0, 0.66, 0.04]} rotation={[-0.12, 0, 0]} material={material}>
           <planeGeometry args={[0.92, 0.575]} />
         </mesh>
       </group>

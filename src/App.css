@@ -2829,3 +2829,16 @@ body {
   .game-layout-v2 .bar-btn-label { font-size: 9px; padding: 0 5px 1px; bottom: -15px; border-width: 1.5px; }
   .game-layout-v2 .bar-badge { min-width: 18px; height: 18px; font-size: 10px; }
 }
+
+/* Shown in place of the farm when 3D cannot run on this device */
+.farm-down { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; background: linear-gradient(180deg, #bfe3a0, #8fc96a); }
+.farm-down-card { max-width: 420px; text-align: center; background: linear-gradient(180deg, #fffaf0, #fbecc8); border: 4px solid #8a5a2b; border-radius: 26px; padding: 22px 22px 26px; box-shadow: 0 6px 0 #6b4226, 0 22px 44px rgba(40, 22, 5, 0.35); color: #4a2c12; }
+.farm-down-icon { font-size: 56px; line-height: 1; }
+.farm-down-card h2 { margin: 8px 0 6px; font-size: 22px; font-weight: 900; }
+.farm-down-card p { margin: 0 0 16px; font-size: 14px; line-height: 1.45; }
+/* medium widths: keep the whole top row inside the window */
+@media (max-width: 1000px) and (min-width: 501px) {
+  .game-layout-v2 .hud-env-name { display: none; }
+  .game-layout-v2 .hud-env-item { padding-right: 10px; }
+  .game-layout-v2 .hud-right { gap: 6px; }
+}
