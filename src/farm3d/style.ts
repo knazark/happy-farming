@@ -8,6 +8,9 @@ import { Color, MeshLambertMaterial, ShaderChunk, type ColorRepresentation, type
 export const farmUniforms = {
   uFarmLit: { value: new Color('#ffffff') },
   uFarmShade: { value: new Color('#6d3fff') },
+  uFarmTime: { value: 0 },
+  /** How dark drifting cloud shadows get, 0..1. */
+  uFarmClouds: { value: 0.6 },
 };
 
 export type Variant = 'solid' | 'grass' | 'foliage';
@@ -18,9 +21,17 @@ const LIGHTING = ShaderChunk.lights_lambert_pars_fragment
     `varying vec3 vViewPosition;
 uniform vec3 uFarmLit;
 uniform vec3 uFarmShade;
+uniform float uFarmTime;
+uniform float uFarmClouds;
+varying vec3 vFarmWorld;
 #ifdef FARM_GRASS
 	varying float vFarmTip;
-#endif`,
+#endif
+float farmHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+float farmNoise( vec2 p ) {
+	vec2 i = floor( p ); vec2 f = fract( p ); vec2 u = f * f * ( 3.0 - 2.0 * f );
+	return mix( mix( farmHash( i ), farmHash( i + vec2( 1.0, 0.0 ) ), u.x ), mix( farmHash( i + vec2( 0.0, 1.0 ) ), farmHash( i + vec2( 1.0, 1.0 ) ), u.x ), u.y );
+}`,
   )
   .replace(
     /float dotNL = saturate[\s\S]*?BRDF_Lambert\( material\.diffuseColor \);/,
@@ -32,7 +43,15 @@ uniform vec3 uFarmShade;
 		// Blades are lit at the tip and take the shade at the root, so a field has depth.
 		shade = max( drop, 1.0 - vFarmTip );
 	#endif
-	reflectedLight.directDiffuse += mix( material.diffuseColor * uFarmLit, material.diffuseColor * uFarmShade, shade );`,
+	// Cloud shadows drift over the whole farm: the single biggest thing that makes it feel alive.
+	vec2 sky = vFarmWorld.xz * 0.05 + vec2( uFarmTime * 0.016, uFarmTime * 0.009 );
+	float cloud = smoothstep( 0.5, 0.74, farmNoise( sky ) * 0.65 + farmNoise( sky * 2.3 + 7.0 ) * 0.35 );
+	shade = max( shade, cloud * uFarmClouds );
+	// Painted, not printed: colour wanders a little in long strokes and in soft blotches.
+	float paint = ( farmNoise( vFarmWorld.xz * vec2( 0.55, 2.8 ) + vFarmWorld.y ) - 0.5 ) * 0.11
+		+ ( farmNoise( vFarmWorld.xz * 0.14 + 30.0 ) - 0.5 ) * 0.12;
+	vec3 base = material.diffuseColor * ( 1.0 + paint );
+	reflectedLight.directDiffuse += mix( base * uFarmLit, base * uFarmShade, shade );`,
   );
 
 if (!LIGHTING.includes('uFarmShade, shade')) {
@@ -49,6 +68,19 @@ export function styled(material: MeshLambertMaterial, variant: Variant = 'solid'
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uFarmLit = farmUniforms.uFarmLit;
     shader.uniforms.uFarmShade = farmUniforms.uFarmShade;
+    shader.uniforms.uFarmTime = farmUniforms.uFarmTime;
+    shader.uniforms.uFarmClouds = farmUniforms.uFarmClouds;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vFarmWorld;')
+      .replace(
+        '#include <project_vertex>',
+        `#include <project_vertex>
+        vec4 farmWorld = vec4( transformed, 1.0 );
+        #ifdef USE_INSTANCING
+          farmWorld = instanceMatrix * farmWorld;
+        #endif
+        vFarmWorld = ( modelMatrix * farmWorld ).xyz;`,
+      );
     shader.fragmentShader = shader.fragmentShader.replace('#include <lights_lambert_pars_fragment>', LIGHTING);
     if (variant === 'grass') {
       shader.vertexShader = shader.vertexShader

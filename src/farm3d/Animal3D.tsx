@@ -93,6 +93,7 @@ export function Animal3D({ slot, status, pen, start, onClick }: {
       b.position.y = Math.abs(Math.sin(t * 9)) * 0.05 * scale;
       b.rotation.x = Math.sin(t * 9) * 0.04;
       b.rotation.z = Math.sin(t * 4.5) * 0.09; // waddle
+      b.rotation.y = damp(b.rotation.y, 0, 6, dt);
     } else {
       speed.current = 0;
       b.rotation.z = damp(b.rotation.z, 0, 8, dt);
@@ -100,6 +101,7 @@ export function Animal3D({ slot, status, pen, start, onClick }: {
       pause.current -= dt;
       b.position.y = 0;
       b.rotation.x = Math.max(0, Math.sin(t * 5 + start[0])) * 0.3; // nibbling
+      b.rotation.y = damp(b.rotation.y, Math.sin(t * 0.8 + start[1]) * 0.5, 3, dt); // looking around
       if (pause.current <= 0) {
         target.current = [
           pen.cx + (Math.random() * 2 - 1) * halfW,

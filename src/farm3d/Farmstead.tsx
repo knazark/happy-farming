@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, type ReactNode } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, type Group } from 'three';
 import { haloTexture } from './glow';
@@ -49,9 +49,22 @@ const WHITEWASH = '#fbf7ee';
 const BLUE = '#3b78c4';
 const CLAY = '#c9713c';
 
+/** Sways whatever it holds from its base, each one on its own beat. */
+function Swaying({ at, amount = 0.06, children }: { at: [number, number, number]; amount?: number; children: ReactNode }) {
+  const ref = useRef<Group>(null);
+  useFrame(({ clock }) => {
+    if (!ref.current) return;
+    const t = clock.elapsedTime;
+    const phase = at[0] * 0.9 + at[2] * 0.6;
+    ref.current.rotation.z = (Math.sin(t * 1.5 + phase) + Math.sin(t * 0.6 + phase * 2) * 0.6) * amount;
+    ref.current.rotation.x = Math.cos(t * 1.1 + phase) * amount * 0.6;
+  });
+  return <group ref={ref} position={at}>{children}</group>;
+}
+
 function Sunflower({ x, z, h = 1.5 }: { x: number; z: number; h?: number }) {
   return (
-    <group position={[x, 0, z]}>
+    <Swaying at={[x, 0, z]}>
       <mesh castShadow position={[0, h / 2, 0]}>
         <cylinderGeometry args={[0.035, 0.045, h, 5]} />
         <Mat color="#4a9a3a" />
@@ -71,14 +84,14 @@ function Sunflower({ x, z, h = 1.5 }: { x: number; z: number; h?: number }) {
           <Mat color="#5d4037" />
         </mesh>
       </group>
-    </group>
+    </Swaying>
   );
 }
 
 /** Hollyhock: a tall stem studded with blossoms, the flower under every khata window. */
 function Malva({ x, z, color }: { x: number; z: number; color: string }) {
   return (
-    <group position={[x, 0, z]}>
+    <Swaying at={[x, 0, z]} amount={0.08}>
       <mesh position={[0, 0.6, 0]}>
         <cylinderGeometry args={[0.03, 0.03, 1.2, 4]} />
         <Mat color="#4a9a3a" />
@@ -89,13 +102,25 @@ function Malva({ x, z, color }: { x: number; z: number; color: string }) {
           <Mat color={color} />
         </mesh>
       ))}
-    </group>
+    </Swaying>
   );
 }
 
 function Stork() {
+  const neck = useRef<Group>(null);
+  const body = useRef<Group>(null);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    // Looks around, and every so often clatters its bill at the sky.
+    const clatter = Math.max(0, Math.sin(t * 0.23)) > 0.97 ? Math.sin(t * 22) * 0.25 - 0.5 : 0;
+    if (neck.current) {
+      neck.current.rotation.y = Math.sin(t * 0.45) * 0.7;
+      neck.current.rotation.x = clatter + Math.sin(t * 0.9) * 0.05;
+    }
+    if (body.current) body.current.position.y = Math.sin(t * 1.6) * 0.015;
+  });
   return (
-    <group>
+    <group ref={body}>
       {/* nest */}
       <mesh castShadow position={[0, 0.08, 0]}>
         <cylinderGeometry args={[0.5, 0.38, 0.16, 8]} />
@@ -115,18 +140,20 @@ function Stork() {
         <icosahedronGeometry args={[0.16, 0]} />
         <Mat color="#212121" />
       </mesh>
-      <mesh castShadow position={[0, 1.12, 0.2]} rotation={[0.35, 0, 0]}>
-        <cylinderGeometry args={[0.045, 0.06, 0.5, 5]} />
-        <Mat color="#ffffff" />
-      </mesh>
-      <mesh castShadow position={[0, 1.38, 0.3]}>
-        <icosahedronGeometry args={[0.09, 0]} />
-        <Mat color="#ffffff" />
-      </mesh>
-      <mesh position={[0, 1.36, 0.5]} rotation={[Math.PI / 2, 0, 0]}>
-        <coneGeometry args={[0.03, 0.32, 4]} />
-        <Mat color="#e53935" />
-      </mesh>
+      <group ref={neck} position={[0, 0.9, 0.1]}>
+        <mesh castShadow position={[0, 0.22, 0.1]} rotation={[0.35, 0, 0]}>
+          <cylinderGeometry args={[0.045, 0.06, 0.5, 5]} />
+          <Mat color="#ffffff" />
+        </mesh>
+        <mesh castShadow position={[0, 0.48, 0.2]}>
+          <icosahedronGeometry args={[0.09, 0]} />
+          <Mat color="#ffffff" />
+        </mesh>
+        <mesh position={[0, 0.46, 0.4]} rotation={[Math.PI / 2, 0, 0]}>
+          <coneGeometry args={[0.03, 0.32, 4]} />
+          <Mat color="#e53935" />
+        </mesh>
+      </group>
     </group>
   );
 }

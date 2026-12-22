@@ -13,7 +13,7 @@ export function Label({ position, tone = 'plain', onClick, children }: {
     <Html
       position={position}
       center
-      zIndexRange={[5, 0]}
+      zIndexRange={[6, 2]}
       pointerEvents={onClick ? 'auto' : 'none'}
       style={{ pointerEvents: onClick ? 'auto' : 'none' }}
     >

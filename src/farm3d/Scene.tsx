@@ -37,7 +37,8 @@ export function Scene({ layout, zoom, target, palette, season, night, children }
   useLayoutEffect(() => {
     goal.current = { x: target[0], z: target[1], zoom };
   }, [target, zoom]);
-  useFrame((_, dt) => {
+  useFrame(({ clock }, dt) => {
+    farmUniforms.uFarmTime.value = clock.elapsedTime;
     const cam = camera.current;
     if (!cam) return;
     const g = goal.current;
@@ -56,7 +57,8 @@ export function Scene({ layout, zoom, target, palette, season, night, children }
   useLayoutEffect(() => {
     farmUniforms.uFarmLit.value.set(palette.sun).multiplyScalar(palette.sunIntensity);
     farmUniforms.uFarmShade.value.set(palette.shade).multiplyScalar(palette.shadeIntensity);
-  }, [palette]);
+    farmUniforms.uFarmClouds.value = night ? 0.25 : 0.6;
+  }, [palette, night]);
 
   const half = Math.max(bounds.w, bounds.d) / 2 + 2;
   return (
