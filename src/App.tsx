@@ -220,9 +220,18 @@ export function GameContent() {
     <FarmView onPlotClick={handlePlotClick} onAnimalClick={handleAnimalClick} onOpenShop={() => setActivePanel('shop')} />
   );
   const show3d = viewMode === '3d';
+  // The scene's own buttons sit just under the floating header, however tall it wraps.
+  useEffect(() => {
+    const hud = document.querySelector<HTMLElement>('.hud');
+    const root = hud?.parentElement;
+    if (!hud || !root || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => root.style.setProperty('--hud-h', `${hud.offsetHeight}px`));
+    ro.observe(hud);
+    return () => ro.disconnect();
+  }, [show3d]);
 
   return (
-    <div className={`game-layout-v2 season-${state.season}`}>
+    <div className={`game-layout-v2 season-${state.season}${show3d ? ' view-3d' : ''}`}>
       <SeasonalBackground />
       <WeatherEffects />
       <ToastContainer />
