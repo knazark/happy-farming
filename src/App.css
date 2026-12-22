@@ -2842,3 +2842,4 @@ body {
   .game-layout-v2 .hud-env-item { padding-right: 10px; }
   .game-layout-v2 .hud-right { gap: 6px; }
 }
+.night-mode .game-layout-v2 .hud-title { background: none !important; }
