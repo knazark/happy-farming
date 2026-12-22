@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { CROP_LIST, CROPS } from '../constants/crops';
+import { CROPS } from '../constants/crops';
+import { cropChoices } from './cropChoices';
+import '../styles/cropSelector.css';
 import { useGame } from '../state/GameContext';
 import { SEASON_INFO } from '../constants/seasons';
 import { AUTO_PLANTER_MAX_PLOTS } from '../constants/game';
@@ -12,17 +14,51 @@ interface CropSelectorProps {
   onClose: () => void;
 }
 
+const LAST_CROP_KEY = 'hf_last_crop';
+
+function recallCrop(): string | null {
+  try {
+    return localStorage.getItem(LAST_CROP_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function rememberCrop(id: CropId): void {
+  try {
+    localStorage.setItem(LAST_CROP_KEY, id);
+  } catch {
+    // Private mode: the shortcut just does not appear next time.
+  }
+}
+
+function formatGrowth(seconds: number): string {
+  if (seconds < 60) return `${seconds}с`;
+  const rest = seconds % 60;
+  return `${Math.floor(seconds / 60)}хв${rest ? ` ${rest}с` : ''}`;
+}
+
 export function CropSelector({ plotIndex, onClose }: CropSelectorProps) {
   const { state, dispatch } = useGame();
   const plot = state.plots[plotIndex];
   const isGrowing = plot?.status === 'growing';
   // If plot is growing, open in auto-mode only (can't plant on a growing plot)
   const [autoMode, setAutoMode] = useState(isGrowing && state.hasAutoPlanter);
-  const currentAutoCrop = plot && 'autoCropId' in plot ? (plot as any).autoCropId as CropId | undefined : undefined;
+  const currentAutoCrop = plot && 'autoCropId' in plot ? plot.autoCropId : undefined;
   const autoCount = state.plots.filter(
-    (p, i) => i !== plotIndex && 'autoCropId' in p && (p as any).autoCropId
+    (p, i) => i !== plotIndex && 'autoCropId' in p && p.autoCropId
   ).length;
   const canSetAuto = autoCount < AUTO_PLANTER_MAX_PLOTS;
+
+  const { available, unavailable } = cropChoices({
+    level: state.level,
+    season: state.season,
+    coins: state.coins,
+    free: autoMode,
+  });
+  // One tap to repeat the previous planting, when that crop can still be planted and paid for.
+  const [lastId] = useState(recallCrop);
+  const last = available.find((c) => c.crop.id === lastId && c.affordable);
 
   const handleSelect = (cropId: CropId) => {
     if (autoMode) {
@@ -37,6 +73,7 @@ export function CropSelector({ plotIndex, onClose }: CropSelectorProps) {
       return;
     }
     const crop = CROPS[cropId];
+    rememberCrop(cropId);
     showToast(`${crop.emoji} ${crop.name} посаджено! −${crop.seedPrice}💰`, 'spend');
     dispatch({ type: 'PLANT_CROP', plotIndex, cropId });
     onClose();
@@ -83,47 +120,59 @@ export function CropSelector({ plotIndex, onClose }: CropSelectorProps) {
             )}
           </div>
         )}
-        <div className="crop-selector-grid-3col">
-          {CROP_LIST.map((crop) => {
-            const locked = crop.unlockLevel > state.level;
-            const wrongSeason = crop.seasonOnly && crop.seasonOnly !== state.season;
-            const canAfford = autoMode || state.coins >= crop.seedPrice;
-            const disabled = locked || wrongSeason || !canAfford;
-            const profit = crop.sellPrice - crop.seedPrice;
-            const seasonInfo = crop.seasonOnly ? SEASON_INFO[crop.seasonOnly] : null;
-            return (
-              <button
-                key={crop.id}
-                className={`crop-row ${disabled ? 'crop-row-disabled' : ''}`}
-                disabled={!!disabled}
-                onClick={() => handleSelect(crop.id)}
-              >
-                <span className="crop-row-emoji">{locked ? '🔒' : crop.emoji}</span>
-                <span className="crop-row-info">
-                  <span className="crop-row-name">
-                    {crop.name}
-                    {seasonInfo && <span className="crop-row-season">{seasonInfo.emoji}</span>}
-                  </span>
-                  {locked ? (
-                    <span className="crop-row-meta crop-row-lock">Рівень {crop.unlockLevel}</span>
-                  ) : wrongSeason ? (
-                    <span className="crop-row-meta crop-row-lock">Тільки {seasonInfo!.emoji} {seasonInfo!.name.toLowerCase()}</span>
-                  ) : (
-                    <span className="crop-row-meta">
-                      ⏱ {crop.growthTime >= 60 ? `${Math.floor(crop.growthTime / 60)}хв${crop.growthTime % 60 ? ` ${crop.growthTime % 60}с` : ''}` : `${crop.growthTime}с`} · 💰 {crop.seedPrice} → {crop.sellPrice}
-                      <span className="crop-row-profit"> (+{profit})</span>
-                    </span>
-                  )}
+        {last && !autoMode && (
+          <button className="cs-again" onClick={() => handleSelect(last.crop.id)}>
+            <span className="cs-again-emoji">{last.crop.emoji}</span>
+            <span>Як минулого разу: <b>{last.crop.name}</b></span>
+            <span className="cs-price">{last.crop.seedPrice}💰</span>
+          </button>
+        )}
+
+        <div className="cs-grid">
+          {available.map(({ crop, affordable, missing, best, fastest, seasonBonus }) => (
+            <button
+              key={crop.id}
+              className={`cs-card ${affordable ? '' : 'cs-card-poor'} ${best ? 'cs-card-best' : ''}`}
+              disabled={!affordable}
+              onClick={() => handleSelect(crop.id)}
+            >
+              {(best || fastest || seasonBonus) && (
+                <span className="cs-badges">
+                  {best && <span className="cs-badge cs-badge-best">💰 вигідно</span>}
+                  {fastest && <span className="cs-badge cs-badge-fast">⚡ швидко</span>}
+                  {seasonBonus && <span className="cs-badge cs-badge-season">{SEASON_INFO[state.season].emoji} сезон</span>}
                 </span>
-                {!locked && !wrongSeason && (
-                  <span className={`crop-row-price ${!canAfford ? 'crop-row-price-no' : ''}`}>
-                    {crop.seedPrice}💰
-                  </span>
-                )}
-              </button>
-            );
-          })}
+              )}
+              <span className="cs-emoji">{crop.emoji}</span>
+              <span className="cs-name">{crop.name}</span>
+              <span className="cs-facts">
+                <span>⏱ {formatGrowth(crop.growthTime)}</span>
+                <span className="cs-profit">+{crop.sellPrice - crop.seedPrice}💰</span>
+              </span>
+              <span className={`cs-price ${affordable ? '' : 'cs-price-no'}`}>
+                {affordable ? `${crop.seedPrice}💰` : `бракує ${missing}💰`}
+              </span>
+            </button>
+          ))}
         </div>
+
+        {unavailable.length > 0 && (
+          <details className="cs-later">
+            <summary>Поки недоступні ({unavailable.length})</summary>
+            <div className="cs-later-list">
+              {unavailable.map(({ crop, reason }) => (
+                <span key={crop.id} className="cs-chip">
+                  {reason === 'level' ? '🔒' : crop.emoji} {crop.name}
+                  <small>
+                    {reason === 'level'
+                      ? `рівень ${crop.unlockLevel}`
+                      : `${SEASON_INFO[crop.seasonOnly!].emoji} ${SEASON_INFO[crop.seasonOnly!].name.toLowerCase()}`}
+                  </small>
+                </span>
+              ))}
+            </div>
+          </details>
+        )}
     </>
   );
 }

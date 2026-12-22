@@ -1,0 +1,92 @@
+/* Crop picker: what can be planted now, as large cards; the rest folded away. */
+.cs-again {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 2px dashed #a5d6a7;
+  border-radius: 16px;
+  background: #f1f8e9;
+  color: #2d1b4e;
+  font: 500 14px system-ui, sans-serif;
+  cursor: pointer;
+  transition: transform 0.12s, background-color 0.15s;
+}
+.cs-again:hover { background: #e3f3d3; transform: translateY(-1px); }
+.cs-again:active { transform: scale(0.98); }
+.cs-again-emoji { font-size: 26px; line-height: 1; }
+.cs-again .cs-price { margin-left: auto; }
+
+.cs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+}
+.cs-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 15px 6px 9px;
+  border: 2px solid #e6e1f0;
+  border-radius: 18px;
+  background: #fff;
+  color: #2d1b4e;
+  font-family: system-ui, sans-serif;
+  cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.2, 1.4, 0.4, 1), border-color 0.15s, box-shadow 0.15s;
+  animation: cs-in 0.26s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+.cs-card:nth-child(2) { animation-delay: 0.02s; }
+.cs-card:nth-child(3) { animation-delay: 0.04s; }
+.cs-card:nth-child(4) { animation-delay: 0.06s; }
+.cs-card:nth-child(n + 5) { animation-delay: 0.08s; }
+.cs-card:hover:not(:disabled) { transform: translateY(-3px); border-color: #4caf50; box-shadow: 0 6px 16px rgba(76, 175, 80, 0.22); }
+.cs-card:active:not(:disabled) { transform: scale(0.96); }
+.cs-card:focus-visible, .cs-again:focus-visible { outline: 3px solid #7c4dff; outline-offset: 2px; }
+.cs-card-best { border-color: #f59e0b; background: linear-gradient(180deg, #fff8e1 0%, #fff 60%); }
+.cs-card-poor { opacity: 0.55; cursor: not-allowed; }
+
+.cs-emoji { font-size: 32px; line-height: 1.1; }
+.cs-name { font-size: 14px; font-weight: 700; }
+.cs-facts { display: flex; gap: 8px; font-size: 12px; color: #6b6480; }
+.cs-profit { color: #2e7d32; font-weight: 700; }
+.cs-price {
+  margin-top: 4px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #e8f5e9;
+  color: #1b5e20;
+  font-size: 13px;
+  font-weight: 800;
+}
+.cs-price-no { background: #ffebee; color: #c62828; font-weight: 600; font-size: 11px; }
+
+.cs-badges { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); display: flex; gap: 3px; white-space: nowrap; }
+.cs-badge { padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 700; color: #fff; }
+.cs-badge-best { background: #f59e0b; }
+.cs-badge-fast { background: #7c4dff; }
+.cs-badge-season { background: #26a69a; }
+
+.cs-later { margin-top: 14px; font-family: system-ui, sans-serif; }
+.cs-later summary { cursor: pointer; font-size: 13px; font-weight: 600; color: #6b6480; padding: 4px 2px; }
+.cs-later-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cs-chip { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 10px; border-radius: 999px; background: #f3f1f7; color: #6b6480; font-size: 12px; }
+.cs-chip small { font-size: 10px; opacity: 0.8; }
+
+.night-mode .cs-card { background: #23304a; border-color: #34425f; color: #eef2ff; }
+.night-mode .cs-card-best { background: linear-gradient(180deg, #4a3b16 0%, #23304a 60%); border-color: #f59e0b; }
+.night-mode .cs-facts, .night-mode .cs-later summary { color: #b6bfd6; }
+.night-mode .cs-again { background: #1f3a2c; border-color: #3f7a57; color: #eef2ff; }
+.night-mode .cs-chip { background: #2b3855; color: #b6bfd6; }
+
+@keyframes cs-in { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cs-card { animation: none; transition: none; } }
+@media (max-width: 480px) {
+  .cs-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .cs-emoji { font-size: 32px; }
+  .cs-card { padding: 16px 4px 8px; }
+}
