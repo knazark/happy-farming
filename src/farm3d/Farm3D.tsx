@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Canvas } from '@react-three/fiber';
+import { Bloom, EffectComposer, TiltShift2 } from '@react-three/postprocessing';
 import { useGame } from '../state/GameContext';
 import { getPerPlotUnlockInfo } from '../engine/economy';
 import { MAX_ANIMALS } from '../constants/game';
@@ -12,6 +13,7 @@ import { useNightMode } from './useNightMode';
 import { PlotTile } from './PlotTile';
 import { AnimalPen } from './AnimalPen';
 import { Scene } from './Scene';
+import { setAmbience, stopAmbience, unlockAudio } from '../utils/farmSounds';
 import './farm3d.css';
 
 export interface Farm3DProps {
@@ -45,6 +47,12 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
 
   const night = useNightMode();
   const palette = useMemo(() => scenePalette(state.season, night), [state.season, night]);
+  // Birdsong by day, crickets at night; it stops with the 3D view.
+  useEffect(() => {
+    setAmbience(state.season, night);
+    return stopAmbience;
+  }, [state.season, night]);
+
   const portrait = size.h > size.w;
   const maxAnimals = state.maxAnimals ?? MAX_ANIMALS;
   const layout = useMemo(() => farmLayout(maxAnimals, portrait), [maxAnimals, portrait]);
@@ -63,8 +71,9 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
   // Second finger of a pinch: its id, and the finger spacing and zoom when the pinch began.
   const touches = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<{ spacing: number; zoom: number } | null>(null);
-  // Phones render at up to 1.5x: the difference from 2x is invisible on a low-poly scene and costs 40% more pixels.
-  const maxDpr = useMemo(() => (window.matchMedia?.('(pointer: coarse)').matches ? 1.5 : 2), []);
+  // At most 1.5x everywhere: the difference from 2x is invisible on this scene and costs 78% more pixels.
+  const effects = useMemo(() => !window.matchMedia?.('(pointer: coarse)').matches, []);
+  const maxDpr = 1.5;
 
   return (
     <div
@@ -72,6 +81,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
       ref={box}
       style={{ '--f3d-s': Math.min(1.25, Math.max(0.75, view.zoom / 44)) } as CSSProperties}
       onPointerDown={(e) => {
+        unlockAudio();
         touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (touches.current.size === 2) {
           const [a, b] = [...touches.current.values()];
@@ -154,6 +164,14 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
                 />
               );
             })}
+            {/* Glow on anything brighter than white, and a soft blur towards the top and bottom of the frame.
+                Desktop only: on phones the extra passes cost more than they give. */}
+            {effects && (
+              <EffectComposer multisampling={4}>
+                <Bloom mipmapBlur luminanceThreshold={1.25} intensity={0.9} radius={0.75} />
+                <TiltShift2 blur={0.1} taper={0.6} samples={6} />
+              </EffectComposer>
+            )}
             <AnimalPen pen={layout.pen} petArea={petArea} now={now} snow={palette.snow} onAnimalClick={onAnimalClick} onOpenShop={onOpenShop} />
           </Scene>
         </Canvas>

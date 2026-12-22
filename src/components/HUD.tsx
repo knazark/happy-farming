@@ -1,4 +1,5 @@
 import { setViewMode } from '../farm3d/viewMode';
+import { isSoundOn, setSoundOn } from '../utils/soundSettings';
 import { useViewMode } from '../farm3d/useViewMode';
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -38,6 +39,7 @@ export function HUD() {
 
   const [nightMode, setNightMode] = useState(false);
   const { mode: viewMode, canUse3d } = useViewMode();
+  const [soundOn, setSoundOnState] = useState(() => isSoundOn());
 
   // Restore night mode on mount
   useEffect(() => {
@@ -120,6 +122,17 @@ export function HUD() {
           aria-label={nightMode ? 'Денний режим' : 'Нічний режим'}
         >
           {nightMode ? '☀️' : '🌙'}
+        </button>
+        <button
+          className="hud-night-btn"
+          onClick={() => {
+            setSoundOn(!soundOn);
+            setSoundOnState(!soundOn);
+          }}
+          title={soundOn ? 'Вимкнути звук' : 'Увімкнути звук'}
+          aria-label={soundOn ? 'Вимкнути звук' : 'Увімкнути звук'}
+        >
+          {soundOn ? '🔊' : '🔇'}
         </button>
         {canUse3d && (
           <button

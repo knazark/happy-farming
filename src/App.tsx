@@ -11,6 +11,7 @@ import { FriendFarmPage } from './pages/FriendFarmPage';
 import { useFriends } from './hooks/useFriends';
 import { useFocusTrap } from './hooks/useFocusTrap';
 import { FarmView } from './components/FarmView';
+import { sfx, voice } from './utils/farmSounds';
 import { useViewMode } from './farm3d/useViewMode';
 import { markUnavailable } from './farm3d/viewMode';
 import { FarmErrorBoundary } from './farm3d/FarmErrorBoundary';
@@ -135,6 +136,7 @@ export function GameContent() {
             break;
           }
           spawnEffect(crop.emoji, lastClickRef.current);
+          sfx.harvest();
           showToast(`${crop.emoji} ${crop.name} зібрано! +${crop.sellPrice}💰`, 'earn');
           dispatch({ type: 'HARVEST', plotIndex });
           break;
@@ -143,10 +145,13 @@ export function GameContent() {
           const cost = getUnlockCost(state.plots, plotIndex);
           const reqLevel = getUnlockLevel(state.plots, plotIndex);
           if (state.level < reqLevel) {
+            sfx.nope();
             showToast(`🔒 Потрібен рівень ${reqLevel}`, 'info');
           } else if (state.coins < cost) {
+            sfx.nope();
             showToast(`🔒 Потрібно ${cost}💰`, 'info');
           } else {
+            sfx.unlock();
             showToast(`🔓 Нова ділянка! −${cost}💰`, 'spend');
             dispatch({ type: 'UNLOCK_PLOT', plotIndex });
           }
@@ -159,6 +164,7 @@ export function GameContent() {
             break;
           }
           spawnEffect('🪵', lastClickRef.current);
+          sfx.harvest();
           dispatch({ type: 'COLLECT_WOOD', plotIndex });
           showToast('🪵 Дрова зібрано!', 'earn');
           break;
@@ -190,6 +196,8 @@ export function GameContent() {
 
       const animal = ANIMALS[slot.animalId];
       spawnEffect(animal.productEmoji, lastClickRef.current);
+      sfx.collect();
+      voice(slot.animalId);
       showToast(`${animal.productEmoji} ${animal.productName} зібрано! +${animal.productSellPrice}💰`, 'earn');
       dispatch({ type: 'COLLECT_PRODUCT', animalIndex });
     },

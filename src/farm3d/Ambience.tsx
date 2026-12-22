@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, DoubleSide, Object3D, type Group, type InstancedMesh, type Mesh, type MeshBasicMaterial } from 'three';
 import type { Season } from '../types';
 import { seeded } from './grass';
+import { HOT_FIREFLY } from './glow';
 import { decorSpots, type FarmLayout } from './layout';
 
 const COUNT = 110;
@@ -62,7 +63,7 @@ function Particles({ layout, drift }: { layout: FarmLayout; drift: Drift }) {
     <instancedMesh ref={mesh} args={[undefined, undefined, COUNT]} frustumCulled={false}>
       <planeGeometry args={[drift.size, drift.size]} />
       <meshBasicMaterial
-        color={drift.colors[0]}
+        color={drift.glow ? HOT_FIREFLY : drift.colors[0]}
         side={DoubleSide}
         toneMapped={false}
         transparent={!!drift.glow}

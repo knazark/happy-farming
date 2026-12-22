@@ -9,6 +9,7 @@ import { animalClickAction, animalStatus } from './animalStatus';
 import { penSpot, type Rect } from './layout';
 import { Animal3D } from './Animal3D';
 import { Mat } from './Mat';
+import { sfx, voice } from '../utils/farmSounds';
 
 const isPet = (id: string) => id === 'cat' || id === 'dog';
 
@@ -93,10 +94,14 @@ export function AnimalPen({ pen, petArea, now, snow, onAnimalClick, onOpenShop }
       state.inventory[animal.feedCrop] ?? 0,
     );
     if (action === 'collect') onAnimalClick(index);
+    // Tapping an animal that has nothing for you still gets an answer: it speaks.
+    else if (action === 'info') voice(slot.animalId);
     else if (action === 'feed') {
+      sfx.feed();
       dispatch({ type: 'FEED_ANIMAL', animalIndex: index });
       showToast(`${animal.emoji} нагодовано!`, 'earn');
     } else if (action === 'need-feed') {
+      sfx.nope();
       showToast(`Потрібно ${getItemEmoji(animal.feedCrop)} для годування!`, 'info');
     }
   };
@@ -106,6 +111,7 @@ export function AnimalPen({ pen, petArea, now, snow, onAnimalClick, onOpenShop }
       showToast('Всі тварини ситі! 😊', 'info');
       return;
     }
+    sfx.feed();
     dispatch({ type: 'FEED_ALL_ANIMALS' });
     showToast('🌾 Нагодовано тварин!', 'earn');
   };

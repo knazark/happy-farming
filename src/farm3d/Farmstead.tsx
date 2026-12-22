@@ -1,7 +1,7 @@
 import { useMemo, useRef, type ReactNode } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, type Group } from 'three';
-import { haloTexture } from './glow';
+import { haloTexture, HOT_LAMP } from './glow';
 import { decorSpots, type FarmLayout, type Rect } from './layout';
 import type { ScenePalette } from './palette';
 import type { Season } from '../types';
@@ -299,7 +299,7 @@ function Lantern({ at, night }: { at: P2; night: boolean }) {
       </mesh>
       <mesh position={[0, 1.85, 0]}>
         <boxGeometry args={[0.3, 0.36, 0.3]} />
-        {night ? <meshBasicMaterial color="#ffc04d" toneMapped={false} /> : <Mat color="#f5e6b8" />}
+        {night ? <meshBasicMaterial color={HOT_LAMP} toneMapped={false} /> : <Mat color="#f5e6b8" />}
       </mesh>
       <mesh castShadow position={[0, 2.1, 0]} rotation={[0, Math.PI / 4, 0]}>
         <coneGeometry args={[0.3, 0.2, 4]} />

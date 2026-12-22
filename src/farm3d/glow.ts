@@ -1,4 +1,9 @@
-import { CanvasTexture } from 'three';
+import { CanvasTexture, Color } from 'three';
+
+/** Brighter than white: with bloom on, anything in these colours glows. */
+export const HOT_GOLD = new Color('#fff0b0').multiplyScalar(2.4);
+export const HOT_LAMP = new Color('#ffc04d').multiplyScalar(3);
+export const HOT_FIREFLY = new Color('#e9ff8a').multiplyScalar(3);
 
 let texture: CanvasTexture | null = null;
 

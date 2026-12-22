@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CROPS } from '../constants/crops';
 import { cropChoices } from './cropChoices';
+import { sfx } from '../utils/farmSounds';
 import '../styles/cropSelector.css';
 import { useGame } from '../state/GameContext';
 import { SEASON_INFO } from '../constants/seasons';
@@ -74,6 +75,7 @@ export function CropSelector({ plotIndex, onClose }: CropSelectorProps) {
     }
     const crop = CROPS[cropId];
     rememberCrop(cropId);
+    sfx.plant();
     showToast(`${crop.emoji} ${crop.name} посаджено! −${crop.seedPrice}💰`, 'spend');
     dispatch({ type: 'PLANT_CROP', plotIndex, cropId });
     onClose();

@@ -2,7 +2,7 @@ import { memo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
 import { AdditiveBlending, type Group, type Mesh, type MeshBasicMaterial } from 'three';
-import { haloTexture } from './glow';
+import { haloTexture, HOT_GOLD } from './glow';
 import { damp, growthScale, springStep, type Spring } from './motion';
 import type { PlotState } from '../types';
 import { CROPS } from '../constants/crops';
@@ -34,7 +34,7 @@ function ReadyGlow() {
       {[[0, -edge, TILE + 0.2, 0.08], [0, edge, TILE + 0.2, 0.08], [-edge, 0, 0.08, TILE + 0.2], [edge, 0, 0.08, TILE + 0.2]].map(([x, z, w, d], i) => (
         <mesh key={i} position={[x, 0.12, z]}>
           <boxGeometry args={[w, 0.24, d]} />
-          <meshBasicMaterial color="#fff6c4" toneMapped={false} />
+          <meshBasicMaterial color={HOT_GOLD} toneMapped={false} />
         </mesh>
       ))}
     </group>

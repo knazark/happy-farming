@@ -11,8 +11,11 @@ describe('grassBlades', () => {
       const L = farmLayout(16, portrait);
       const d = decorSpots(L);
       const blades = grassBlades(L);
-      expect(blades.length).toBeGreaterThan(2500);
-      expect(blades.length).toBeLessThanOrEqual(16000);
+      expect(blades.length).toBeGreaterThan(9000);
+      expect(blades.length).toBeLessThanOrEqual(30000);
+      // Fine grass, not a field of spikes: most blades are short.
+      const short = blades.filter((b) => b.h < 0.6).length;
+      expect(short / blades.length).toBeGreaterThan(0.75);
       for (const b of blades) {
         expect(inside(b.x, b.z, L.field, 0.4)).toBe(false);
         expect(inside(b.x, b.z, L.pen, 0.4)).toBe(false);

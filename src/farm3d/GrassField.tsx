@@ -17,9 +17,11 @@ export function GrassField({ layout, palette }: { layout: FarmLayout; palette: S
 
   const geometry = useMemo(() => {
     const g = new BufferGeometry();
-    g.setAttribute('position', new Float32BufferAttribute([-0.11, 0, 0, 0.11, 0, 0, 0, 1, 0], 3));
+    // A slim blade in two segments, so it can curve in the wind instead of tipping over stiffly.
+    g.setAttribute('position', new Float32BufferAttribute([-0.06, 0, 0, 0.06, 0, 0, -0.04, 0.55, 0, 0.04, 0.55, 0, 0, 1, 0], 3));
+    g.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4]);
     // Straight up, like the ground, so a field shades as one surface rather than as noise.
-    g.setAttribute('normal', new Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
+    g.setAttribute('normal', new Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
     return g;
   }, []);
 
@@ -56,10 +58,11 @@ export function GrassField({ layout, palette }: { layout: FarmLayout; palette: S
       dummy.position.set(b.x, 0, b.z);
       // Facing the fixed camera (45° yaw), give or take, so every blade shows its full width.
       dummy.rotation.set(0, Math.PI / 4 + (b.rot - Math.PI) * 0.12, 0);
-      dummy.scale.set(0.8 + b.tint * 0.6, b.h, 1);
+      dummy.scale.set(0.9 + b.tint * 0.7, b.h, 1);
       dummy.updateMatrix();
       m.setMatrixAt(i, dummy.matrix);
-      m.setColorAt(i, colour.copy(ground).lerp(tall, 0.25 + b.tint * 0.5));
+      // Close to the ground colour, so turf reads as texture; taller blades drift towards the lighter green.
+      m.setColorAt(i, colour.copy(ground).lerp(tall, 0.12 + b.tint * 0.2 + Math.max(0, b.h - 0.45) * 0.9));
     });
     m.count = blades.length;
     m.instanceMatrix.needsUpdate = true;
