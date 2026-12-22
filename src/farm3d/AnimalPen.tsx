@@ -10,7 +10,7 @@ import { penSpot, type Rect } from './layout';
 import { Animal3D } from './Animal3D';
 import { Mat } from './Mat';
 
-function Fence({ pen }: { pen: Rect }) {
+function Fence({ pen, snow }: { pen: Rect; snow: boolean }) {
   const posts = useMemo(() => {
     const out: [number, number][] = [];
     const n = Math.max(4, Math.round(pen.w / 0.85));
@@ -26,6 +26,12 @@ function Fence({ pen }: { pen: Rect }) {
         <mesh key={i} castShadow position={[x, 0.3, z]}>
           <boxGeometry args={[0.12, 0.6, 0.12]} />
           <Mat color="#c9a26b" />
+        </mesh>
+      ))}
+      {snow && posts.map(([x, z], i) => (
+        <mesh key={`snow-${i}`} position={[x, 0.63, z]}>
+          <boxGeometry args={[0.16, 0.06, 0.16]} />
+          <Mat color="#ffffff" />
         </mesh>
       ))}
       {[0.22, 0.44].map((y) => (
@@ -48,8 +54,9 @@ function Fence({ pen }: { pen: Rect }) {
   );
 }
 
-export function AnimalPen({ pen, now, onAnimalClick, onOpenShop }: {
+export function AnimalPen({ pen, now, snow, onAnimalClick, onOpenShop }: {
   pen: Rect;
+  snow: boolean;
   now: number;
   onAnimalClick: (animalIndex: number) => void;
   onOpenShop?: () => void;
@@ -90,9 +97,9 @@ export function AnimalPen({ pen, now, onAnimalClick, onOpenShop }: {
       <group position={[pen.cx, 0, pen.cz]}>
         <mesh receiveShadow position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <planeGeometry args={[pen.w, pen.d]} />
-          <Mat color="#d7c79a" />
+          <Mat color={snow ? '#e4e0d6' : '#d7c79a'} />
         </mesh>
-        <Fence pen={pen} />
+        <Fence pen={pen} snow={snow} />
       </group>
 
       {animals.map((slot, i) => (

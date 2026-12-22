@@ -6,6 +6,8 @@ import { MAX_ANIMALS } from '../constants/game';
 import { farmLayout, plotPosition } from './layout';
 import { cameraFit, cameraTarget, clampPan, panForDrag } from './cameraFit';
 import { plotVisual } from './plotVisual';
+import { scenePalette } from './palette';
+import { useNightMode } from './useNightMode';
 import { PlotTile } from './PlotTile';
 import { AnimalPen } from './AnimalPen';
 import { Scene } from './Scene';
@@ -43,6 +45,8 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
     return () => observer.disconnect();
   }, []);
 
+  const night = useNightMode();
+  const palette = useMemo(() => scenePalette(state.season, night), [state.season, night]);
   const portrait = size.h > size.w;
   const maxAnimals = state.maxAnimals ?? MAX_ANIMALS;
   const layout = useMemo(() => farmLayout(maxAnimals, portrait), [maxAnimals, portrait]);
@@ -95,7 +99,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
             gl.domElement.addEventListener('webglcontextlost', () => onUnavailable?.(), { once: true });
           }}
         >
-          <Scene layout={layout} zoom={fit.zoom} target={target}>
+          <Scene layout={layout} zoom={fit.zoom} target={target} palette={palette}>
             {state.plots.map((plot, i) => {
               const [x, z] = plotPosition(i, layout);
               return (
@@ -106,11 +110,12 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
                   plot={plot}
                   visual={plotVisual(plot, now)}
                   unlock={unlockMap.get(i)}
+                  soil={palette.soil}
                   onClick={() => onPlotClick(i)}
                 />
               );
             })}
-            <AnimalPen pen={layout.pen} now={now} onAnimalClick={onAnimalClick} onOpenShop={onOpenShop} />
+            <AnimalPen pen={layout.pen} now={now} snow={palette.snow} onAnimalClick={onAnimalClick} onOpenShop={onOpenShop} />
           </Scene>
         </Canvas>
       )}

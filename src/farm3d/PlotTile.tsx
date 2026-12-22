@@ -55,12 +55,14 @@ function Badges({ plot }: { plot: PlotState }) {
   );
 }
 
-export const PlotTile = memo(function PlotTile({ x, z, plot, visual, unlock, onClick }: {
+export const PlotTile = memo(function PlotTile({ x, z, plot, visual, unlock, soil: soilColor, onClick }: {
   x: number;
   z: number;
   plot: PlotState;
   visual: PlotVisual;
   unlock?: UnlockInfo;
+  /** Base soil colour for the season. */
+  soil: string;
   onClick: () => void;
 }) {
   const [hover, setHover] = useState(false);
@@ -75,7 +77,7 @@ export const PlotTile = memo(function PlotTile({ x, z, plot, visual, unlock, onC
 
   const locked = visual.kind === 'locked';
   const canAfford = !!unlock && unlock.playerLevel >= unlock.level && unlock.playerCoins >= unlock.cost;
-  const soil = locked ? (hover ? '#a9b8a0' : '#9aa892') : hover ? '#8d6748' : bouncing ? '#7a5638' : '#6d4c33';
+  const soil = locked ? (hover ? '#a9b8a0' : '#9aa892') : hover ? '#8d6748' : bouncing ? '#7a5638' : soilColor;
 
   return (
     <group position={[x, 0, z]}>

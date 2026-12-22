@@ -3,6 +3,7 @@ import { OrthographicCamera } from '@react-three/drei';
 import type { OrthographicCamera as ThreeOrthographicCamera } from 'three';
 import type { FarmLayout } from './layout';
 import { CAMERA_DIR } from './cameraFit';
+import type { ScenePalette } from './palette';
 import { Mat } from './Mat';
 
 const CAMERA_DISTANCE = 40;
@@ -26,8 +27,9 @@ function Tree({ position, foliage }: { position: [number, number, number]; folia
   );
 }
 
-export function Scene({ layout, zoom, target, children }: {
+export function Scene({ layout, zoom, target, palette, children }: {
   layout: FarmLayout;
+  palette: ScenePalette;
   zoom: number;
   /** Ground point the camera looks at. */
   target: [x: number, z: number];
@@ -56,15 +58,15 @@ export function Scene({ layout, zoom, target, children }: {
 
   return (
     <>
-      <color attach="background" args={['#bfe3f5']} />
+      <color attach="background" args={[palette.sky]} />
       <OrthographicCamera ref={camera} makeDefault near={0.1} far={200} />
-      <hemisphereLight args={['#ffffff', '#9ccc65', 0.9]} />
+      <hemisphereLight args={['#ffffff', palette.grass, palette.ambient]} />
       <directionalLight
         castShadow
         position={[tx + 6, 14, tz + 3]}
         target-position={[tx, 0, tz]}
-        intensity={2.2}
-        color="#fff3d6"
+        intensity={palette.sunIntensity}
+        color={palette.sun}
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-half}
         shadow-camera-right={half}
@@ -76,17 +78,17 @@ export function Scene({ layout, zoom, target, children }: {
       {/* island */}
       <mesh receiveShadow position={[tx, -0.3, tz]}>
         <boxGeometry args={[bounds.w, 0.6, bounds.d]} />
-        <Mat color="#8bc34a" />
+        <Mat color={palette.grass} />
       </mesh>
       <mesh position={[tx, -1.0, tz]}>
         <boxGeometry args={[bounds.w - 0.6, 0.8, bounds.d - 0.6]} />
         <Mat color="#8d6e63" />
       </mesh>
 
-      <Tree position={[left + 0.8, 0, back + 0.8]} foliage="#66bb6a" />
-      <Tree position={[right - 0.8, 0, back + 0.8]} foliage="#81c784" />
-      <Tree position={[left + 0.8, 0, front - 0.8]} foliage="#81c784" />
-      <Tree position={[tx, 0, back + 0.7]} foliage="#66bb6a" />
+      <Tree position={[left + 0.8, 0, back + 0.8]} foliage={palette.foliage} />
+      <Tree position={[right - 0.8, 0, back + 0.8]} foliage={palette.foliage} />
+      <Tree position={[left + 0.8, 0, front - 0.8]} foliage={palette.foliage} />
+      <Tree position={[tx, 0, back + 0.7]} foliage={palette.foliage} />
 
       {children}
     </>
