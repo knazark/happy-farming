@@ -4,8 +4,9 @@ import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { useGame } from '../state/GameContext';
 import { getPerPlotUnlockInfo } from '../engine/economy';
 import { MAX_ANIMALS } from '../constants/game';
-import { farmLayout, plotPosition, zoneRects } from './layout';
-import { clampView, viewModel, viewTarget, zoomBy, type View } from './cameraFit';
+import { animalZone, farmLayout, plotPosition, zoneRects } from './layout';
+import { readySummary } from './ready';
+import { clampView, groundToScreen, viewModel, viewTarget, zoomBy, type View } from './cameraFit';
 import { needsClock } from './plotVisual';
 import { dragMove, dragStart, type Drag } from './dragPan';
 import { scenePalette } from './palette';
@@ -13,7 +14,7 @@ import { useNightMode } from './useNightMode';
 import { PlotTile } from './PlotTile';
 import { AnimalPen } from './AnimalPen';
 import { Scene } from './Scene';
-import { setAmbience, stopAmbience, unlockAudio } from '../utils/farmSounds';
+import { setAmbience, sfx, stopAmbience, unlockAudio } from '../utils/farmSounds';
 import './farm3d.css';
 
 export interface Farm3DProps {
@@ -52,6 +53,18 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
     setAmbience(state.season, night);
     return stopAmbience;
   }, [state.season, night]);
+
+  // What is waiting for the player: shown as one big button, and announced with a chime when it grows.
+  const ready = useMemo(
+    () => readySummary(state.plots, state.animals, now, state.feedActiveUntil),
+    [state.plots, state.animals, now, state.feedActiveUntil],
+  );
+  const lastReady = useRef(0);
+  useEffect(() => {
+    if (ready.total > lastReady.current) sfx.ready();
+    lastReady.current = ready.total;
+  }, [ready.total]);
+  const nextTarget = useRef(0);
 
   const portrait = size.h > size.w;
   const maxAnimals = state.maxAnimals ?? MAX_ANIMALS;
@@ -133,6 +146,37 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
         }
       }}
     >
+      {(ready.total > 0 || ready.hungry > 0) && (
+        <button
+          type="button"
+          className={`f3d-ready ${ready.total > 0 ? '' : 'f3d-ready-hungry'}`}
+          onClick={() => {
+            // Each press goes to the next thing that is ready (or to the pasture, if animals are only hungry).
+            const t = ready.targets[nextTarget.current++ % Math.max(1, ready.targets.length)];
+            const [gx, gz] = !t
+              ? [zones.pasture.cx, zones.pasture.cz]
+              : t.kind === 'plot'
+                ? plotPosition(t.index, layout)
+                : (() => {
+                    const z = zones[animalZone(state.animals[t.index].animalId)];
+                    return [z.cx, z.cz];
+                  })();
+            const [cx, cy] = groundToScreen(gx, gz);
+            setRawView(clampView({ cx, cy, zoom: Math.max(view.zoom, model.start.zoom) }, model, size.w, size.h));
+          }}
+        >
+          {ready.total > 0 ? (
+            <>
+              <span className="f3d-ready-title">Готово!</span>
+              {ready.items.map((item) => (
+                <span key={item.emoji} className="f3d-ready-item">{item.emoji}<b>{item.count}</b></span>
+              ))}
+            </>
+          ) : (
+            <span className="f3d-ready-title">Тварини голодні ×{ready.hungry}</span>
+          )}
+        </button>
+      )}
       <div className="f3d-zoom">
         <button type="button" aria-label="Наблизити" onClick={() => setRawView(zoomBy(view, 1.3, model, size.w, size.h))}>+</button>
         <button type="button" aria-label="Віддалити" onClick={() => setRawView(zoomBy(view, 1 / 1.3, model, size.w, size.h))}>−</button>

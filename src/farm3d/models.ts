@@ -3,6 +3,13 @@ import type { AnimalId, CropId } from '../types';
 /** Ids that have a GLB in public/models. Everything else renders a fallback shape. */
 export const AVAILABLE_MODELS: ReadonlySet<string> = new Set(['chicken']);
 
+/** Animals that have a skinned model with Walk, Idle and Graze clips, made in Blender. */
+export const RIGGED_MODELS: ReadonlySet<string> = new Set(['cow']);
+
+export function riggedUrl(id: string): string | null {
+  return RIGGED_MODELS.has(id) ? `/models/${id}.glb` : null;
+}
+
 export function modelUrl(id: string): string | null {
   return AVAILABLE_MODELS.has(id) ? `/models/${id}.glb` : null;
 }

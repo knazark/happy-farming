@@ -190,12 +190,14 @@ export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock,
       {visual.kind === 'growing' && (
         <Label position={[0, 1.35, 0]}>
           <span>{formatTime(visual.remaining)}</span>
+          <span className="f3d-bar"><i style={{ width: `${Math.round(visual.progress * 100)}%` }} /></span>
           <Badges plot={plot} />
         </Label>
       )}
       {visual.kind === 'ready' && (
         <Label position={[0, 1.5, 0]} tone="ready" onClick={onClick}>
-          <span>{CROPS[visual.cropId].emoji} Зібрати</span>
+          <span className="f3d-big">{CROPS[visual.cropId].emoji}</span>
+          <span>Зібрати</span>
           <Badges plot={plot} />
         </Label>
       )}

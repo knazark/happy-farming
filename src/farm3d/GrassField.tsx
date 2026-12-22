@@ -17,7 +17,7 @@ export function GrassField({ layout, palette }: { layout: FarmLayout; palette: S
 
   const geometry = useMemo(() => {
     const g = new BufferGeometry();
-    g.setAttribute('position', new Float32BufferAttribute([-0.11, 0, 0, 0.11, 0, 0, 0, 1, 0], 3));
+    g.setAttribute('position', new Float32BufferAttribute([-0.085, 0, 0, 0.085, 0, 0, 0, 1, 0], 3));
     // Straight up, like the ground, so a field shades as one surface rather than as noise.
     g.setAttribute('normal', new Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
     return g;
@@ -59,7 +59,8 @@ export function GrassField({ layout, palette }: { layout: FarmLayout; palette: S
       dummy.scale.set(0.8 + b.tint * 0.6, b.h, 1);
       dummy.updateMatrix();
       m.setMatrixAt(i, dummy.matrix);
-      m.setColorAt(i, colour.copy(ground).lerp(tall, 0.25 + b.tint * 0.5));
+      // Short turf is nearly the colour of the lawn it grows from; only tall grass stands out.
+      m.setColorAt(i, colour.copy(ground).lerp(tall, 0.08 + b.tint * 0.15 + Math.max(0, b.h - 0.35) * 0.7));
     });
     m.count = blades.length;
     m.instanceMatrix.needsUpdate = true;

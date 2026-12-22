@@ -2,7 +2,7 @@ import { useRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Group, Mesh } from 'three';
 import type { AnimalId } from '../types';
-import { blink, CRITTERS, legPose, type Bird, type Quad } from './critters';
+import { blink, CRITTERS, feeding, legPose, type Bird, type Quad } from './critters';
 import { damp } from './motion';
 import { Mat } from './Mat';
 
@@ -43,11 +43,6 @@ function Eye({ size }: { size: number }) {
       </mesh>
     </>
   );
-}
-
-/** True for a stretch of every cycle while the animal is standing: time to graze or peck. */
-function feeding(t: number, seed: number, walk: number): boolean {
-  return walk < 0.15 && (t * 0.085 + seed * 1.9) % 1 > 0.5;
 }
 
 function QuadBody({ c, motion }: { c: Quad; motion: RefObject<Motion> }) {

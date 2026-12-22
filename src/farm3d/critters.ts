@@ -107,3 +107,8 @@ export function legPose(phase: number, leg: 0 | 1 | 2 | 3, gait: Gait, walk: num
   // Exact zeros when standing, so a still animal has perfectly straight legs.
   return { hip: hip === 0 ? 0 : hip, knee: knee === 0 ? 0 : knee };
 }
+
+/** True for a stretch of every cycle while the animal is standing: time to graze or peck. */
+export function feeding(t: number, seed: number, walk: number): boolean {
+  return walk < 0.15 && (t * 0.085 + seed * 1.9) % 1 > 0.5;
+}

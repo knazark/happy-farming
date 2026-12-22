@@ -13,8 +13,7 @@ describe('grassBlades', () => {
       const blades = grassBlades(L);
       expect(blades.length).toBeGreaterThan(2500);
       expect(blades.length).toBeLessThanOrEqual(16000);
-      // The owner preferred this bolder grass to a finer, denser turf: blades reach a good height.
-      expect(Math.max(...blades.map((b) => b.h))).toBeGreaterThan(0.85);
+      expect(Math.max(...blades.map((b) => b.h))).toBeGreaterThan(0.7);
       for (const b of blades) {
         expect(inside(b.x, b.z, L.field, 0.4)).toBe(false);
         expect(inside(b.x, b.z, L.pen, 0.4)).toBe(false);
@@ -26,6 +25,21 @@ describe('grassBlades', () => {
       }
     });
   }
+  it('the farm stands on a mown lawn: grass starts a step away and gets taller further out', () => {
+    const L = farmLayout(16, false);
+    const blades = grassBlades(L);
+    const gap = (b: { x: number; z: number }) =>
+      Math.hypot(Math.max(0, Math.abs(b.x - L.field.cx) - L.field.w / 2), Math.max(0, Math.abs(b.z - L.field.cz) - L.field.d / 2));
+    for (const b of blades) expect(gap(b)).toBeGreaterThan(1.2);
+    const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+    // Yards and the farmstead ring the field, each with its own lawn, so "near" starts a little further out.
+    const near = blades.filter((b) => gap(b) < 6).map((b) => b.h);
+    const far = blades.filter((b) => gap(b) > 13).map((b) => b.h);
+    expect(near.length).toBeGreaterThan(20);
+    expect(far.length).toBeGreaterThan(20);
+    expect(mean(far)).toBeGreaterThan(mean(near) * 1.4);
+    expect(mean(near)).toBeLessThan(0.4);
+  });
   it('is the same every time', () => {
     const L = farmLayout(16, false);
     expect(grassBlades(L)).toEqual(grassBlades(L));

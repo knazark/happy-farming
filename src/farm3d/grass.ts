@@ -16,6 +16,8 @@ const inRect = (x: number, z: number, r: Rect, pad: number) =>
 
 const SPACING = 0.34;
 const MAX_BLADES = 16000;
+/** Width of the mown strip around everything built. */
+const LAWN = 1.5;
 
 // Cheap value noise from a hash: tall and short patches, and bare ground between them.
 function hash(ix: number, iz: number): number {
@@ -70,6 +72,16 @@ export function grassBlades(layout: FarmLayout): Blade[] {
     !round.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r);
 
   // A jittered grid over the whole meadow, thinned by noise into drifts of tall and short grass.
+  const built: Rect[] = [layout.field, zones.pasture, zones.poultry, zones.pigsty, zones.hutch, zones.apiary, d.petArea, yard];
+  const distanceToFarm = (x: number, z: number) => {
+    let best = Infinity;
+    for (const r of built) {
+      best = Math.min(best, Math.hypot(Math.max(0, Math.abs(x - r.cx) - r.w / 2), Math.max(0, Math.abs(z - r.cz) - r.d / 2)));
+    }
+    for (const [cx, cz, radius] of round) best = Math.min(best, Math.max(0, Math.hypot(x - cx, z - cz) - radius + 1));
+    return best;
+  };
+
   const out: Blade[] = [];
   const halfW = b.w / 2 + 9;
   const halfD = b.d / 2 + 9;
@@ -80,8 +92,15 @@ export function grassBlades(layout: FarmLayout): Blade[] {
       const tint = rnd();
       const rot = rnd() * Math.PI * 2;
       const lush = noise(x * 0.16, z * 0.16) * 0.7 + noise(x * 0.5 + 40, z * 0.5) * 0.3;
-      if (lush < 0.36 || !free(x, z)) continue;
-      const h = Math.min(1.1, (0.3 + tint * 0.45) * (0.55 + lush));
+      if (!free(x, z)) continue;
+      // The farm stands on a mown lawn: nothing right beside it, short and sparse turf near,
+      // and the wild, tall grass only out towards the edges.
+      const away = distanceToFarm(x, z);
+      if (away < LAWN) continue;
+      const wild = Math.min(1, (away - LAWN) / 7);
+      const ease = wild * wild * (3 - 2 * wild);
+      if (lush < 0.36 + (1 - ease) * 0.2) continue;
+      const h = Math.min(1.1, 0.22 + tint * 0.14 + ease * (0.25 + lush * 0.5));
       out.push({ x, z, h, rot, tint });
     }
   }

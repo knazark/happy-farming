@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils, type Group } from 'three';
 import type { AnimalSlot } from '../types';
@@ -7,7 +7,9 @@ import { getItemEmoji } from '../utils/items';
 import type { AnimalStatus } from './animalStatus';
 import { formatTime } from './plotVisual';
 import type { Rect } from './layout';
-import { ANIMAL_SCALE } from './models';
+import { ANIMAL_SCALE, riggedUrl } from './models';
+import { Boundary } from './ModelOrFallback';
+import { RiggedAnimal } from './RiggedAnimal';
 import { Critter, type Motion } from './Critter';
 import { CRITTERS, stepPhase } from './critters';
 import { Label } from './Label';
@@ -15,17 +17,22 @@ import { damp } from './motion';
 
 const WALK_SPEED = 0.55;
 const TIP_MS = 3000;
+/** Skinned models are one unit tall; the jointed body plans stand about a quarter taller. */
+const RIGGED_SCALE = 1.3;
 
-export function Animal3D({ slot, status, pen, start, onClick }: {
+export function Animal3D({ slot, status, pen, start, rigged = true, onClick }: {
   slot: AnimalSlot;
   status: AnimalStatus;
   pen: Rect;
   start: [number, number];
+  /** Use the skinned Blender model when this species has one. */
+  rigged?: boolean;
   onClick: () => void;
 }) {
   const animal = ANIMALS[slot.animalId];
   const scale = ANIMAL_SCALE[slot.animalId];
   const plan = CRITTERS[slot.animalId];
+  const skinned = rigged ? riggedUrl(slot.animalId) : null;
   const fixed = plan.kind === 'hive';
   const stride = (plan.kind === 'hive' ? 1 : plan.leg) * 1.5 * scale;
   const root = useRef<Group>(null);
@@ -129,14 +136,31 @@ export function Animal3D({ slot, status, pen, start, onClick }: {
     >
       <group ref={body}>
         <group scale={scale}>
-          <Critter id={slot.animalId} motion={motion} />
+          {skinned ? (
+            // The Blender model, with the jointed animal standing in while it loads or if it fails.
+            <Boundary key={skinned} fallback={<Critter id={slot.animalId} motion={motion} />}>
+              <Suspense fallback={<Critter id={slot.animalId} motion={motion} />}>
+                <group scale={RIGGED_SCALE}>
+                  <RiggedAnimal url={skinned} motion={motion} />
+                </group>
+              </Suspense>
+            </Boundary>
+          ) : (
+            <Critter id={slot.animalId} motion={motion} />
+          )}
         </group>
       </group>
       {status.kind === 'ready' && (
-        <Label position={[0, scale + 0.55, 0]} tone="ready" onClick={onClick}>{animal.productEmoji}</Label>
+        <Label position={[0, scale + 0.75, 0]} tone="ready" onClick={onClick}>
+          <span className="f3d-big">{animal.productEmoji}</span>
+          <span>Забрати</span>
+        </Label>
       )}
       {status.kind === 'hungry' && (
-        <Label position={[0, scale + 0.55, 0]} tone="alert" onClick={onClick}>{getItemEmoji(animal.feedCrop)}❗</Label>
+        <Label position={[0, scale + 0.75, 0]} tone="alert" onClick={onClick}>
+          <span className="f3d-big">{getItemEmoji(animal.feedCrop)}</span>
+          <span>Нагодуй</span>
+        </Label>
       )}
       {status.kind === 'producing' && tip && (
         <Label position={[0, scale + 0.55, 0]}>

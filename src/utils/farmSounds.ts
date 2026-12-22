@@ -108,6 +108,10 @@ export const sfx = {
   nope() {
     run([1, -1], 0.09, 0.22, 0.12);
   },
+  /** Something has just become ready to collect: a gentle two-note chime. */
+  ready() {
+    run([7, 9], 0.14, 0.6, 0.12);
+  },
   /** A plain tap on something: one tiny tick. */
   tap() {
     run([5], 0, 0.12, 0.08);
