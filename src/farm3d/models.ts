@@ -8,12 +8,16 @@ export const AVAILABLE_MODELS: ReadonlySet<string> = new Set(['chicken']);
  * and the file each uses.
  *
  * These are the farm's own "toybox" animals: plush, storybook bodies built, rigged and animated
- * by assets-src/toybox/animals.blender.py. Species not listed yet keep their code-built body.
+ * by assets-src/toybox/animals.blender.py. Bees stay a code-built hive.
  */
-export const RIGGED_FILE: Partial<Record<AnimalId, string>> = { cow: 'toy-cow', pig: 'toy-pig', chicken: 'toy-chicken' };
+const TOYBOX: AnimalId[] = ['cow', 'pig', 'chicken', 'sheep', 'goat', 'rabbit', 'cat', 'dog', 'horse', 'duck', 'goose', 'turkey'];
+export const RIGGED_FILE: Partial<Record<AnimalId, string>> = Object.fromEntries(TOYBOX.map((id) => [id, `toy-${id}`]));
 
-/** How tall each of them stands in the scene (the models themselves are one unit tall). */
-export const RIGGED_HEIGHT: Partial<Record<AnimalId, number>> = { cow: 1.9, horse: 2.4, pig: 1.45, sheep: 1.45, dog: 1.0, chicken: 0.95 };
+/** How tall each of them stands in the scene (the models themselves are one unit tall, ears and tail included). */
+export const RIGGED_HEIGHT: Partial<Record<AnimalId, number>> = {
+  cow: 1.9, horse: 2.4, pig: 1.45, sheep: 1.5, goat: 1.55, dog: 1.25, cat: 1.05, rabbit: 1.05,
+  chicken: 0.95, duck: 0.85, goose: 1.2, turkey: 1.25,
+};
 
 export function riggedUrl(id: string): string | null {
   const file = RIGGED_FILE[id as AnimalId];

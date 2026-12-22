@@ -25,6 +25,7 @@ ORANGE = (1.0, 0.62, 0.15)
 RED = (0.90, 0.20, 0.18)
 CREAM = (0.96, 0.90, 0.74)
 HOOF = (0.28, 0.22, 0.20)
+DARK = (0.24, 0.22, 0.22)
 
 ANIMALS = {
     "cow": dict(
@@ -47,6 +48,65 @@ ANIMALS = {
         kind="bird", body=(0.33, 0.38, 0.33), body_z=0.56, head=0.27, head_at=(0, -0.26, 0.98),
         coat=WHITE, leg=0.26, leg_r=0.035, leg_xy=(0.13, 0.0), foot=ORANGE,
         beak=ORANGE, comb=RED, wattle=RED, wing=(0.95, 0.90, 0.80), tail=dict(kind="feathers", color=(0.95, 0.90, 0.80)),
+    ),
+    "sheep": dict(
+        kind="quad", body=(0.42, 0.52, 0.40), body_z=0.62, head=0.30, head_at=(0, -0.56, 0.90),
+        coat=WHITE, head_color=DARK, wool=True, leg=0.26, leg_r=0.09, leg_xy=(0.22, 0.30), leg_color=DARK, foot=DARK,
+        snout=dict(at=(0, -0.26, -0.08), r=(0.15, 0.12, 0.12), color=DARK),
+        ears=dict(at=(0.30, 0.04, 0.06), r=(0.13, 0.05, 0.07), color=DARK, droop=0.5),
+        tail=dict(kind="pom", color=WHITE),
+    ),
+    "goat": dict(
+        kind="quad", body=(0.35, 0.50, 0.35), body_z=0.68, head=0.33, head_at=(0, -0.54, 1.02),
+        coat=(0.95, 0.92, 0.86), leg=0.38, leg_r=0.09, leg_xy=(0.19, 0.30), foot=HOOF,
+        snout=dict(at=(0, -0.31, -0.10), r=(0.17, 0.14, 0.14), color=(0.90, 0.84, 0.76), nostrils=True),
+        ears=dict(at=(0.32, 0.06, 0.10), r=(0.16, 0.06, 0.08), color=(0.82, 0.74, 0.64), droop=0.55),
+        horns=(0.62, 0.55, 0.48), horn_len=2.2, beard=(0.90, 0.84, 0.76), tail=dict(kind="stub", color=(0.95, 0.92, 0.86)),
+        patches=[((0.22, 0.20, 0.90), 0.24), ((-0.20, -0.52, 1.28), 0.20)], patch_color=(0.74, 0.60, 0.46),
+    ),
+    "rabbit": dict(
+        kind="quad", body=(0.33, 0.40, 0.33), body_z=0.44, head=0.33, head_at=(0, -0.38, 0.76),
+        coat=(0.74, 0.62, 0.55), leg=0.13, leg_r=0.10, leg_xy=(0.18, 0.24), foot=(0.93, 0.88, 0.84),
+        snout=dict(at=(0, -0.29, -0.10), r=(0.14, 0.09, 0.10), color=(0.93, 0.88, 0.84)), nose=PINK,
+        ears=dict(at=(0.13, 0.06, 0.50), r=(0.075, 0.05, 0.27), color=(0.74, 0.62, 0.55), droop=0.12),
+        tail=dict(kind="pom", color=WHITE),
+    ),
+    "cat": dict(
+        kind="quad", body=(0.27, 0.42, 0.27), body_z=0.50, head=0.33, head_at=(0, -0.42, 0.82),
+        coat=(0.96, 0.60, 0.18), leg=0.24, leg_r=0.075, leg_xy=(0.15, 0.27), foot=CREAM,
+        snout=dict(at=(0, -0.29, -0.10), r=(0.13, 0.08, 0.09), color=CREAM), nose=PINK,
+        ears=dict(kind="cone", color=(0.96, 0.60, 0.18)), tail=dict(kind="long", color=(0.96, 0.60, 0.18), up=True),
+        patches=[((0, 0.15, 0.78), 0.16), ((0, 0.40, 0.72), 0.13)], patch_color=(0.80, 0.42, 0.10),
+    ),
+    "dog": dict(
+        kind="quad", body=(0.33, 0.48, 0.32), body_z=0.58, head=0.36, head_at=(0, -0.50, 0.92),
+        coat=(0.96, 0.93, 0.88), leg=0.30, leg_r=0.10, leg_xy=(0.19, 0.30), foot=(0.96, 0.93, 0.88),
+        snout=dict(at=(0, -0.34, -0.08), r=(0.18, 0.16, 0.14), color=(0.96, 0.93, 0.88)), nose=BLACK,
+        ears=dict(at=(0.34, 0.04, 0.02), r=(0.09, 0.09, 0.20), color=(0.55, 0.35, 0.23), droop=0.0),
+        tail=dict(kind="long", color=(0.55, 0.35, 0.23), up=True),
+        patches=[((0.20, 0.25, 0.86), 0.26), ((0.20, -0.74, 1.04), 0.17)], patch_color=(0.55, 0.35, 0.23),
+    ),
+    "horse": dict(
+        kind="quad", body=(0.37, 0.60, 0.37), body_z=0.86, head=0.33, head_at=(0, -0.66, 1.36), neck=(2, 0.25),
+        coat=(0.60, 0.37, 0.24), leg=0.56, leg_r=0.10, leg_xy=(0.20, 0.38), foot=(0.20, 0.14, 0.12),
+        snout=dict(at=(0, -0.34, -0.16), r=(0.20, 0.22, 0.17), color=(0.47, 0.28, 0.18), nostrils=True),
+        ears=dict(kind="cone", color=(0.60, 0.37, 0.24)), mane=(0.22, 0.14, 0.10),
+        tail=dict(kind="long", color=(0.22, 0.14, 0.10), up=False),
+    ),
+    "duck": dict(
+        kind="bird", body=(0.32, 0.42, 0.29), body_z=0.42, head=0.26, head_at=(0, -0.30, 0.84),
+        coat=WHITE, leg=0.15, leg_r=0.035, leg_xy=(0.13, 0.0), foot=ORANGE,
+        beak=ORANGE, beak_kind="bill", wing=(0.90, 0.90, 0.88), tail=dict(kind="stub", color=WHITE),
+    ),
+    "goose": dict(
+        kind="bird", body=(0.33, 0.46, 0.31), body_z=0.54, head=0.22, head_at=(0, -0.42, 1.22), neck=(3, 0.13),
+        coat=WHITE, leg=0.24, leg_r=0.04, leg_xy=(0.14, 0.0), foot=ORANGE,
+        beak=(1.0, 0.55, 0.05), beak_kind="bill", wing=(0.86, 0.89, 0.93), tail=dict(kind="stub", color=WHITE),
+    ),
+    "turkey": dict(
+        kind="bird", body=(0.40, 0.42, 0.40), body_z=0.62, head=0.21, head_at=(0, -0.40, 1.10), neck=(2, 0.12),
+        coat=(0.37, 0.26, 0.22), leg=0.26, leg_r=0.04, leg_xy=(0.15, 0.0), foot=(0.80, 0.66, 0.55),
+        beak=(1.0, 0.80, 0.50), wattle=RED, wing=(0.48, 0.34, 0.28), tail=dict(kind="fan", color=(0.56, 0.38, 0.28), tip=CREAM),
     ),
 }
 
@@ -128,7 +188,18 @@ def build(name, spec):
     # ---- the blended skin: body and head (and what grows out of them) fused into one soft shape
     skin = [P.ball(B, (bx, by, bz), coat, None), P.ball(H, hr, coat, None)]
     # a little neck so the two do not pinch where they meet
-    skin.append(P.ball(B.lerp(H, 0.55), hr * 0.72, coat, None))
+    neck_n, neck_r = spec.get("neck", (1, hr * 0.72))
+    for i in range(neck_n):
+        skin.append(P.ball(B.lerp(H, 0.55 if neck_n == 1 else (i + 1) / (neck_n + 1)), neck_r, coat, None))
+    if spec.get("wool"):
+        # curls: a coat of little balls over the body, and a tuft on the head
+        for ring, (lift, n) in enumerate(((0.75, 5), (0.25, 8), (-0.2, 8))):
+            for i in range(n):
+                a = (i + ring * 0.5) / n * 2 * math.pi
+                w = math.sqrt(1 - lift * lift)
+                skin.append(P.ball(B + Vector((bx * w * math.cos(a), by * w * math.sin(a), bz * lift)), 0.17, coat, None))
+        skin.append(P.ball(B + Vector((0, 0, bz)), 0.2, coat, None))
+        skin.append(P.ball(H + Vector((0, hr * 0.25, hr * 0.78)), hr * 0.5, coat, None))
     if spec.get("udder"):
         skin.append(P.ball(B + Vector((0, by * 0.35, -bz * 0.9)), (0.16, 0.18, 0.12), coat, None))
     if "snout" in spec:
@@ -170,6 +241,8 @@ def build(name, spec):
             d = Vector(((c.x - S.x) / (s["r"][0] * 1.05), (c.y - S.y) / (s["r"][1] * 1.25), (c.z - S.z) / (s["r"][2] * 1.05)))
             if d.length < 1 and c.y < S.y + s["r"][1] * 0.2:
                 idx = slot(s["color"])
+        if "head_color" in spec and (c - H).length < hr * 1.12 and c.y < H.y + hr * 0.45 and c.z < H.z + hr * 0.6:
+            idx = slot(spec["head_color"])
         if spec.get("udder") and c.z < B.z - bz * 0.86 and c.y > by * 0.05:
             idx = slot(PINK)
         for centre, radius in spec.get("patches", []):
@@ -188,14 +261,30 @@ def build(name, spec):
         s = spec["snout"]; S = H + Vector(s["at"])
         for sx in (1, -1):
             P.ball((sx * s["r"][0] * 0.4, S.y - s["r"][1] * 0.95, S.z + s["r"][2] * 0.1), s["r"][0] * 0.13, (0.55, 0.28, 0.33), "head")
-    if "ears" in spec:
+    if "nose" in spec:
+        s = spec["snout"]; S = H + Vector(s["at"])
+        P.ball((0, S.y - s["r"][1] * 0.9, S.z + s["r"][2] * 0.35), (hr * 0.10, hr * 0.07, hr * 0.07), spec["nose"], "head")
+    if "beard" in spec:
+        P.cone(H + Vector((0, -hr * 0.62, -hr * 0.95)), hr * 0.16, 0.01, hr * 0.5, spec["beard"], "head", rot=(math.pi - 0.25, 0, 0))
+    if "mane" in spec:
+        for i in range(6):
+            at = (H + Vector((0, hr * 0.55, hr * 0.75))).lerp(B + Vector((0, -by * 0.35, bz * 0.95)), i / 5)
+            P.ball(at, (0.07, 0.13, 0.13), spec["mane"], "head" if i < 3 else "body")
+        P.ball(H + Vector((0, -hr * 0.25, hr * 0.92)), (0.09, 0.16, 0.10), spec["mane"], "head")
+    if "ears" in spec and spec["ears"].get("kind") == "cone":
+        for sx, tag in ((1, "L"), (-1, "R")):
+            P.cone(H + Vector((sx * hr * 0.55, hr * 0.05, hr * 0.92)), hr * 0.30, 0.02, hr * 0.62, spec["ears"]["color"], "ear." + tag, rot=(0, sx * 0.3, 0))
+    elif "ears" in spec:
         e = spec["ears"]
         for sx, tag in ((1, "L"), (-1, "R")):
             P.ball(H + Vector((sx * e["at"][0], e["at"][1], e["at"][2])), e["r"], e["color"], "ear." + tag, rot=(0, sx * e["droop"], sx * 0.2))
     if "horns" in spec:
         for sx in (1, -1):
-            P.cone(H + Vector((sx * hr * 0.42, 0.02, hr * 0.92)), hr * 0.12, hr * 0.03, hr * 0.42, spec["horns"], "head", rot=(0.15, sx * 0.45, 0))
-    if "beak" in spec:
+            hl = spec.get("horn_len", 1.0)
+            P.cone(H + Vector((sx * hr * 0.42, 0.02 + (hl - 1) * hr * 0.12, hr * (0.92 + (hl - 1) * 0.12))), hr * 0.12, hr * 0.03, hr * 0.42 * hl, spec["horns"], "head", rot=(0.15 + (hl - 1) * 0.35, sx * 0.45, 0))
+    if spec.get("beak_kind") == "bill":
+        P.ball(H + Vector((0, -hr * 1.05, -hr * 0.12)), (hr * 0.42, hr * 0.48, hr * 0.17), spec["beak"], "head")
+    elif "beak" in spec:
         P.cone(H + Vector((0, -hr * 1.05, -hr * 0.08)), hr * 0.26, 0.01, hr * 0.5, spec["beak"], "head", rot=(math.pi / 2, 0, 0))
     if "comb" in spec:
         for i, (dy, r) in enumerate(((-0.38, 0.26), (0.0, 0.34), (0.38, 0.26))):
@@ -217,7 +306,7 @@ def build(name, spec):
     else:
         for sx, sy, tag in ((1, -1, "FL"), (-1, -1, "FR"), (1, 1, "BL"), (-1, 1, "BR")):
             hips["leg." + tag] = Vector((sx * lx, sy * ly, leg + 0.08))
-            P.capsule(hips["leg." + tag], (sx * lx, sy * ly, spec["leg_r"] * 0.9), spec["leg_r"], coat, "leg." + tag)
+            P.capsule(hips["leg." + tag], (sx * lx, sy * ly, spec["leg_r"] * 0.9), spec["leg_r"], spec.get("leg_color", coat), "leg." + tag)
             P.ball((sx * lx, sy * ly, spec["leg_r"] * 0.55), (spec["leg_r"] * 1.08, spec["leg_r"] * 1.08, spec["leg_r"] * 0.6), spec["foot"], "leg." + tag)
 
     # tail
@@ -229,6 +318,19 @@ def build(name, spec):
             P.ball(T + Vector((0, 0.11, -0.42)), (0.07, 0.07, 0.10), t["color"], "tail")
         elif t["kind"] == "curl":
             P.torus(T + Vector((0, 0.07, 0.05)), 0.09, 0.03, t["color"], "tail", rot=(0, math.pi / 2, 0))
+        elif t["kind"] == "pom":
+            P.ball(T + Vector((0, 0.04, 0.02)), 0.12, t["color"], "tail")
+        elif t["kind"] == "stub":
+            P.ball(T + Vector((0, 0.05, 0.10)), (0.07, 0.10, 0.13), t["color"], "tail", rot=(-0.6, 0, 0))
+        elif t["kind"] == "long":
+            tip = T + (Vector((0, 0.16, 0.36)) if t["up"] else Vector((0, 0.14, -0.50)))
+            P.capsule(T, tip, 0.055 if t["up"] else 0.085, t["color"], "tail")
+        elif t["kind"] == "fan":
+            for i in range(7):
+                a = (i - 3) * 0.36
+                at = T + Vector((math.sin(a) * 0.34, 0.02, 0.10 + math.cos(a) * 0.34))
+                P.ball(at, (0.10, 0.04, 0.24), t["color"], "tail", rot=(0, a, 0))
+                P.ball(T + Vector((math.sin(a) * 0.50, 0.03, 0.10 + math.cos(a) * 0.50)), (0.09, 0.035, 0.07), t["tip"], "tail", rot=(0, a, 0))
         elif t["kind"] == "feathers":
             for dx, dz, r in ((0, 0.20, 0.16), (0.09, 0.10, 0.13), (-0.09, 0.10, 0.13)):
                 P.ball(T + Vector((dx, 0.04, dz)), (r * 0.5, r * 0.7, r), t["color"], "tail", rot=(-0.5, 0, 0))
@@ -253,8 +355,9 @@ def build(name, spec):
     bone("head", neck, neck + Vector((0, 0, 0.3)), "body")
     if "ears" in spec:
         e = spec["ears"]
+        cone = e.get("kind") == "cone"
         for sx, tag in ((1, "L"), (-1, "R")):
-            base_at = H + Vector((sx * e["at"][0] * 0.7, e["at"][1], e["at"][2] * 0.8))
+            base_at = H + (Vector((sx * hr * 0.5, 0, hr * 0.7)) if cone else Vector((sx * e["at"][0] * 0.7, e["at"][1], e["at"][2] * 0.8)))
             bone("ear." + tag, base_at, base_at + Vector((sx * 0.2, 0, 0.05)), "head")
     if "wing" in spec:
         for sx, tag in ((1, "L"), (-1, "R")):
@@ -461,7 +564,8 @@ def export(name, arm, body, preview_clip="Walk", preview_frame=6):
 
 def main(names=None):
     report = {}
-    for name in (names or list(ANIMALS)):
+    only = os.environ.get("TOYBOX_ONLY")
+    for name in (names or (only.split(",") if only else list(ANIMALS))):
         arm, body = build(name, ANIMALS[name])
         report[name] = export(name, arm, body)
     return report
