@@ -1,0 +1,89 @@
+import { useEffect, useMemo, useRef, type RefObject } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { useAnimations, useGLTF } from '@react-three/drei';
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { Color, type AnimationAction, type Group, type Mesh, type MeshStandardMaterial } from 'three';
+import type { Motion } from './Critter';
+import { feeding } from './critters';
+import { damp } from './motion';
+import { solidMaterial, texturedMaterial } from './style';
+
+const WHITE = new Color('#ffffff');
+
+/** What the animal can be doing, and the clip names different packs use for it. */
+const CLIP_NAMES = {
+  idle: ['Idle_A', 'Idle'],
+  walk: ['Walk'],
+  run: ['Run'],
+  eat: ['Eat', 'Graze'],
+  sit: ['Sit'],
+  clicked: ['Clicked', 'Bounce', 'Jump'],
+} as const;
+type Role = keyof typeof CLIP_NAMES;
+
+/**
+ * An animal with a real skeleton and artist-made animation. Its clips are blended from the same
+ * `motion` the code-built animals use: idle, walk, run, eat now and then, sit down to rest,
+ * and a little reaction when tapped. Roles a model has no clip for fall back to idle.
+ */
+export function RiggedAnimal({ url, motion }: { url: string; motion: RefObject<Motion> }) {
+  const { scene, animations } = useGLTF(url);
+  const group = useRef<Group>(null);
+  // Each animal needs its own skeleton, so the model is cloned bone by bone.
+  const model = useMemo(() => {
+    const copy = cloneSkinned(scene);
+    copy.traverse((o) => {
+      const mesh = o as Mesh;
+      if (!mesh.isMesh) return;
+      mesh.castShadow = true;
+      mesh.frustumCulled = false; // bounds do not follow the bones
+      const old = mesh.material as MeshStandardMaterial;
+      mesh.material = old.map ? texturedMaterial(old.map) : solidMaterial(`#${(old.color ?? WHITE).getHexString()}`);
+    });
+    return copy;
+  }, [scene]);
+  const { actions } = useAnimations(animations, group);
+  const clips = useMemo(() => {
+    const found: Partial<Record<Role, AnimationAction>> = {};
+    for (const role of Object.keys(CLIP_NAMES) as Role[]) {
+      const name = CLIP_NAMES[role].find((n) => actions[n]);
+      if (name) found[role] = actions[name] ?? undefined;
+    }
+    return found;
+  }, [actions]);
+  const eat = useRef(0);
+
+  useEffect(() => {
+    const all = Object.entries(clips) as [Role, AnimationAction][];
+    all.forEach(([role, action], i) => {
+      action.reset().play();
+      action.setEffectiveWeight(role === 'idle' ? 1 : 0);
+      // Start each animal at a different point of its clips, so a herd does not move in step.
+      action.time = (((motion.current?.seed ?? 0) + i * 0.37) % 1) * action.getClip().duration;
+    });
+    return () => all.forEach(([, action]) => action.stop());
+  }, [clips, motion]);
+
+  useFrame(({ clock }, dt) => {
+    const m = motion.current;
+    if (!m) return;
+    eat.current = damp(eat.current, clips.eat && feeding(clock.elapsedTime, m.seed, m.walk) ? 1 : 0, 4, dt);
+    const tapped = clips.clicked ? Math.min(1, m.hop * 3) : 0;
+    const moving = m.walk * (1 - tapped);
+    const still = (1 - m.walk) * (1 - tapped);
+    const sitting = clips.sit ? m.rest : 0;
+    const eating = eat.current * (1 - sitting);
+    clips.clicked?.setEffectiveWeight(tapped);
+    clips.walk?.setEffectiveWeight(moving * (clips.run ? 1 - m.run : 1));
+    clips.run?.setEffectiveWeight(moving * m.run);
+    clips.sit?.setEffectiveWeight(still * sitting);
+    clips.eat?.setEffectiveWeight(still * eating);
+    clips.idle?.setEffectiveWeight(still * (1 - sitting) * (1 - eating));
+  });
+
+  return (
+    <group ref={group}>
+      <primitive object={model} />
+    </group>
+  );
+}

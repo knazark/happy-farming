@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef, lazy, Suspense } from 'react';
 import { Routes, Route, Outlet, useSearchParams, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { GameProvider, useGame } from './state/GameContext';
@@ -11,6 +11,10 @@ import { FriendFarmPage } from './pages/FriendFarmPage';
 import { useFriends } from './hooks/useFriends';
 import { useFocusTrap } from './hooks/useFocusTrap';
 import { FarmView } from './components/FarmView';
+import { sfx, voice } from './utils/farmSounds';
+import { useViewMode } from './farm3d/useViewMode';
+import { markUnavailable } from './farm3d/viewMode';
+import { FarmErrorBoundary } from './farm3d/FarmErrorBoundary';
 import { ToastContainer, showToast } from './components/Toast';
 import { getUnlockCost, getUnlockLevel } from './engine/economy';
 import { ANIMALS } from './constants/animals';
@@ -29,9 +33,14 @@ import { useHarvestEffect, HarvestEffectLayer } from './components/HarvestEffect
 import './App.css';
 import './styles/farm.css';
 
+// Development only: stripped from production builds.
+const OfflineGame = import.meta.env.DEV ? lazy(() => import('./dev/OfflineGame')) : null;
+const Farm3D = lazy(() => import('./farm3d/Farm3D'));
+
 type PanelId = 'shop' | 'crafting' | 'orders' | 'inventory' | 'friends' | null;
 
-function GameContent() {
+// eslint-disable-next-line react-refresh/only-export-components
+export function GameContent() {
   const { state, dispatch } = useGame();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -81,6 +90,7 @@ function GameContent() {
     position: { x: number; y: number };
   } | null>(null);
   const [activePanel, setActivePanel] = useState<PanelId>(null);
+  const { mode: viewMode } = useViewMode();
   const { pendingRequests } = useFriends();
   const { effects, spawnEffect } = useHarvestEffect();
 
@@ -126,6 +136,7 @@ function GameContent() {
             break;
           }
           spawnEffect(crop.emoji, lastClickRef.current);
+          sfx.harvest();
           showToast(`${crop.emoji} ${crop.name} зібрано! +${crop.sellPrice}💰`, 'earn');
           dispatch({ type: 'HARVEST', plotIndex });
           break;
@@ -134,10 +145,13 @@ function GameContent() {
           const cost = getUnlockCost(state.plots, plotIndex);
           const reqLevel = getUnlockLevel(state.plots, plotIndex);
           if (state.level < reqLevel) {
+            sfx.nope();
             showToast(`🔒 Потрібен рівень ${reqLevel}`, 'info');
           } else if (state.coins < cost) {
+            sfx.nope();
             showToast(`🔒 Потрібно ${cost}💰`, 'info');
           } else {
+            sfx.unlock();
             showToast(`🔓 Нова ділянка! −${cost}💰`, 'spend');
             dispatch({ type: 'UNLOCK_PLOT', plotIndex });
           }
@@ -150,6 +164,7 @@ function GameContent() {
             break;
           }
           spawnEffect('🪵', lastClickRef.current);
+          sfx.harvest();
           dispatch({ type: 'COLLECT_WOOD', plotIndex });
           showToast('🪵 Дрова зібрано!', 'earn');
           break;
@@ -181,6 +196,8 @@ function GameContent() {
 
       const animal = ANIMALS[slot.animalId];
       spawnEffect(animal.productEmoji, lastClickRef.current);
+      sfx.collect();
+      voice(slot.animalId);
       showToast(`${animal.productEmoji} ${animal.productName} зібрано! +${animal.productSellPrice}💰`, 'earn');
       dispatch({ type: 'COLLECT_PRODUCT', animalIndex });
     },
@@ -199,6 +216,11 @@ function GameContent() {
   ).length;
 
 
+  const farm2d = (
+    <FarmView onPlotClick={handlePlotClick} onAnimalClick={handleAnimalClick} onOpenShop={() => setActivePanel('shop')} />
+  );
+  const show3d = viewMode === '3d';
+
   return (
     <div className={`game-layout-v2 season-${state.season}`}>
       <SeasonalBackground />
@@ -208,7 +230,18 @@ function GameContent() {
       <HUD />
 
       <div className="game-center">
-        <FarmView onPlotClick={handlePlotClick} onAnimalClick={handleAnimalClick} onOpenShop={() => setActivePanel('shop')} />
+        {show3d ? (
+          <FarmErrorBoundary fallback={farm2d}>
+            <Suspense fallback={farm2d}>
+              <Farm3D
+                onPlotClick={handlePlotClick}
+                onAnimalClick={handleAnimalClick}
+                onOpenShop={() => setActivePanel('shop')}
+                onUnavailable={markUnavailable}
+              />
+            </Suspense>
+          </FarmErrorBoundary>
+        ) : farm2d}
       </div>
 
       {/* Bottom bar */}
@@ -353,6 +386,9 @@ function AuthenticatedLayout() {
 export default function App() {
   return (
     <Routes>
+      {OfflineGame && (
+        <Route path="/dev" element={<Suspense fallback={null}><OfflineGame /></Suspense>} />
+      )}
       <Route path="/" element={<GuestOnly><LoginScreen /></GuestOnly>} />
       <Route element={<RequireAuth />}>
         <Route element={<AuthenticatedLayout />}>

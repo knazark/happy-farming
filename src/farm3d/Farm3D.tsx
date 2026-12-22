@@ -1,0 +1,229 @@
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { Bloom, EffectComposer } from '@react-three/postprocessing';
+import { useGame } from '../state/GameContext';
+import { getPerPlotUnlockInfo } from '../engine/economy';
+import { MAX_ANIMALS } from '../constants/game';
+import { animalZone, farmLayout, plotPosition, zoneRects, tractorLane } from './layout';
+import { Tractor } from './Tractor';
+import { Kaleb } from './Kaleb';
+import { readySummary } from './ready';
+import { clampView, groundToScreen, viewModel, viewTarget, zoomBy, type View } from './cameraFit';
+import { needsClock } from './plotVisual';
+import { dragMove, dragStart, type Drag } from './dragPan';
+import { scenePalette } from './palette';
+import { useNightMode } from './useNightMode';
+import { PlotTile } from './PlotTile';
+import { AnimalPen } from './AnimalPen';
+import { Scene } from './Scene';
+import { setAmbience, sfx, stopAmbience, unlockAudio } from '../utils/farmSounds';
+import './farm3d.css';
+
+export interface Farm3DProps {
+  onPlotClick: (plotIndex: number) => void;
+  onAnimalClick: (animalIndex: number) => void;
+  onOpenShop?: () => void;
+  /** Called when the WebGL context is lost, so the caller can fall back to 2D. */
+  onUnavailable?: () => void;
+}
+
+export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnavailable }: Farm3DProps) {
+  const { state } = useGame();
+  const box = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const measure = () => setSize({ w: el.clientWidth, h: el.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const night = useNightMode();
+  const palette = useMemo(() => scenePalette(state.season, night), [state.season, night]);
+  // Birdsong by day, crickets at night; it stops with the 3D view.
+  useEffect(() => {
+    setAmbience(state.season, night);
+    return stopAmbience;
+  }, [state.season, night]);
+
+  // What is waiting for the player: shown as one big button, and announced with a chime when it grows.
+  const ready = useMemo(
+    () => readySummary(state.plots, state.animals, now, state.feedActiveUntil),
+    [state.plots, state.animals, now, state.feedActiveUntil],
+  );
+  const lastReady = useRef(0);
+  useEffect(() => {
+    if (ready.total > lastReady.current) sfx.ready();
+    lastReady.current = ready.total;
+  }, [ready.total]);
+  const nextTarget = useRef(0);
+
+  const portrait = size.h > size.w;
+  const maxAnimals = state.maxAnimals ?? MAX_ANIMALS;
+  const layout = useMemo(() => farmLayout(maxAnimals, portrait), [maxAnimals, portrait]);
+  const zones = useMemo(() => zoneRects(layout), [layout]);
+  const lane = useMemo(() => tractorLane(layout), [layout]);
+  const unlockMap = useMemo(
+    () => getPerPlotUnlockInfo(state.plots, state.level, state.coins),
+    [state.plots, state.level, state.coins],
+  );
+
+  const model = useMemo(() => viewModel(layout, size.w, size.h, portrait), [layout, size.w, size.h, portrait]);
+  // null = not moved yet: the opening view. Always clamped, so a resize can never strand it.
+  const [rawView, setRawView] = useState<View | null>(null);
+  const view = clampView(rawView ?? model.start, model, size.w, size.h);
+  const target = useMemo(() => viewTarget({ cx: view.cx, cy: view.cy, zoom: 1 }), [view.cx, view.cy]);
+  const drag = useRef<Drag | null>(null);
+  // Second finger of a pinch: its id, and the finger spacing and zoom when the pinch began.
+  const touches = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ spacing: number; zoom: number } | null>(null);
+  // Full sharpness on desktop; phones stop at 1.5x, where 2x would cost 78% more pixels.
+  const effects = useMemo(() => !window.matchMedia?.('(pointer: coarse)').matches, []);
+  const maxDpr = effects ? 2 : 1.5;
+
+  return (
+    <div
+      className="farm3d"
+      ref={box}
+      style={{ '--f3d-s': Math.min(1.25, Math.max(0.75, view.zoom / 44)) } as CSSProperties}
+      onPointerDown={(e) => {
+        unlockAudio();
+        touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (touches.current.size === 2) {
+          const [a, b] = [...touches.current.values()];
+          pinch.current = { spacing: Math.hypot(a.x - b.x, a.y - b.y), zoom: view.zoom };
+          drag.current = null;
+        } else {
+          drag.current = dragStart(e.clientX, e.clientY, view);
+        }
+      }}
+      onPointerMove={(e) => {
+        if (touches.current.has(e.pointerId)) touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pinch.current && touches.current.size === 2) {
+          const [a, b] = [...touches.current.values()];
+          const spacing = Math.hypot(a.x - b.x, a.y - b.y);
+          if (pinch.current.spacing > 0) {
+            setRawView(clampView({ ...view, zoom: (pinch.current.zoom * spacing) / pinch.current.spacing }, model, size.w, size.h));
+          }
+          return;
+        }
+        const next = dragMove(drag.current, e.clientX, e.clientY, e.buttons, model, size.w, size.h);
+        drag.current = next.drag;
+        if (next.view) setRawView(next.view);
+      }}
+      onPointerUp={(e) => {
+        touches.current.delete(e.pointerId);
+        if (touches.current.size < 2) pinch.current = null;
+        // A drag stays marked until its trailing click is swallowed below; a plain press ends here.
+        if (!drag.current?.moved) drag.current = null;
+      }}
+      onPointerCancel={(e) => {
+        touches.current.delete(e.pointerId);
+        pinch.current = null;
+        drag.current = null;
+      }}
+      onPointerLeave={(e) => {
+        touches.current.delete(e.pointerId);
+      }}
+      onClickCapture={(e) => {
+        // The click that ends a drag of the map must not plant or harvest.
+        if (drag.current?.moved) e.stopPropagation();
+        drag.current = null;
+      }}
+      onWheel={(e) => {
+        // Wheel and trackpad pinch zoom; a two-finger trackpad swipe (it has a sideways part) pans.
+        if (e.ctrlKey || Math.abs(e.deltaX) < 1) {
+          setRawView(zoomBy(view, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)), model, size.w, size.h));
+        } else {
+          setRawView(clampView({ ...view, cx: view.cx + e.deltaX / view.zoom, cy: view.cy - e.deltaY / view.zoom }, model, size.w, size.h));
+        }
+      }}
+    >
+      {(ready.total > 0 || ready.hungry > 0) && (
+        <button
+          type="button"
+          className={`f3d-ready ${ready.total > 0 ? '' : 'f3d-ready-hungry'}`}
+          onClick={() => {
+            // Each press goes to the next thing that is ready (or to the pasture, if animals are only hungry).
+            const t = ready.targets[nextTarget.current++ % Math.max(1, ready.targets.length)];
+            const [gx, gz] = !t
+              ? [zones.pasture.cx, zones.pasture.cz]
+              : t.kind === 'plot'
+                ? plotPosition(t.index, layout)
+                : (() => {
+                    const z = zones[animalZone(state.animals[t.index].animalId)];
+                    return [z.cx, z.cz];
+                  })();
+            const [cx, cy] = groundToScreen(gx, gz);
+            setRawView(clampView({ cx, cy, zoom: Math.max(view.zoom, model.start.zoom) }, model, size.w, size.h));
+          }}
+        >
+          {ready.total > 0 ? (
+            <>
+              <span className="f3d-ready-title">Готово!</span>
+              {ready.items.map((item) => (
+                <span key={item.emoji} className="f3d-ready-item">{item.emoji}<b>{item.count}</b></span>
+              ))}
+            </>
+          ) : (
+            <span className="f3d-ready-title">Тварини голодні ×{ready.hungry}</span>
+          )}
+        </button>
+      )}
+      <div className="f3d-zoom">
+        <button type="button" aria-label="Наблизити" onClick={() => setRawView(zoomBy(view, 1.3, model, size.w, size.h))}>+</button>
+        <button type="button" aria-label="Віддалити" onClick={() => setRawView(zoomBy(view, 1 / 1.3, model, size.w, size.h))}>−</button>
+        <button type="button" aria-label="Показати город" title="Показати город" onClick={() => setRawView(null)}>⌂</button>
+      </div>
+      {size.w > 0 && (
+        <Canvas
+          shadows="soft"
+          flat
+          dpr={[1, maxDpr]}
+          onCreated={({ gl }) => {
+            gl.domElement.addEventListener('webglcontextlost', () => onUnavailable?.(), { once: true });
+          }}
+        >
+          <Scene layout={layout} zoom={view.zoom} target={target} palette={palette} season={state.season} night={night}>
+            {state.plots.map((plot, i) => {
+              const [x, z] = plotPosition(i, layout);
+              return (
+                <PlotTile
+                  key={i}
+                  index={i}
+                  x={x}
+                  z={z}
+                  plot={plot}
+                  now={needsClock(plot) ? now : 0}
+                  unlock={unlockMap.get(i)}
+                  soil={palette.soil}
+                  onPlotClick={onPlotClick}
+                />
+              );
+            })}
+            {/* Glow on anything brighter than white. No depth blur: the owner found the picture too soft with it.
+                Desktop only: on phones the extra pass costs more than it gives. */}
+            {effects && (
+              <EffectComposer multisampling={4}>
+                <Bloom mipmapBlur luminanceThreshold={1.25} intensity={0.7} radius={0.55} />
+              </EffectComposer>
+            )}
+            {state.hasTractor && <Tractor lane={lane} working={(state.tractorFuel ?? 0) > 0} />}
+            {state.hasAutoCollector && <Kaleb pen={layout.pen} working={(state.kalebFood ?? 0) > 0} />}
+            <AnimalPen zones={zones} now={now} snow={palette.snow} onAnimalClick={onAnimalClick} onOpenShop={onOpenShop} />
+          </Scene>
+        </Canvas>
+      )}
+    </div>
+  );
+}

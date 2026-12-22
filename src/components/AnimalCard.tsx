@@ -2,6 +2,7 @@ import { memo, useMemo } from 'react';
 import type { AnimalSlot } from '../types';
 import { ANIMALS } from '../constants/animals';
 import { getItemEmoji } from '../utils/items';
+import { animalStatus } from '../farm3d/animalStatus';
 
 export interface AnimalGroup {
   animalId: AnimalSlot['animalId'];
@@ -24,7 +25,6 @@ interface AnimalCardProps {
 
 export function groupAnimals(animals: AnimalSlot[], now: number, feedActiveUntil = 0): AnimalGroup[] {
   const map = new Map<string, AnimalGroup>();
-  const isFeedActive = now < feedActiveUntil;
   for (const slot of animals) {
     let group = map.get(slot.animalId);
     if (!group) {
@@ -34,15 +34,9 @@ export function groupAnimals(animals: AnimalSlot[], now: number, feedActiveUntil
     group.count++;
     group.slots.push(slot);
     group.totalFeedsLeft += (slot.feedsLeft ?? 0);
-    if ((slot.feedsLeft ?? 0) <= 0) {
-      group.hungryCount++;
-    } else {
-      const animal = ANIMALS[slot.animalId];
-      const effectiveTime = isFeedActive ? animal.productionTime * 0.5 : animal.productionTime;
-      if ((now - slot.lastCollectedAt) / 1000 >= effectiveTime) {
-        group.readyCount++;
-      }
-    }
+    const status = animalStatus(slot, now, feedActiveUntil);
+    if (status.kind === 'hungry') group.hungryCount++;
+    else if (status.kind === 'ready') group.readyCount++;
   }
   return Array.from(map.values());
 }

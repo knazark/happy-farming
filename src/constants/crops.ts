@@ -106,9 +106,10 @@ export const CROPS: Record<CropId, CropDef> = {
   },
   melon: {
     id: 'melon',
-    name: 'Диня',
-    emoji: '🍈',
-    seedEmoji: '🍈',
+    // Kept under the id 'melon' so saved farms and recipes keep working; shown as an apple tree.
+    name: 'Яблуко',
+    emoji: '🍎',
+    seedEmoji: '🍎',
     growthTime: 420,      // 7 хв
     seedPrice: 35,
     sellPrice: 95,
