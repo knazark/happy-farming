@@ -12,6 +12,7 @@ const PRODUCT_ICONS: Record<string, string> = {
 /** Other things with a picture of their own; the menu's signs are here too. */
 const ITEM_ICONS: Record<string, string> = {
   bee: 'hive', firewood: 'firewood', coin: 'coin',
+  tractor: 'tractor', 'auto-planter': 'seedbag', fuel: 'fuel', 'kaleb-food': 'bone',
   'menu-market': 'market', 'menu-craft': 'pot', 'menu-orders': 'scroll', 'menu-inventory': 'basket', 'menu-friends': 'hearts',
 };
 

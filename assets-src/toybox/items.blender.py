@@ -256,7 +256,44 @@ def hearts():
     heart((0.42, -0.2, 0.5), 0.7, "#ffc23d", 0.0)
 
 
+def tractor():
+    box((0, 0.1, 0.62), (0.7, 1.1, 0.46), "#e5462f")
+    box((0, -0.62, 0.56), (0.6, 0.5, 0.34), "#e5462f")
+    box((0, 0.42, 1.1), (0.66, 0.6, 0.56), "#bfe6ff")
+    box((0, 0.42, 1.42), (0.78, 0.74, 0.08), "#b8301f")
+    for sx in (-0.42, 0.42):
+        cyl((sx, 0.42, 0.42), 0.42, 0.2, "#3a3a3a", rot=(0, X, 0))
+        cyl((sx * 1.12, 0.42, 0.42), 0.2, 0.06, "#ffc23d", rot=(0, X, 0))
+        cyl((sx, -0.62, 0.26), 0.26, 0.16, "#3a3a3a", rot=(0, X, 0))
+        cyl((sx * 1.1, -0.62, 0.26), 0.12, 0.06, "#ffc23d", rot=(0, X, 0))
+    cyl((0.2, -0.5, 1.0), 0.05, 0.5, "#5b3a1e")
+    for sx in (-0.2, 0.2):
+        ball((sx, -0.88, 0.6), 0.07, "#fff0a8")
+
+
+def seedbag():
+    ball((0, 0, 0.5), (0.5, 0.36, 0.5), "#d8b98a")
+    cyl((0, 0, 0.98), 0.2, 0.12, "#d8b98a", r2=0.3)
+    torus((0, 0, 0.94), 0.21, 0.04, "#8a5a2b")
+    ball((0, -0.34, 0.5), (0.22, 0.04, 0.22), "#7cc242")
+    for x, y, z in ((0.5, -0.3, 0.06), (0.62, -0.05, 0.06), (0.4, -0.5, 0.06), (-0.55, -0.35, 0.06)):
+        ball((x, y, z), (0.07, 0.05, 0.05), "#e3a92f")
+    # a sprout coming up beside it
+    cyl((-0.62, -0.1, 0.2), 0.025, 0.4, "#4caf50")
+    ball((-0.52, -0.1, 0.42), (0.14, 0.05, 0.07), "#7cc242", rot=(0, -0.5, 0))
+    ball((-0.72, -0.1, 0.42), (0.14, 0.05, 0.07), "#7cc242", rot=(0, 0.5, 0))
+
+
+def fuel():
+    box((0, 0, 0.5), (0.7, 0.4, 0.9), "#e5462f")
+    box((0.18, 0, 1.03), (0.2, 0.2, 0.16), "#b8301f")
+    cyl((0.18, 0, 1.16), 0.1, 0.1, "#ffc23d")
+    box((-0.18, 0, 1.05), (0.24, 0.12, 0.1), "#3a3a3a")
+    box((0, -0.21, 0.5), (0.36, 0.03, 0.36), "#fff0a8")
+
+
 ITEMS = dict(
+    tractor=tractor, seedbag=seedbag, fuel=fuel,
     egg=egg, feather=feather, down=down, meat=meat, wool=wool, milk=milk, mushroom=mushroom, fish=fish, bone=bone,
     drumstick=drumstick, honey=honey, horseshoe=horseshoe, hive=hive, coin=coin, firewood=firewood,
     market=market, pot=pot, scroll=scroll, basket=basket, hearts=hearts,

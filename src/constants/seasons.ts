@@ -6,7 +6,7 @@ export const SEASON_ORDER: Season[] = ['spring', 'summer', 'autumn', 'winter'];
 
 export const SEASON_INFO: Record<Season, { name: string; emoji: string; description: string }> = {
   spring: { name: 'Весна', emoji: '🌸', description: 'Рослини ростуть швидше' },
-  summer: { name: 'Літо', emoji: '☀️', description: 'Тварини виробляють більше' },
+  summer: { name: 'Літо', emoji: '🌻', description: 'Тварини виробляють більше' },
   autumn: { name: 'Осінь', emoji: '🍂', description: 'Ціни продажу вищі' },
   winter: { name: 'Зима', emoji: '❄️', description: 'Дрова, ґрунт, крафт ×2 швидше, ∞ слотів' },
 };
