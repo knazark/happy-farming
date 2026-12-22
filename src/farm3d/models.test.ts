@@ -15,7 +15,9 @@ describe('models', () => {
   });
   it('rigged models are listed only when their file ships, and only they get a url', () => {
     const files = Object.keys(import.meta.glob('../../public/models/*.glb'));
-    expect(riggedUrl('chicken')).toBeNull();
+    expect(riggedUrl('duck')).toBeNull();
+    // The farm's own toybox animals, built by assets-src/toybox/animals.blender.py.
+    for (const id of ['cow', 'pig', 'chicken']) expect(riggedUrl(id)).toBe(`/models/toy-${id}.glb`);
     for (const [id, file] of Object.entries(RIGGED_FILE)) {
       expect(files, id).toContain(`../../public/models/${file}.glb`);
       expect(riggedUrl(id)).toBe(`/models/${file}.glb`);

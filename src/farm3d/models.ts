@@ -7,14 +7,13 @@ export const AVAILABLE_MODELS: ReadonlySet<string> = new Set(['chicken']);
  * Animals shown with a skinned, artist-animated model instead of the code-built body,
  * and the file each uses.
  *
- * TRIAL: the goat is standing in as the "Pudu" from omabuarts' free Quirky Series pack, so the
- * owner can judge that plush style in the scene. The pack ships no licence text: do not release
- * with it before the licence is confirmed or the farm pack is bought.
+ * These are the farm's own "toybox" animals: plush, storybook bodies built, rigged and animated
+ * by assets-src/toybox/animals.blender.py. Species not listed yet keep their code-built body.
  */
-export const RIGGED_FILE: Partial<Record<AnimalId, string>> = { goat: 'trial-pudu' };
+export const RIGGED_FILE: Partial<Record<AnimalId, string>> = { cow: 'toy-cow', pig: 'toy-pig', chicken: 'toy-chicken' };
 
-/** How tall each of them stands in the scene (the models themselves are about one unit tall). */
-export const RIGGED_HEIGHT: Partial<Record<AnimalId, number>> = { goat: 1.5, cow: 2.0, horse: 2.4, pig: 1.25, sheep: 1.45, dog: 1.0 };
+/** How tall each of them stands in the scene (the models themselves are one unit tall). */
+export const RIGGED_HEIGHT: Partial<Record<AnimalId, number>> = { cow: 1.9, horse: 2.4, pig: 1.45, sheep: 1.45, dog: 1.0, chicken: 0.95 };
 
 export function riggedUrl(id: string): string | null {
   const file = RIGGED_FILE[id as AnimalId];
