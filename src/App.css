@@ -2430,3 +2430,11 @@ body {
   .view-3d .f3d-ready { max-width: calc(100% - 70px); overflow: hidden; }
   .view-3d .bottom-bar { padding: 3px 6px; border-radius: 20px; bottom: max(6px, env(safe-area-inset-bottom)); }
 }
+
+/* The animals list inside its menu panel */
+.animals-panel .animal-pen { margin: 0; background: none; border: 0; box-shadow: none; padding: 0; }
+.animals-panel .animal-pen-label { color: #2D1B4E; font-size: 0; min-height: 0; margin-bottom: 8px; }
+.animals-panel .animal-pen-label .btn { font-size: 13px !important; padding: 6px 14px !important; margin: 0 !important; }
+@media (max-width: 500px) {
+  .bar-btn { min-width: 0; padding: 4px 5px; }
+}
