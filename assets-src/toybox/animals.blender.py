@@ -17,10 +17,10 @@ PREVIEW = ROOT + "/assets-src/toybox/"
 
 WHITE = (0.98, 0.96, 0.92)
 BLACK = (0.10, 0.09, 0.10)
-PINK = (0.98, 0.66, 0.72)
+PINK = (1.0, 0.68, 0.76)
 DARK_PINK = (0.90, 0.48, 0.56)
 EYE = (0.04, 0.04, 0.05)
-BLUSH = (1.0, 0.60, 0.66)
+BLUSH = (1.0, 0.50, 0.58)
 ORANGE = (1.0, 0.62, 0.15)
 RED = (0.90, 0.20, 0.18)
 CREAM = (0.96, 0.90, 0.74)
@@ -113,6 +113,8 @@ ANIMALS = {
 # ---------------------------------------------------------------- building blocks
 
 def material(name, color):
+    # Colours in this file are written as they should look on screen (sRGB); Blender wants linear.
+    color = tuple(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in color)
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     m.diffuse_color = (*color, 1)
@@ -252,11 +254,17 @@ def build(name, spec):
 
     # ---- features, each riding one bone
     hx = hr * 0.46
-    eye_y, eye_z = H.y - hr * 0.80, H.z + hr * 0.12
+    # Big glossy eyes set low and wide, rosy cheeks, a little smile: the face does most of the charm.
+    hx = hr * 0.5
+    eye_y, eye_z = H.y - hr * 0.76, H.z + hr * 0.08
     for sx in (1, -1):
-        P.ball((sx * hx, eye_y, eye_z), hr * 0.17, EYE, "head")
-        P.ball((sx * (hx + hr * 0.05), eye_y - hr * 0.13, eye_z + hr * 0.07), hr * 0.055, (1, 1, 1), "head")
-        P.ball((sx * hr * 0.72, H.y - hr * 0.55, H.z - hr * 0.22), (hr * 0.14, hr * 0.06, hr * 0.10), BLUSH, "head")
+        P.ball((sx * hx, eye_y, eye_z), (hr * 0.2, hr * 0.17, hr * 0.23), EYE, "head")
+        P.ball((sx * hx + hr * 0.07, eye_y - hr * 0.15, eye_z + hr * 0.1), hr * 0.075, (1, 1, 1), "head")
+        P.ball((sx * hx - hr * 0.06, eye_y - hr * 0.15, eye_z - hr * 0.08), hr * 0.035, (1, 1, 1), "head")
+        P.ball((sx * hr * 0.74, H.y - hr * 0.5, H.z - hr * 0.26), (hr * 0.17, hr * 0.07, hr * 0.12), BLUSH, "head")
+    if "snout" in spec:
+        s = spec["snout"]; S = H + Vector(s["at"])
+        P.ball((0, S.y - s["r"][1] * 0.72, S.z - s["r"][2] * 0.62), (s["r"][0] * 0.42, s["r"][1] * 0.3, s["r"][2] * 0.16), (0.55, 0.22, 0.26), "head")
     if "snout" in spec and spec["snout"].get("nostrils"):
         s = spec["snout"]; S = H + Vector(s["at"])
         for sx in (1, -1):

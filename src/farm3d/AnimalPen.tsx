@@ -1,3 +1,4 @@
+import { floatUp, flyToPurse } from './fly';
 import { useMemo } from 'react';
 import { Html } from '@react-three/drei';
 import { useGame } from '../state/GameContext';
@@ -104,10 +105,16 @@ export function AnimalPen({ zones, now, snow, onAnimalClick, onOpenShop }: {
       animalStatus(slot, now, state.feedActiveUntil),
       state.inventory[animal.feedCrop] ?? 0,
     );
-    if (action === 'collect') onAnimalClick(index);
-    // Tapping an animal that has nothing for you still gets an answer: it speaks.
-    else if (action === 'info') voice(slot.animalId);
-    else if (action === 'feed') {
+    if (action === 'collect') {
+      flyToPurse(animal.productEmoji);
+      onAnimalClick(index);
+    }
+    // Tapping an animal that has nothing for you still gets an answer: it speaks, and loves being petted.
+    else if (action === 'info') {
+      voice(slot.animalId);
+      floatUp('❤️');
+    } else if (action === 'feed') {
+      floatUp(getItemEmoji(animal.feedCrop), 2);
       sfx.feed();
       dispatch({ type: 'FEED_ANIMAL', animalIndex: index });
       showToast(`${animal.emoji} нагодовано!`, 'earn');

@@ -14,7 +14,7 @@ ROOT = "/Users/knazark/work/happyFarming"
 OUT = ROOT + "/public/models/plants/"
 PREVIEW = ROOT + "/assets-src/toybox/"
 
-LEAF, DARK_LEAF, LIGHT_LEAF = "#4caf50", "#388e3c", "#7cc75a"
+LEAF, DARK_LEAF, LIGHT_LEAF = "#5cc24a", "#3f9f45", "#8fd864"
 WOOD, STEM = "#8d6748", "#6fae3c"
 
 
@@ -67,6 +67,12 @@ class Plant:
         centre = Vector(at) + turn.to_matrix() @ Vector((0, length / 2, 0))
         return self.ball(group, centre, (width / 2, length / 2, thick), color, rot=tuple(turn), detail=0)
 
+    def shiny(self, at, r, color, detail=1):
+        """A round fruit with a toy-like glint on the side the player sees."""
+        self.ball("fruit", at, r, color, detail=detail)
+        rr = r if isinstance(r, tuple) else (r, r, r)
+        self.ball("fruit", Vector(at) + Vector((rr[0] * 0.42, -rr[1] * 0.42, rr[2] * 0.62)), min(rr) * 0.24, "#ffffff", detail=0)
+
     def finish(self, name, scale=1.0):
         made = []
         for group, objs in self.groups.items():
@@ -100,7 +106,7 @@ def wheat(p):
         top = Vector((dx + lean, dy, 0.66))
         p.rod("plant", (dx, dy, 0), top, 0.02, "#b9c653", 0.014, sides=5)
         p.leaf("plant", (dx, dy, 0.16), 0.34, 0.07, "#9bbf3b", lean * 20 + dx * 9, 0.9)
-        p.ball("fruit", top + Vector((lean * 0.3, 0, 0.13)), (0.055, 0.055, 0.17), "#e8c04f")
+        p.ball("fruit", top + Vector((lean * 0.3, 0, 0.14)), (0.07, 0.07, 0.2), "#f2c744")
         for side in (1, -1):
             p.ball("fruit", top + Vector((lean * 0.3 + side * 0.04, 0, 0.09)), (0.03, 0.03, 0.08), "#f2d375", detail=0)
 
@@ -142,27 +148,27 @@ def bush(p, leaf_a, leaf_b, size=1.0):
 def tomato(p):
     p.rod("plant", (0.05, 0.05, 0), (0.05, 0.05, 0.75), 0.022, WOOD, sides=5)
     for at in bush(p, DARK_LEAF, LEAF)[:5]:
-        p.ball("fruit", at, 0.09, "#e53935")
-        p.ball("fruit", at + Vector((0, 0, 0.08)), (0.05, 0.05, 0.02), "#2e7d32", detail=0)
+        p.shiny(at, 0.12, "#f0382f")
+        p.ball("fruit", at + Vector((0, 0, 0.11)), (0.06, 0.06, 0.02), "#2e7d32", detail=0)
 
 
 def pepper(p):
     for i, at in enumerate(bush(p, LEAF, LIGHT_LEAF)[:5]):
-        p.rod("fruit", at + Vector((0, 0, 0.06)), at + Vector((0, 0, -0.14)), 0.058, "#d32f2f" if i % 2 else "#f9a825", 0.022, sides=7)
+        p.rod("fruit", at + Vector((0, 0, 0.06)), at + Vector((0, 0, -0.2)), 0.075, "#e53935" if i % 2 else "#fbb62a", 0.028, sides=7)
         p.ball("fruit", at + Vector((0, 0, 0.07)), (0.045, 0.045, 0.025), "#2e7d32", detail=0)
 
 
 def eggplant(p):
     for at in bush(p, DARK_LEAF, LEAF)[:4]:
-        p.ball("fruit", at + Vector((0, 0, -0.04)), (0.07, 0.07, 0.14), "#6a1b9a")
-        p.ball("fruit", at + Vector((0, 0, 0.09)), (0.055, 0.055, 0.03), "#33691e", detail=0)
+        p.shiny(at + Vector((0, 0, -0.04)), (0.09, 0.09, 0.17), "#7b1fa2")
+        p.ball("fruit", at + Vector((0, 0, 0.12)), (0.065, 0.065, 0.03), "#33691e", detail=0)
 
 
 def blueberry(p):
     spots = bush(p, "#5aa85a", "#4a9a4a", 1.1)
     for at in spots:
         for dx, dz in ((0, 0), (0.07, 0.05), (-0.05, 0.07)):
-            p.ball("fruit", at + Vector((dx, 0, dz)), 0.05, "#3949ab", detail=0)
+            p.ball("fruit", at + Vector((dx * 1.2, 0, dz * 1.2)), 0.065, "#3f51d1", detail=0)
 
 
 def strawberry(p):
@@ -172,8 +178,8 @@ def strawberry(p):
     p.ball("plant", (0.05, 0.02, 0.2), 0.04, "#fffde7", detail=0)
     for a in ring(4, 0.5):
         at = Vector((math.cos(a) * 0.3, math.sin(a) * 0.3, 0.09))
-        p.rod("fruit", at + Vector((0, 0, 0.05)), at + Vector((math.cos(a) * 0.03, math.sin(a) * 0.03, -0.07)), 0.065, "#e53950", 0.02, sides=7)
-        p.ball("fruit", at + Vector((0, 0, 0.06)), (0.05, 0.05, 0.02), "#2e7d32", detail=0)
+        p.rod("fruit", at + Vector((0, 0, 0.05)), at + Vector((math.cos(a) * 0.03, math.sin(a) * 0.03, -0.1)), 0.09, "#f0344e", 0.025, sides=7)
+        p.ball("fruit", at + Vector((0, 0, 0.06)), (0.07, 0.07, 0.025), "#2e7d32", detail=0)
 
 
 def corn(p):
@@ -182,7 +188,7 @@ def corn(p):
         p.leaf("plant", (0, 0, 0.22 + i * 0.16), 0.52 - i * 0.03, 0.12, "#6fae3c" if i % 2 else "#84c04a", i * 2.4, 0.45 - i * 0.03)
     p.ball("plant", (0, 0, 1.3), (0.05, 0.05, 0.1), "#d9c27a", detail=0)
     for sx, z in ((1, 0.62), (-1, 0.84)):
-        p.ball("fruit", (sx * 0.09, 0, z), (0.07, 0.07, 0.17), "#fdd835", rot=(0, sx * 0.3, 0))
+        p.ball("fruit", (sx * 0.11, 0, z), (0.09, 0.09, 0.2), "#ffdd33", rot=(0, sx * 0.3, 0))
         p.leaf("fruit", (sx * 0.05, 0.03, z - 0.17), 0.3, 0.13, "#9ccc65", 0, 1.35)
 
 
@@ -226,7 +232,7 @@ def pumpkin(p):
 def watermelon(p):
     vine(p, LEAF, LIGHT_LEAF)
     c = Vector((0.1, 0.04, 0.22))
-    p.ball("fruit", c, (0.3, 0.23, 0.23), "#43a047", detail=2)
+    p.shiny(c, (0.3, 0.23, 0.23), "#4caf50", detail=2)
     for i in range(5):
         x = (i - 2) * 0.11
         k = math.sqrt(max(0.05, 1 - (x / 0.3) ** 2))
@@ -286,21 +292,21 @@ def tree(p, leaf_a, leaf_b):
 
 def apple(p):
     for i, at in enumerate(tree(p, "#4f9f3f", "#62b34c")):
-        p.ball("fruit", at, 0.09, "#e53935" if i % 3 else "#f6c445")
-        p.rod("fruit", at + Vector((0, 0, 0.07)), at + Vector((0.01, 0, 0.13)), 0.012, "#5d4037", sides=4)
+        p.shiny(at, 0.115, "#f0382f" if i % 3 else "#f8cc45")
+        p.rod("fruit", at + Vector((0, 0, 0.09)), at + Vector((0.01, 0, 0.16)), 0.012, "#5d4037", sides=4)
 
 
 def cherry(p):
     for at in tree(p, "#4caf50", "#5fbd58"):
         for dx in (-0.045, 0.045):
-            p.ball("fruit", at + Vector((dx, 0, -0.04)), 0.052, "#c62828", detail=0)
+            p.ball("fruit", at + Vector((dx * 1.3, 0, -0.05)), 0.068, "#d81b2a", detail=0)
             p.rod("fruit", at + Vector((dx, 0, 0)), at + Vector((0, 0, 0.1)), 0.008, "#5d7a2a", sides=4)
 
 
 def peach(p):
     for at in tree(p, "#66bb6a", "#7ccb78"):
-        p.ball("fruit", at, 0.09, "#ffab91")
-        p.ball("fruit", at + Vector((0.03, -0.02, 0.01)), 0.075, "#ff8a65", detail=0)
+        p.shiny(at, 0.115, "#ffb08f")
+        p.ball("fruit", at + Vector((-0.04, -0.02, -0.02)), 0.095, "#ff8a65", detail=0)
 
 
 CROPS = {

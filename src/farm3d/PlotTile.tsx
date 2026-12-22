@@ -10,6 +10,7 @@ import { formatTime, plotVisual } from './plotVisual';
 import { TILE } from './layout';
 import { PlotCrop } from './CropModel';
 import { Label } from './Label';
+import { flyToPurse } from './fly';
 import { Mat } from './Mat';
 
 export type UnlockInfo = { cost: number; level: number; playerLevel: number; playerCoins: number };
@@ -95,7 +96,12 @@ export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock,
   onPlotClick: (index: number) => void;
 }) {
   const visual = plotVisual(plot, now);
-  const onClick = () => onPlotClick(index);
+  const onClick = () => {
+    // The harvest jumps into the purse.
+    if (visual.kind === 'ready') flyToPurse(CROPS[visual.cropId].emoji);
+    else if (visual.kind === 'wood_ready') flyToPurse('🪵', 3);
+    onPlotClick(index);
+  };
   const [hover, setHover] = useState(false);
   const content = useRef<Group>(null);
   const root = useRef<Group>(null);
