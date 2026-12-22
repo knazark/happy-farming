@@ -67,7 +67,7 @@ class Plant:
         centre = Vector(at) + turn.to_matrix() @ Vector((0, length / 2, 0))
         return self.ball(group, centre, (width / 2, length / 2, thick), color, rot=tuple(turn), detail=0)
 
-    def finish(self, name):
+    def finish(self, name, scale=1.0):
         made = []
         for group, objs in self.groups.items():
             bpy.ops.object.select_all(action="DESELECT")
@@ -79,6 +79,9 @@ class Plant:
                 bpy.ops.object.join()
             o = bpy.context.active_object
             o.name = group
+            if scale != 1.0:
+                o.scale = (scale, scale, scale)
+                bpy.ops.object.transform_apply(scale=True)
             o.data.name = name + "_" + group
             for p in o.data.polygons:
                 p.use_smooth = True
@@ -231,10 +234,13 @@ def watermelon(p):
 
 
 def cucumber(p):
-    vine(p, LEAF, LIGHT_LEAF, reach=0.36)
-    for x, y, a in ((0.12, 0.14, 0.5), (-0.14, -0.14, 2.2)):
-        p.ball("fruit", (x, y, 0.09), (0.075, 0.24, 0.075), "#558b2f", rot=(0, 0, a))
-    p.ball("plant", (0.2, -0.05, 0.16), 0.04, "#fdd835", detail=0)
+    vine(p, DARK_LEAF, LEAF, reach=0.34)
+    # the cucumbers lie on top of the leaves, big and bright, so they read from above
+    for x, y, a, z in ((0.14, 0.12, 0.5, 0.2), (-0.16, -0.1, 2.2, 0.19), (0.02, -0.26, 1.3, 0.17)):
+        p.ball("fruit", (x, y, z), (0.085, 0.27, 0.085), "#8bc34a", rot=(0, 0, a), detail=2)
+        tip = Vector((-math.sin(a), math.cos(a), 0)) * 0.25
+        p.ball("fruit", Vector((x, y, z)) + tip, 0.05, "#558b2f", detail=0)
+    p.ball("plant", (0.3, 0.1, 0.16), 0.05, "#fdd835", detail=0)
 
 
 def trellis(p, leaf_a, leaf_b):
@@ -305,6 +311,10 @@ CROPS = {
 }
 
 
+# Trees fill their plot.
+SCALE = {"melon": 1.4, "cherry": 1.4, "peach": 1.4}
+
+
 def render(name, objs):
     sc = bpy.context.scene
     sc.render.engine = "BLENDER_WORKBENCH"; sc.render.resolution_x = sc.render.resolution_y = 300; sc.render.film_transparent = True
@@ -327,7 +337,7 @@ def main():
         bpy.ops.wm.read_homefile(use_empty=True, use_factory_startup=True)
         p = Plant()
         CROPS[name](p)
-        objs = p.finish(name)
+        objs = p.finish(name, SCALE.get(name, 1.0))
         bpy.ops.object.select_all(action="DESELECT")
         for o in objs:
             o.select_set(True)
