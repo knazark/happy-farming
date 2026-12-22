@@ -194,19 +194,12 @@ export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock,
           <Badges plot={plot} />
         </Label>
       )}
-      {visual.kind === 'ready' && (
-        <Label position={[0, 1.5, 0]} tone="ready" onClick={onClick}>
-          <span className="f3d-big">{CROPS[visual.cropId].emoji}</span>
-          <span>Зібрати</span>
-          <Badges plot={plot} />
-        </Label>
-      )}
+      {/* Ready plots carry no badge: it hid the crop. The bounce, the glow and the "Готово!" button say it. */}
       {visual.kind === 'wood' && (
         <Label position={[0, 1.9, 0]}>
           {visual.phase === 'chopping' ? '🪓' : '🪵'} {formatTime(visual.remaining)}
         </Label>
       )}
-      {visual.kind === 'wood_ready' && <Label position={[0, 1.3, 0]} tone="ready" onClick={onClick}>🪵 Зібрати</Label>}
     </group>
   );
 });
