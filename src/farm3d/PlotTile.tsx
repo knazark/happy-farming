@@ -2,6 +2,7 @@ import { memo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, type Group, type Mesh, type MeshBasicMaterial } from 'three';
 import { haloTexture } from './glow';
+import { damp, growthScale, springStep, type Spring } from './motion';
 import type { PlotState } from '../types';
 import { CROPS } from '../constants/crops';
 import { formatTime, plotVisual } from './plotVisual';
@@ -96,11 +97,34 @@ export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock,
   const onClick = () => onPlotClick(index);
   const [hover, setHover] = useState(false);
   const content = useRef<Group>(null);
+  const root = useRef<Group>(null);
   const bouncing = visual.kind === 'ready' || visual.kind === 'wood_ready';
 
-  useFrame(({ clock }) => {
-    if (content.current) {
-      content.current.position.y = 0.2 + (bouncing ? Math.abs(Math.sin(clock.elapsedTime * 4)) * 0.08 : 0);
+  // Whatever stands on the plot pops in with a little overshoot whenever it changes
+  // (planted, next growth stage, ripe, harvested), sways in the wind, and the tile lifts under the pointer.
+  const stageKey = visual.kind === 'growing' ? `growing-${visual.stage}` : visual.kind;
+  const lastKey = useRef(stageKey);
+  const pop = useRef<Spring>({ value: 1, velocity: 0 });
+  const lift = useRef(0);
+  const swaying = visual.kind === 'growing' || visual.kind === 'ready';
+  const within = visual.kind === 'growing' ? growthScale(visual.progress) : 1;
+
+  useFrame(({ clock }, dt) => {
+    if (lastKey.current !== stageKey) {
+      lastKey.current = stageKey;
+      pop.current = { value: 0.55, velocity: 0 };
+    }
+    pop.current = springStep(pop.current, 1, dt);
+    lift.current = damp(lift.current, hover ? 0.07 : 0, 14, dt);
+    if (root.current) root.current.position.y = lift.current;
+    const c = content.current;
+    if (c) {
+      const t = clock.elapsedTime;
+      c.position.y = 0.2 + (bouncing ? Math.abs(Math.sin(t * 4)) * 0.08 : 0);
+      // Stage models already step in size; `within` adds the smooth growth between steps.
+      c.scale.setScalar(pop.current.value * (0.88 + 0.12 * within));
+      c.rotation.z = swaying ? Math.sin(t * 1.4 + x * 0.7 + z * 0.4) * 0.035 : 0;
+      c.rotation.x = swaying ? Math.cos(t * 1.1 + x * 0.5) * 0.025 : 0;
     }
   });
 
@@ -110,6 +134,7 @@ export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock,
 
   return (
     <group position={[x, 0, z]}>
+      <group ref={root}>
       <mesh
         receiveShadow
         castShadow={!locked}
@@ -153,6 +178,8 @@ export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock,
         ))}
         {visual.kind === 'wood' && (visual.phase === 'chopping' ? <Stump /> : <LogPile scale={0.5 + visual.progress * 0.5} />)}
         {visual.kind === 'wood_ready' && <LogPile />}
+      </group>
+
       </group>
 
       {locked && unlock && (

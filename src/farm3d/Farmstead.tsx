@@ -1,5 +1,6 @@
-import { useMemo } from 'react';
-import { AdditiveBlending } from 'three';
+import { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { AdditiveBlending, type Group } from 'three';
 import { haloTexture } from './glow';
 import { decorSpots, type FarmLayout, type Rect } from './layout';
 import type { ScenePalette } from './palette';
@@ -11,17 +12,26 @@ type P2 = [x: number, z: number];
 const SNOW = '#ffffff';
 
 function Tree({ at, colors, fruit, seed }: { at: P2; colors: [string, string]; fruit?: string; seed: number }) {
+  const top = useRef<Group>(null);
+  useFrame(({ clock }) => {
+    if (!top.current) return;
+    const t = clock.elapsedTime;
+    top.current.rotation.z = Math.sin(t * 0.9 + seed) * 0.035;
+    top.current.rotation.x = Math.cos(t * 0.7 + seed * 2) * 0.025;
+  });
   return (
     <group position={[at[0], 0, at[1]]}>
       <mesh castShadow position={[0, 0.6, 0]}>
         <cylinderGeometry args={[0.13, 0.22, 1.2, 6]} />
         <Mat color="#5d4037" />
       </mesh>
-      <group position={[0, 1.75, 0]}>
-        <Crown radius={1.0} colors={colors} seed={seed} />
-      </group>
-      <group position={[0.55, 2.45, 0.2]}>
-        <Crown radius={0.6} colors={colors} seed={seed + 100} leaves={70} />
+      <group ref={top}>
+        <group position={[0, 1.75, 0]}>
+          <Crown radius={1.0} colors={colors} seed={seed} />
+        </group>
+        <group position={[0.55, 2.45, 0.2]}>
+          <Crown radius={0.6} colors={colors} seed={seed + 100} leaves={70} />
+        </group>
       </group>
       {fruit && [[0.7, 1.5, 0.75], [-0.6, 1.9, 0.75], [0.1, 2.4, 0.9], [0.95, 2.3, 0.45], [-0.25, 1.3, 0.95]].map(([x, y, z], i) => (
         <mesh key={i} position={[x, y, z]}>

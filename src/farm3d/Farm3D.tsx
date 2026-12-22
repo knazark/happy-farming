@@ -98,7 +98,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
     >
       {size.w > 0 && (
         <Canvas
-          shadows
+          shadows="soft"
           dpr={[1, maxDpr]}
           onCreated={({ gl }) => {
             gl.domElement.addEventListener('webglcontextlost', () => onUnavailable?.(), { once: true });

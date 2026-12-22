@@ -1,5 +1,8 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { OrthographicCamera } from '@react-three/drei';
+import { useFrame } from '@react-three/fiber';
+import { damp } from './motion';
+import { Ambience } from './Ambience';
 import type { OrthographicCamera as ThreeOrthographicCamera } from 'three';
 import type { FarmLayout } from './layout';
 import { CAMERA_DIR } from './cameraFit';
@@ -9,6 +12,8 @@ import { Farmstead } from './Farmstead';
 import { GrassField } from './GrassField';
 
 const CAMERA_DISTANCE = 40;
+/** How quickly the camera catches up with a drag or a resize (per second). */
+const CAMERA_EASE = 9;
 
 export function Scene({ layout, zoom, target, palette, season, night, children }: {
   layout: FarmLayout;
@@ -25,15 +30,27 @@ export function Scene({ layout, zoom, target, palette, season, night, children }
   const tx = bounds.cx;
   const tz = bounds.cz;
 
+  // The camera glides to where it should be instead of jumping there.
+  const goal = useRef({ x: target[0], z: target[1], zoom });
+  const current = useRef<{ x: number; z: number; zoom: number } | null>(null);
   useLayoutEffect(() => {
+    goal.current = { x: target[0], z: target[1], zoom };
+  }, [target, zoom]);
+  useFrame((_, dt) => {
     const cam = camera.current;
     if (!cam) return;
-    const [cx, cz] = target;
-    cam.position.set(cx + CAMERA_DIR[0] * CAMERA_DISTANCE, CAMERA_DIR[1] * CAMERA_DISTANCE, cz + CAMERA_DIR[2] * CAMERA_DISTANCE);
-    cam.lookAt(cx, 0, cz);
-    cam.zoom = zoom;
-    cam.updateProjectionMatrix();
-  }, [target, zoom]);
+    const g = goal.current;
+    const c = current.current ?? (current.current = { ...g });
+    c.x = damp(c.x, g.x, CAMERA_EASE, dt);
+    c.z = damp(c.z, g.z, CAMERA_EASE, dt);
+    c.zoom = damp(c.zoom, g.zoom, CAMERA_EASE, dt);
+    cam.position.set(c.x + CAMERA_DIR[0] * CAMERA_DISTANCE, CAMERA_DIR[1] * CAMERA_DISTANCE, c.z + CAMERA_DIR[2] * CAMERA_DISTANCE);
+    cam.lookAt(c.x, 0, c.z);
+    if (cam.zoom !== c.zoom) {
+      cam.zoom = c.zoom;
+      cam.updateProjectionMatrix();
+    }
+  });
 
   const half = Math.max(bounds.w, bounds.d) / 2 + 2;
   return (
@@ -55,10 +72,14 @@ export function Scene({ layout, zoom, target, palette, season, night, children }
         shadow-camera-top={half}
         shadow-camera-bottom={-half}
         shadow-camera-far={60}
+        shadow-radius={3}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
       />
 
       <Farmstead layout={layout} palette={palette} season={season} night={night} />
       <GrassField layout={layout} palette={palette} />
+      <Ambience layout={layout} season={season} night={night} />
 
       {children}
     </>

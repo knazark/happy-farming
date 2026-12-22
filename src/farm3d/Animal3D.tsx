@@ -11,6 +11,7 @@ import { ANIMAL_COLOR, ANIMAL_SCALE, modelUrl } from './models';
 import { ModelOrFallback } from './ModelOrFallback';
 import { Label } from './Label';
 import { Mat } from './Mat';
+import { damp } from './motion';
 
 const WALK_SPEED = 0.55;
 const TIP_MS = 3000;
@@ -51,6 +52,7 @@ export function Animal3D({ slot, status, pen, start, onClick }: {
   const target = useRef<[number, number]>(start);
   const pause = useRef(0);
   const hop = useRef(0);
+  const speed = useRef(0);
   const [tip, setTip] = useState(false);
 
   useEffect(() => {
@@ -80,15 +82,20 @@ export function Animal3D({ slot, status, pen, start, onClick }: {
     if (waiting) {
       b.position.y = Math.abs(Math.sin(t * 4)) * 0.1 * scale;
       b.rotation.x = 0;
+      b.rotation.z = damp(b.rotation.z, 0, 8, dt);
     } else if (pause.current <= 0 && dist > 0.05) {
-      g.position.x += (dx / dist) * dt * WALK_SPEED;
-      g.position.z += (dz / dist) * dt * WALK_SPEED;
+      g.position.x += (dx / dist) * dt * speed.current;
+      g.position.z += (dz / dist) * dt * speed.current;
       let turn = Math.atan2(dx, dz) - g.rotation.y;
       turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-      g.rotation.y += turn * Math.min(1, dt * 6);
-      b.position.y = Math.abs(Math.sin(t * 11)) * 0.05 * scale;
-      b.rotation.x = Math.sin(t * 11) * 0.05;
+      g.rotation.y += turn * (1 - Math.exp(-dt * 5));
+      speed.current = damp(speed.current, WALK_SPEED, 4, dt);
+      b.position.y = Math.abs(Math.sin(t * 9)) * 0.05 * scale;
+      b.rotation.x = Math.sin(t * 9) * 0.04;
+      b.rotation.z = Math.sin(t * 4.5) * 0.09; // waddle
     } else {
+      speed.current = 0;
+      b.rotation.z = damp(b.rotation.z, 0, 8, dt);
       if (pause.current <= 0) pause.current = 1.2 + Math.random() * 2.5;
       pause.current -= dt;
       b.position.y = 0;
@@ -100,7 +107,12 @@ export function Animal3D({ slot, status, pen, start, onClick }: {
         ];
       }
     }
-    b.position.y += Math.sin(hop.current * Math.PI) * 0.5;
+    // A tap makes it jump: stretch on the way up, squash on landing; otherwise it just breathes.
+    const air = Math.sin(hop.current * Math.PI);
+    b.position.y += air * 0.5;
+    const breathe = 1 + Math.sin(t * 2 + start[1]) * 0.015;
+    const stretch = hop.current > 0 ? 1 + air * 0.16 - (hop.current < 0.15 ? 0.12 : 0) : breathe;
+    b.scale.set(1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch));
   });
 
   return (
