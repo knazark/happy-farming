@@ -30,8 +30,8 @@ import { useHarvestEffect, HarvestEffectLayer } from './components/HarvestEffect
 import './App.css';
 import './styles/farm.css';
 
-const Spike3D = lazy(() => import('./spike/Spike3D'));
-const OfflineGame = lazy(() => import('./dev/OfflineGame'));
+// Development only: stripped from production builds.
+const OfflineGame = import.meta.env.DEV ? lazy(() => import('./dev/OfflineGame')) : null;
 const Farm3D = lazy(() => import('./farm3d/Farm3D'));
 
 type PanelId = 'shop' | 'crafting' | 'orders' | 'inventory' | 'friends' | null;
@@ -376,10 +376,9 @@ function AuthenticatedLayout() {
 export default function App() {
   return (
     <Routes>
-      {import.meta.env.DEV && (
+      {OfflineGame && (
         <Route path="/dev" element={<Suspense fallback={null}><OfflineGame /></Suspense>} />
       )}
-      <Route path="/spike3d" element={<Suspense fallback={null}><Spike3D /></Suspense>} />
       <Route path="/" element={<GuestOnly><LoginScreen /></GuestOnly>} />
       <Route element={<RequireAuth />}>
         <Route element={<AuthenticatedLayout />}>
