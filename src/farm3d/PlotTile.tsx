@@ -1,4 +1,4 @@
-import { memo, useRef, useState } from 'react';
+import { memo, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
 import { AdditiveBlending, type Group, type Mesh, type MeshBasicMaterial } from 'three';
@@ -10,6 +10,8 @@ import { formatTime, plotVisual } from './plotVisual';
 import { TILE } from './layout';
 import { PlotCrop } from './CropModel';
 import { Label } from './Label';
+import { PlotSign } from './PlotSign';
+import { signFace } from './signFace';
 import { flyToPurse } from './fly';
 import { Mat } from './Mat';
 
@@ -136,7 +138,15 @@ export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock,
   });
 
   const locked = visual.kind === 'locked';
-  const canAfford = !!unlock && unlock.playerLevel >= unlock.level && unlock.playerCoins >= unlock.cost;
+  const price = unlock?.cost;
+  const needLevel = unlock?.level;
+  const haveLevel = unlock?.playerLevel;
+  const enough = !!unlock && unlock.playerCoins >= unlock.cost;
+  // Rebuilt only when what the sign says changes, not on every coin earned.
+  const face = useMemo(
+    () => signFace(price === undefined ? undefined : { cost: price, level: needLevel ?? 0, playerLevel: haveLevel ?? 0, playerCoins: enough ? price : -1 }),
+    [price, needLevel, haveLevel, enough],
+  );
   const soil = locked ? (hover ? '#a9b8a0' : '#9aa892') : hover ? '#8d6748' : bouncing ? '#7a5638' : soilColor;
 
   return (
@@ -185,13 +195,17 @@ export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock,
 
       </group>
 
-      {locked && unlock && (
-        <Label position={[0, 0.5, 0]} tone={canAfford ? 'afford' : 'locked'} onClick={onClick}>
-          <span>🔒 {unlock.cost}💰</span>
-          {unlock.playerLevel < unlock.level && <small>Рів. {unlock.level}</small>}
-        </Label>
+      {locked && (
+        // a sign standing on the plot itself, in place of a floating price tag
+        <group
+          onClick={(e) => {
+            e.stopPropagation();
+            onClick();
+          }}
+        >
+          <PlotSign face={face} seed={index * 0.731} />
+        </group>
       )}
-      {locked && !unlock && <Label position={[0, 0.5, 0]} tone="locked">🔒</Label>}
       {visual.kind === 'empty' && <BadgeOnly plot={plot} />}
       {visual.kind === 'growing' && (
         <Label position={[0, 1.35, 0]}>
