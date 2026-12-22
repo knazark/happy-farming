@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react';
 import type { PlotState } from '../types';
 import { CROPS } from '../constants/crops';
+import { growthStage, formatTime } from '../farm3d/plotVisual';
 
 interface PlotCellProps {
   plot: PlotState;
@@ -13,20 +14,13 @@ interface PlotCellProps {
   onMouseLeave: () => void;
 }
 
+const STAGE_SIZE = [18, 26, 32, 34, 38, 44] as const;
+
 function getGrowthStage(cropId: string, progress: number): { emoji: string; size: number; stage: number } {
   const crop = CROPS[cropId as keyof typeof CROPS];
-  if (progress < 0.20) return { emoji: '🌰', size: 18, stage: 0 };
-  if (progress < 0.40) return { emoji: '🌱', size: 26, stage: 1 };
-  if (progress < 0.65) return { emoji: '🌿', size: 32, stage: 2 };
-  if (progress < 0.85) return { emoji: crop.emoji, size: 34, stage: 3 };
-  if (progress < 1.0) return { emoji: crop.emoji, size: 38, stage: 4 };
-  return { emoji: crop.emoji, size: 44, stage: 5 };
-}
-
-function formatTime(seconds: number): string {
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  return mins > 0 ? `⏱${mins}:${String(secs).padStart(2, '0')}` : `⏱${secs}с`;
+  const stage = growthStage(progress);
+  const emoji = stage === 0 ? '🌰' : stage === 1 ? '🌱' : stage === 2 ? '🌿' : crop.emoji;
+  return { emoji, size: STAGE_SIZE[stage], stage };
 }
 
 export const PlotCell = memo(function PlotCell({
