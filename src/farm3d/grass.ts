@@ -14,8 +14,8 @@ export function seeded(seed: number): () => number {
 const inRect = (x: number, z: number, r: Rect, pad: number) =>
   Math.abs(x - r.cx) < r.w / 2 + pad && Math.abs(z - r.cz) < r.d / 2 + pad;
 
-const SPACING = 0.25;
-const MAX_BLADES = 30000;
+const SPACING = 0.34;
+const MAX_BLADES = 16000;
 
 // Cheap value noise from a hash: tall and short patches, and bare ground between them.
 function hash(ix: number, iz: number): number {
@@ -75,10 +75,8 @@ export function grassBlades(layout: FarmLayout): Blade[] {
       const tint = rnd();
       const rot = rnd() * Math.PI * 2;
       const lush = noise(x * 0.16, z * 0.16) * 0.7 + noise(x * 0.5 + 40, z * 0.5) * 0.3;
-      if (lush < 0.3 || !free(x, z)) continue;
-      // Mostly short turf; only the lushest drifts stand tall.
-      const tall = Math.max(0, lush - 0.62) * 1.6;
-      const h = Math.min(1.0, 0.2 + tint * 0.22 + lush * 0.12 + tall);
+      if (lush < 0.36 || !free(x, z)) continue;
+      const h = Math.min(1.1, (0.3 + tint * 0.45) * (0.55 + lush));
       out.push({ x, z, h, rot, tint });
     }
   }

@@ -33,7 +33,9 @@ export function Animal3D({ slot, status, pen, start, onClick }: {
   const target = useRef<[number, number]>(start);
   const pause = useRef(0);
   const speed = useRef(0);
-  const motion = useRef<Motion>({ phase: 0, walk: 0, hop: 0, mood: 'calm', seed: (start[0] * 0.37 + start[1] * 0.61) % 1 });
+  const motion = useRef<Motion>({ phase: 0, walk: 0, hop: 0, mood: 'calm', seed: Math.abs(start[0] * 0.37 + start[1] * 0.61) % 1, rest: 0 });
+  const resting = useRef(false);
+  const fast = plan.kind === 'quad' && !!plan.fast;
   const [tip, setTip] = useState(false);
 
   useEffect(() => {
@@ -66,7 +68,9 @@ export function Animal3D({ slot, status, pen, start, onClick }: {
     const walking = !fixed && !waiting && pause.current <= 0 && dist > 0.08;
     if (walking) {
       // Ease into and out of a walk, slower when hungry, and slow down to arrive.
-      const pace = WALK_SPEED * (0.6 + scale * 0.35) * Math.min(1, dist / 0.6 + 0.25);
+      // Those that can run do so when they have far to go.
+      const run = fast && dist > 2.5 ? 2.1 : 1;
+      const pace = WALK_SPEED * (0.6 + scale * 0.35) * run * Math.min(1, dist / 0.6 + 0.25);
       speed.current = damp(speed.current, pace, 3, dt);
       let turn = Math.atan2(dx, dz) - g.rotation.y;
       turn = Math.atan2(Math.sin(turn), Math.cos(turn));
@@ -79,7 +83,12 @@ export function Animal3D({ slot, status, pen, start, onClick }: {
     } else {
       speed.current = damp(speed.current, 0, 6, dt);
       if (!fixed && !waiting) {
-        if (pause.current <= 0) pause.current = 2 + Math.random() * 5;
+        if (pause.current <= 0) {
+          pause.current = 2 + Math.random() * 5;
+          // Some stops are a proper rest: it lies or sits down, and stays a while longer.
+          resting.current = Math.random() < 0.4;
+          if (resting.current) pause.current += 5;
+        }
         pause.current -= dt;
         if (pause.current <= 0) {
           target.current = [pen.cx + (Math.random() * 2 - 1) * halfW, pen.cz + (Math.random() * 2 - 1) * halfD];
@@ -87,6 +96,9 @@ export function Animal3D({ slot, status, pen, start, onClick }: {
       }
     }
     m.walk = damp(m.walk, walking ? 1 : 0, 6, dt);
+    // Up again a second before moving off, and at once when tapped.
+    const settled = !walking && !waiting && resting.current && pause.current > 1 && m.hop === 0;
+    m.rest = damp(m.rest, settled ? 1 : 0, 3.5, dt);
 
     // A tap makes it jump: stretch on the way up, squash on landing. Ready animals bounce on the spot.
     const air = Math.sin(m.hop * Math.PI);
@@ -103,6 +115,7 @@ export function Animal3D({ slot, status, pen, start, onClick }: {
       onClick={(e) => {
         e.stopPropagation();
         motion.current.hop = 1;
+        resting.current = false;
         if (status.kind === 'producing') setTip(true);
         onClick();
       }}
