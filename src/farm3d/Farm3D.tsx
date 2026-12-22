@@ -4,7 +4,8 @@ import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { useGame } from '../state/GameContext';
 import { getPerPlotUnlockInfo } from '../engine/economy';
 import { MAX_ANIMALS } from '../constants/game';
-import { animalZone, farmLayout, plotPosition, zoneRects } from './layout';
+import { animalZone, farmLayout, plotPosition, zoneRects, tractorLane } from './layout';
+import { Tractor } from './Tractor';
 import { readySummary } from './ready';
 import { clampView, groundToScreen, viewModel, viewTarget, zoomBy, type View } from './cameraFit';
 import { needsClock } from './plotVisual';
@@ -70,6 +71,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
   const maxAnimals = state.maxAnimals ?? MAX_ANIMALS;
   const layout = useMemo(() => farmLayout(maxAnimals, portrait), [maxAnimals, portrait]);
   const zones = useMemo(() => zoneRects(layout), [layout]);
+  const lane = useMemo(() => tractorLane(layout), [layout]);
   const unlockMap = useMemo(
     () => getPerPlotUnlockInfo(state.plots, state.level, state.coins),
     [state.plots, state.level, state.coins],
@@ -215,6 +217,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
                 <Bloom mipmapBlur luminanceThreshold={1.25} intensity={0.7} radius={0.55} />
               </EffectComposer>
             )}
+            {state.hasTractor && <Tractor lane={lane} working={(state.tractorFuel ?? 0) > 0} />}
             <AnimalPen zones={zones} now={now} snow={palette.snow} onAnimalClick={onAnimalClick} onOpenShop={onOpenShop} />
           </Scene>
         </Canvas>

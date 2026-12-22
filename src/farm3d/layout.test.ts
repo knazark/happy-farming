@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { farmLayout, plotPosition, penSpot, decorSpots, zoneRects, animalZone, CELL, type Rect, type Zone } from './layout';
+import { farmLayout, plotPosition, penSpot, decorSpots, zoneRects, animalZone, CELL, type Rect, type Zone, tractorLane } from './layout';
 import { ANIMALS } from '../constants/animals';
 import type { AnimalId } from '../types';
 
@@ -131,4 +131,17 @@ describe('animal zones', () => {
       });
     }
   }
+  it('the tractor has a lane of its own along the front of the field', () => {
+    const hit = (a: Rect, b: Rect) => Math.abs(a.cx - b.cx) < (a.w + b.w) / 2 && Math.abs(a.cz - b.cz) < (a.d + b.d) / 2;
+    for (const portrait of [false, true]) {
+      for (const animals of [4, 9, 16, 25]) {
+        const L = farmLayout(animals, portrait);
+        const lane = tractorLane(L);
+        expect(lane.w).toBeGreaterThan(6);
+        expect(hit(lane, L.field), 'field').toBe(false);
+        expect(hit(lane, L.pen), 'pen').toBe(false);
+        for (const [name, zone] of Object.entries(zoneRects(L))) expect(hit(lane, zone), name).toBe(false);
+      }
+    }
+  });
 });

@@ -26,6 +26,9 @@ function initialState(): GameState {
     ...s,
     profile: { ...s.profile, name: 'Офлайн', password: 'offline' },
     coins: 5000,
+    // ?tractor=1 parks a tractor; ?tractor=2 gives it fuel so it drives.
+    hasTractor: params.has('tractor'),
+    tractorFuel: params.get('tractor') === '2' ? 100 : 0,
     level: 12,
     inventory: { ...s.inventory, wheat: 10, corn: 10, carrot: 10, sunflower: 10 },
     // ?crops=wheat,corn,pumpkin plants these on the first plots: one ripe, the rest at staggered stages.

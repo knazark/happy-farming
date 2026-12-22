@@ -156,3 +156,10 @@ export function penSpot(i: number, count: number, pen: Rect): [x: number, z: num
     pen.cz - innerD / 2 + ((row + 0.5) * innerD) / n,
   ];
 }
+
+/** The strip the tractor drives up and down: along the front edge of the field. */
+export function tractorLane(layout: FarmLayout): Rect {
+  const f = layout.field;
+  // The path between the field and the small yards in front of it.
+  return { cx: f.cx, cz: f.cz + f.d / 2 + 0.85, w: f.w * 0.75, d: 1.3 };
+}
