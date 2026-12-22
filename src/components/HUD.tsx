@@ -1,3 +1,5 @@
+import { setViewMode } from '../farm3d/viewMode';
+import { useViewMode } from '../farm3d/useViewMode';
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGame } from '../state/GameContext';
@@ -35,6 +37,7 @@ export function HUD() {
   const weatherTimeLeft = Math.max(0, Math.ceil((state.weather.changesAt - now) / 1000));
 
   const [nightMode, setNightMode] = useState(false);
+  const { mode: viewMode, canUse3d } = useViewMode();
 
   // Restore night mode on mount
   useEffect(() => {
@@ -118,6 +121,16 @@ export function HUD() {
         >
           {nightMode ? '☀️' : '🌙'}
         </button>
+        {canUse3d && (
+          <button
+            className="hud-night-btn hud-view-btn"
+            onClick={() => setViewMode(viewMode === '3d' ? '2d' : '3d')}
+            title={viewMode === '3d' ? 'Вигляд 2D' : 'Вигляд 3D'}
+            aria-label={viewMode === '3d' ? 'Вигляд 2D' : 'Вигляд 3D'}
+          >
+            {viewMode === '3d' ? '2D' : '3D'}
+          </button>
+        )}
         <span className="hud-coins">💰 {state.coins}</span>
       </div>
     </div>

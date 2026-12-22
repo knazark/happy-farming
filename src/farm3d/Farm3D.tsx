@@ -13,12 +13,14 @@ export interface Farm3DProps {
   onPlotClick: (plotIndex: number) => void;
   onAnimalClick: (animalIndex: number) => void;
   onOpenShop?: () => void;
+  /** Called when the WebGL context is lost, so the caller can fall back to 2D. */
+  onUnavailable?: () => void;
 }
 
 const SQRT2 = Math.SQRT2;
 const SIN_ELEVATION = 11 / Math.sqrt(321);
 
-export default function Farm3D({ onPlotClick }: Farm3DProps) {
+export default function Farm3D({ onPlotClick, onUnavailable }: Farm3DProps) {
   const { state } = useGame();
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -55,7 +57,13 @@ export default function Farm3D({ onPlotClick }: Farm3DProps) {
   return (
     <div className="farm3d" ref={box}>
       {size.w > 0 && (
-        <Canvas shadows dpr={[1, 2]}>
+        <Canvas
+          shadows
+          dpr={[1, 2]}
+          onCreated={({ gl }) => {
+            gl.domElement.addEventListener('webglcontextlost', () => onUnavailable?.(), { once: true });
+          }}
+        >
           <Scene layout={layout} zoom={zoom}>
             {state.plots.map((plot, i) => {
               const [x, z] = plotPosition(i, layout);

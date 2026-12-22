@@ -11,6 +11,7 @@ import { FriendFarmPage } from './pages/FriendFarmPage';
 import { useFriends } from './hooks/useFriends';
 import { useFocusTrap } from './hooks/useFocusTrap';
 import { FarmView } from './components/FarmView';
+import { useViewMode } from './farm3d/useViewMode';
 import { ToastContainer, showToast } from './components/Toast';
 import { getUnlockCost, getUnlockLevel } from './engine/economy';
 import { ANIMALS } from './constants/animals';
@@ -86,6 +87,9 @@ export function GameContent() {
     position: { x: number; y: number };
   } | null>(null);
   const [activePanel, setActivePanel] = useState<PanelId>(null);
+  const { mode: viewMode } = useViewMode();
+  // A lost WebGL context drops this session to 2D without changing the saved choice.
+  const [contextLost, setContextLost] = useState(false);
   const { pendingRequests } = useFriends();
   const { effects, spawnEffect } = useHarvestEffect();
 
@@ -204,6 +208,11 @@ export function GameContent() {
   ).length;
 
 
+  const farm2d = (
+    <FarmView onPlotClick={handlePlotClick} onAnimalClick={handleAnimalClick} onOpenShop={() => setActivePanel('shop')} />
+  );
+  const show3d = viewMode === '3d' && !contextLost;
+
   return (
     <div className={`game-layout-v2 season-${state.season}`}>
       <SeasonalBackground />
@@ -213,9 +222,16 @@ export function GameContent() {
       <HUD />
 
       <div className="game-center">
-        <Suspense fallback={<FarmView onPlotClick={handlePlotClick} onAnimalClick={handleAnimalClick} onOpenShop={() => setActivePanel('shop')} />}>
-          <Farm3D onPlotClick={handlePlotClick} onAnimalClick={handleAnimalClick} onOpenShop={() => setActivePanel('shop')} />
-        </Suspense>
+        {show3d ? (
+          <Suspense fallback={farm2d}>
+            <Farm3D
+              onPlotClick={handlePlotClick}
+              onAnimalClick={handleAnimalClick}
+              onOpenShop={() => setActivePanel('shop')}
+              onUnavailable={() => setContextLost(true)}
+            />
+          </Suspense>
+        ) : farm2d}
       </div>
 
       {/* Bottom bar */}
