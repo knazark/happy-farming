@@ -35,6 +35,7 @@ export function ShopPanel() {
   const canBuyAutoPlanter = !state.hasAutoPlanter && state.coins >= AUTO_PLANTER_PRICE && hasAllPlanterCrafts;
 
   const penCost = penUpgradeCost(state.maxAnimals);
+  const hungry = state.animals.filter((slot) => (slot.feedsLeft ?? 0) <= 0).length;
   const requirement = (done: boolean, label: ReactNode, key?: string) => (
     <span key={key} className={`mk-req ${done ? 'mk-req--done' : ''}`}>
       <i aria-hidden="true">{done ? '✓' : '✗'}</i> {label}
@@ -80,6 +81,18 @@ export function ShopPanel() {
               +{PEN_UPGRADE_AMOUNT} місця · {penCost}<Coin />
             </button>
           </div>
+
+          {hungry > 0 && (
+            <button
+              className="btn btn-sell mk-feed"
+              onClick={() => {
+                dispatch({ type: 'FEED_ALL_ANIMALS' });
+                showToast('🌾 Нагодовано тварин!', 'earn');
+              }}
+            >
+              Нагодувати всіх голодних ({hungry})
+            </button>
+          )}
 
           <div className="mk-grid">
             {ANIMAL_LIST.map((animal) => {

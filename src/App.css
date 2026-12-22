@@ -2977,3 +2977,5 @@ body {
 .night-mode .mk-card, .night-mode .mk-helper, .night-mode .mk-pen { background: linear-gradient(180deg, #334155, #1e293b); border-color: #475569; box-shadow: 0 4px 0 #0b1220; color: #e2e8f0; }
 .night-mode .mk-name, .night-mode .mk-helper-body, .night-mode .mk-helper-body p, .night-mode .mk-pen-info, .night-mode .mk .shop-title { color: #e2e8f0; }
 .night-mode .mk-gives { color: #94a3b8; }
+
+.mk-feed { width: 100%; margin-bottom: 12px; padding: 9px 14px; font-size: 15px; }

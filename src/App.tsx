@@ -14,8 +14,6 @@ import { useFriends } from './hooks/useFriends';
 import { useFocusTrap } from './hooks/useFocusTrap';
 import { sfx, voice } from './utils/farmSounds';
 import { FarmErrorBoundary } from './farm3d/FarmErrorBoundary';
-import { animalStatus } from './farm3d/animalStatus';
-import { AnimalsList } from './components/AnimalsList';
 import { ToastContainer, showToast } from './components/Toast';
 import { getUnlockCost, getUnlockLevel } from './engine/economy';
 import { ANIMALS } from './constants/animals';
@@ -38,7 +36,7 @@ import './styles/farm.css';
 const OfflineGame = import.meta.env.DEV ? lazy(() => import('./dev/OfflineGame')) : null;
 const Farm3D = lazy(() => import('./farm3d/Farm3D'));
 
-type PanelId = 'shop' | 'animals' | 'crafting' | 'orders' | 'inventory' | 'friends' | null;
+type PanelId = 'shop' | 'crafting' | 'orders' | 'inventory' | 'friends' | null;
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function GameContent() {
@@ -218,11 +216,7 @@ export function GameContent() {
   ).length;
 
 
-  // Animals that want something from the player: a product to collect, or feeding.
-  const animalsWaiting = state.animals.filter(
-    (slot) => animalStatus(slot, Date.now(), state.feedActiveUntil).kind !== 'producing',
-  ).length;
-
+  // The scene's own buttons sit just under the floating header, however tall it wraps.
   useHudHeight();
 
   const farmDown = (
@@ -268,16 +262,6 @@ export function GameContent() {
         >
           <span className="bar-btn-icon" aria-hidden="true"><ItemIcon id="menu-market" fallback="🏡" size="1.25em" /></span>
           <span className="bar-btn-label">Ринок</span>
-        </button>
-        <button
-          className={`bar-btn ${activePanel === 'animals' ? 'bar-btn-active' : ''}`}
-          onClick={() => togglePanel('animals')}
-          aria-label="Тварини"
-          aria-current={activePanel === 'animals' ? 'page' : undefined}
-        >
-          <span className="bar-btn-icon" aria-hidden="true"><ItemIcon id="cow" fallback="🐮" size="1.25em" /></span>
-          <span className="bar-btn-label">Тварини</span>
-          {animalsWaiting > 0 && <span className="bar-badge">{animalsWaiting}</span>}
         </button>
         <button
           className={`bar-btn ${activePanel === 'crafting' ? 'bar-btn-active' : ''}`}
@@ -338,7 +322,7 @@ export function GameContent() {
               className="panel-popup"
               role="dialog"
               aria-modal="true"
-              aria-label={activePanel === 'shop' ? 'Магазин' : activePanel === 'animals' ? 'Тварини' : activePanel === 'crafting' ? 'Крафт' : activePanel === 'orders' ? 'Замовлення' : activePanel === 'inventory' ? 'Інвентар' : 'Друзі'}
+              aria-label={activePanel === 'shop' ? 'Магазин' : activePanel === 'crafting' ? 'Крафт' : activePanel === 'orders' ? 'Замовлення' : activePanel === 'inventory' ? 'Інвентар' : 'Друзі'}
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
@@ -347,13 +331,6 @@ export function GameContent() {
             >
               <button className="panel-popup-close" aria-label="Закрити" onClick={() => setActivePanel(null)}>✕</button>
               {activePanel === 'shop' && <ShopPanel />}
-              {activePanel === 'animals' && (
-                <div className="panel animals-panel">
-                  <h2 className="panel-title">🐮 Тварини</h2>
-                  {state.animals.length === 0 && <p className="panel-empty">Ще немає тварин — купіть першу на ринку</p>}
-                  <AnimalsList onAnimalClick={handleAnimalClick} onOpenShop={() => setActivePanel('shop')} />
-                </div>
-              )}
               {activePanel === 'crafting' && <CraftingPanel />}
               {activePanel === 'orders' && <OrdersPanel />}
               {activePanel === 'inventory' && <Inventory onClose={() => setActivePanel(null)} />}
