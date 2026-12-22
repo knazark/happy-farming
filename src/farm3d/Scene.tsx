@@ -6,12 +6,14 @@ import { CAMERA_DIR } from './cameraFit';
 import type { ScenePalette } from './palette';
 import type { Season } from '../types';
 import { Farmstead } from './Farmstead';
+import { GrassField } from './GrassField';
 
 const CAMERA_DISTANCE = 40;
 
-export function Scene({ layout, zoom, target, palette, season, children }: {
+export function Scene({ layout, zoom, target, palette, season, night, children }: {
   layout: FarmLayout;
   season: Season;
+  night: boolean;
   palette: ScenePalette;
   zoom: number;
   /** Ground point the camera looks at. */
@@ -39,10 +41,11 @@ export function Scene({ layout, zoom, target, palette, season, children }: {
       {/* The camera only ever sees ground, so the backdrop matches the meadow; night still darkens it. */}
       <color attach="background" args={[palette.grass]} />
       <OrthographicCamera ref={camera} makeDefault near={0.1} far={200} />
-      <hemisphereLight args={['#ffffff', palette.grass, palette.ambient]} />
+      {/* Everything in shadow is lit by this alone, which is what tints the shadows. */}
+      <ambientLight color={palette.shade} intensity={palette.shadeIntensity} />
       <directionalLight
         castShadow
-        position={[tx + 6, 14, tz + 3]}
+        position={[tx + 5, 14, tz + 8]}
         target-position={[tx, 0, tz]}
         intensity={palette.sunIntensity}
         color={palette.sun}
@@ -54,7 +57,8 @@ export function Scene({ layout, zoom, target, palette, season, children }: {
         shadow-camera-far={60}
       />
 
-      <Farmstead layout={layout} palette={palette} season={season} />
+      <Farmstead layout={layout} palette={palette} season={season} night={night} />
+      <GrassField layout={layout} palette={palette} />
 
       {children}
     </>

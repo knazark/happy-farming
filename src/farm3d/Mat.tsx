@@ -1,4 +1,6 @@
-/** Flat-shaded matte material: the whole scene uses this one look. */
+import { toonGradient } from './toon';
+
+/** The scene's one material: flat colour, stepped light, shadows tinted by the ambient shade. */
 export function Mat({ color }: { color: string }) {
-  return <meshStandardMaterial color={color} flatShading roughness={0.9} />;
+  return <meshToonMaterial color={color} gradientMap={toonGradient} />;
 }

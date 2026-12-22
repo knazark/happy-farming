@@ -11,12 +11,20 @@ const FOOT = 1.2;
 /** Headroom above the field in landscape: enough to show the house behind it. */
 const YARD_HEAD = 3.7;
 
+/** How far the map can be nudged past its natural framing, in scene units, every way. */
+export const PAN_SLACK = 4;
+
 export type Fit = {
   /** Pixels per scene unit. */
   zoom: number;
   /** Allowed camera travel down the screen, in scene units along the ground. */
   panMin: number;
   panMax: number;
+  /** Allowed camera travel across the screen, in scene units. */
+  panXMin: number;
+  panXMax: number;
+  /** Where the camera starts (down-the-screen pan). */
+  panStart: number;
   /** Ground point the camera looks at when pan is 0. */
   origin: [x: number, z: number];
 };
@@ -64,7 +72,7 @@ export function cameraFit(layout: FarmLayout, viewportW: number, viewportH: numb
     const top = e.maxY + YARD_HEAD;
     const bottom = e.minY - FOOT;
     const zoom = Math.min(w / (e.maxX - e.minX + 1), h / (top - bottom));
-    return { zoom, panMin: 0, panMax: 0, origin: screenToGround((e.minX + e.maxX) / 2, (top + bottom) / 2) };
+    return { zoom, ...slack(0, 0, 0), origin: screenToGround((e.minX + e.maxX) / 2, (top + bottom) / 2) };
   }
 
   // Portrait: fill the width with the field, and let the camera travel down to the pen.
@@ -82,21 +90,36 @@ export function cameraFit(layout: FarmLayout, viewportW: number, viewportH: numb
   const panFor = (targetY: number) => (originY - targetY) / SIN_ELEVATION;
   if (top - bottom <= 2 * halfH) {
     const pan = panFor((top + bottom) / 2);
-    return { zoom, panMin: pan, panMax: pan, origin };
+    return { zoom, ...slack(pan, pan, pan), origin };
   }
-  return { zoom, panMin: panFor(top - halfH), panMax: panFor(bottom + halfH), origin };
+  const first = panFor(top - halfH);
+  return { zoom, ...slack(first, panFor(bottom + halfH), first), origin };
+}
+
+function slack(min: number, max: number, start: number) {
+  return { panMin: min - PAN_SLACK, panMax: max + PAN_SLACK, panXMin: -PAN_SLACK, panXMax: PAN_SLACK, panStart: start };
+}
+
+export function clampPanX(panX: number, fit: Fit): number {
+  return Math.min(fit.panXMax, Math.max(fit.panXMin, panX));
 }
 
 export function clampPan(pan: number, fit: Fit): number {
   return Math.min(fit.panMax, Math.max(fit.panMin, pan));
 }
 
-/** Ground point the camera looks at for a given pan. */
-export function cameraTarget(fit: Fit, pan: number): [x: number, z: number] {
-  return [fit.origin[0] + pan / Math.SQRT2, fit.origin[1] + pan / Math.SQRT2];
+/** Ground point the camera looks at: `pan` travels down the screen, `panX` across it. */
+export function cameraTarget(fit: Fit, pan: number, panX: number): [x: number, z: number] {
+  const k = Math.SQRT1_2;
+  return [fit.origin[0] + (pan + panX) * k, fit.origin[1] + (pan - panX) * k];
 }
 
 /** How far the camera travels for a vertical drag of `dyPixels` (positive = finger moves down). */
 export function panForDrag(dyPixels: number, fit: Fit): number {
   return -dyPixels / (fit.zoom * SIN_ELEVATION);
+}
+
+/** Sideways travel for a horizontal drag: the map follows the finger. */
+export function panXForDrag(dxPixels: number, fit: Fit): number {
+  return -dxPixels / fit.zoom;
 }

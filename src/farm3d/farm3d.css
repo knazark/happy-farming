@@ -8,6 +8,7 @@
   isolation: isolate;
   touch-action: none;
 }
+.farm3d:active { cursor: grabbing; }
 .f3d-label {
   display: flex;
   flex-direction: column;

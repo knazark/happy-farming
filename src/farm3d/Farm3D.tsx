@@ -4,9 +4,9 @@ import { useGame } from '../state/GameContext';
 import { getPerPlotUnlockInfo } from '../engine/economy';
 import { MAX_ANIMALS } from '../constants/game';
 import { decorSpots, farmLayout, plotPosition } from './layout';
-import { cameraFit, cameraTarget, clampPan, panForDrag } from './cameraFit';
+import { cameraFit, cameraTarget, clampPan, clampPanX, panForDrag, panXForDrag } from './cameraFit';
 import { needsClock } from './plotVisual';
-import { dragMove, dragStart, type Drag } from './dragPan';
+import { dragMove, dragStart, type Drag, type Pan } from './dragPan';
 import { scenePalette } from './palette';
 import { useNightMode } from './useNightMode';
 import { PlotTile } from './PlotTile';
@@ -55,12 +55,12 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
   );
 
   const fit = useMemo(() => cameraFit(layout, size.w, size.h, portrait), [layout, size.w, size.h, portrait]);
-  // null = not scrolled yet: start at the top, on the field.
-  const [rawPan, setRawPan] = useState<number | null>(null);
-  const pan = rawPan === null ? fit.panMin : clampPan(rawPan, fit);
-  const target = useMemo(() => cameraTarget(fit, pan), [fit, pan]);
+  // null = not moved yet: the natural framing.
+  const [rawPan, setRawPan] = useState<Pan | null>(null);
+  const pan = clampPan(rawPan?.pan ?? fit.panStart, fit);
+  const panX = clampPanX(rawPan?.panX ?? 0, fit);
+  const target = useMemo(() => cameraTarget(fit, pan, panX), [fit, pan, panX]);
   const drag = useRef<Drag | null>(null);
-  const canPan = fit.panMax > fit.panMin;
   // Phones render at up to 1.5x: the difference from 2x is invisible on a low-poly scene and costs 40% more pixels.
   const maxDpr = useMemo(() => (window.matchMedia?.('(pointer: coarse)').matches ? 1.5 : 2), []);
 
@@ -70,10 +70,10 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
       ref={box}
       style={{ '--f3d-s': Math.min(1.15, Math.max(0.75, fit.zoom / 40)) } as CSSProperties}
       onPointerDown={(e) => {
-        drag.current = dragStart(e.clientY, pan);
+        drag.current = dragStart(e.clientX, e.clientY, { pan, panX });
       }}
       onPointerMove={(e) => {
-        const next = dragMove(drag.current, e.clientY, e.buttons, fit);
+        const next = dragMove(drag.current, e.clientX, e.clientY, e.buttons, fit);
         drag.current = next.drag;
         if (next.pan !== null) setRawPan(next.pan);
       }}
@@ -90,7 +90,10 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
         drag.current = null;
       }}
       onWheel={(e) => {
-        if (canPan) setRawPan(clampPan(pan + panForDrag(-e.deltaY, fit), fit));
+        setRawPan({
+          pan: clampPan(pan + panForDrag(-e.deltaY, fit), fit),
+          panX: clampPanX(panX + panXForDrag(-e.deltaX, fit), fit),
+        });
       }}
     >
       {size.w > 0 && (
@@ -101,7 +104,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
             gl.domElement.addEventListener('webglcontextlost', () => onUnavailable?.(), { once: true });
           }}
         >
-          <Scene layout={layout} zoom={fit.zoom} target={target} palette={palette} season={state.season}>
+          <Scene layout={layout} zoom={fit.zoom} target={target} palette={palette} season={state.season} night={night}>
             {state.plots.map((plot, i) => {
               const [x, z] = plotPosition(i, layout);
               return (

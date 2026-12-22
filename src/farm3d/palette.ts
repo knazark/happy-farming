@@ -1,26 +1,61 @@
 import type { Season } from '../types';
 
+/**
+ * Colours for one season and time of day. The look is cel-shaded with tinted shadows:
+ * lit surfaces get `sun`, surfaces in shadow get only `shade`, so shadows take a hue
+ * (cool under a warm sun, red in autumn) instead of going grey.
+ */
 export type ScenePalette = {
   sky: string;
   grass: string;
+  /** Grass blades standing on the meadow: a step away from the ground colour. */
+  blade: string;
   foliage: string;
+  /** Second leaf colour mixed into every crown. */
+  foliage2: string;
   soil: string;
+  water: string;
   sun: string;
   sunIntensity: number;
-  ambient: number;
+  shade: string;
+  shadeIntensity: number;
   snow: boolean;
 };
 
-const SEASONS: Record<Season, Pick<ScenePalette, 'grass' | 'foliage' | 'soil' | 'snow'>> = {
-  spring: { grass: '#8bc34a', foliage: '#66bb6a', soil: '#6d4c33', snow: false },
-  summer: { grass: '#7cb342', foliage: '#43a047', soil: '#6d4c33', snow: false },
-  autumn: { grass: '#c0a94a', foliage: '#e08a2e', soil: '#6b4a30', snow: false },
-  winter: { grass: '#eef3f7', foliage: '#cfd8dc', soil: '#7a6658', snow: true },
+type SeasonColours = Pick<ScenePalette, 'grass' | 'blade' | 'foliage' | 'foliage2' | 'soil' | 'water' | 'shade' | 'snow'>;
+
+const SEASONS: Record<Season, SeasonColours> = {
+  spring: { grass: '#9ed24a', blade: '#74bf3a', foliage: '#4fbf5a', foliage2: '#a6dc5a', soil: '#7a4a2e', water: '#1f8fa0', shade: '#4aa8c8', snow: false },
+  summer: { grass: '#b4d335', blade: '#86bd2a', foliage: '#2faa4c', foliage2: '#7fcf3e', soil: '#7a4a2e', water: '#1c8a9a', shade: '#3fb89a', snow: false },
+  autumn: { grass: '#f08a24', blade: '#f6b62e', foliage: '#e0341f', foliage2: '#f2b21d', soil: '#6e3a26', water: '#1f6f78', shade: '#d8263a', snow: false },
+  winter: { grass: '#e6f0ff', blade: '#c9dcf5', foliage: '#b9d2ee', foliage2: '#e9f2ff', soil: '#7d6a66', water: '#bfe4f5', shade: '#6f90e8', snow: true },
 };
 
-const DAY = { sky: '#bfe3f5', sun: '#fff3d6', sunIntensity: 2.2, ambient: 0.9 };
-const NIGHT = { sky: '#1b2440', sun: '#9db4ff', sunIntensity: 0.6, ambient: 0.35 };
+const DAY = { sky: '#bfe3f5', sun: '#fff0c2', sunIntensity: 2.2, shadeIntensity: 1.35 };
+const NIGHT = { sky: '#141a3a', sun: '#9aa8ff', sunIntensity: 0.7, shade: '#a79cff', shadeIntensity: 1.0 };
+/** Night is a colour grade, not just less light: every surface is pulled towards this violet. */
+const NIGHT_TINT = '#4338b8';
+const NIGHT_MIX = 0.7;
+
+function mix(a: string, b: string, t: number): string {
+  const channel = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
+  return '#' + [1, 3, 5]
+    .map((i) => Math.round(channel(a, i) + (channel(b, i) - channel(a, i)) * t).toString(16).padStart(2, '0'))
+    .join('');
+}
 
 export function scenePalette(season: Season, night: boolean): ScenePalette {
-  return { ...(SEASONS[season] ?? SEASONS.spring), ...(night ? NIGHT : DAY) };
+  const colours = SEASONS[season] ?? SEASONS.spring;
+  if (!night) return { ...colours, ...DAY };
+  const dusk = (hex: string) => mix(hex, NIGHT_TINT, NIGHT_MIX);
+  return {
+    ...colours,
+    grass: dusk(colours.grass),
+    blade: dusk(colours.blade),
+    foliage: dusk(colours.foliage),
+    foliage2: dusk(colours.foliage2),
+    soil: dusk(colours.soil),
+    water: dusk(colours.water),
+    ...NIGHT,
+  };
 }

@@ -1,30 +1,31 @@
 import { useMemo } from 'react';
+import { AdditiveBlending } from 'three';
+import { haloTexture } from './glow';
 import { decorSpots, type FarmLayout, type Rect } from './layout';
 import type { ScenePalette } from './palette';
 import type { Season } from '../types';
 import { Mat } from './Mat';
+import { Crown } from './Crown';
 
 type P2 = [x: number, z: number];
 const SNOW = '#ffffff';
 
-function Tree({ at, foliage, fruit }: { at: P2; foliage: string; fruit?: string }) {
+function Tree({ at, colors, fruit, seed }: { at: P2; colors: [string, string]; fruit?: string; seed: number }) {
   return (
     <group position={[at[0], 0, at[1]]}>
-      <mesh castShadow position={[0, 0.5, 0]}>
-        <cylinderGeometry args={[0.13, 0.2, 1, 6]} />
-        <Mat color="#795548" />
+      <mesh castShadow position={[0, 0.6, 0]}>
+        <cylinderGeometry args={[0.13, 0.22, 1.2, 6]} />
+        <Mat color="#5d4037" />
       </mesh>
-      <mesh castShadow position={[0, 1.5, 0]}>
-        <icosahedronGeometry args={[0.85, 0]} />
-        <Mat color={foliage} />
-      </mesh>
-      <mesh castShadow position={[0.4, 2.05, 0.15]}>
-        <icosahedronGeometry args={[0.52, 0]} />
-        <Mat color={foliage} />
-      </mesh>
-      {fruit && [[0.55, 1.3, 0.55], [-0.5, 1.6, 0.55], [0.1, 1.95, 0.75], [0.75, 1.9, 0.3], [-0.2, 1.15, 0.8]].map(([x, y, z], i) => (
+      <group position={[0, 1.75, 0]}>
+        <Crown radius={1.0} colors={colors} seed={seed} />
+      </group>
+      <group position={[0.55, 2.45, 0.2]}>
+        <Crown radius={0.6} colors={colors} seed={seed + 100} leaves={70} />
+      </group>
+      {fruit && [[0.7, 1.5, 0.75], [-0.6, 1.9, 0.75], [0.1, 2.4, 0.9], [0.95, 2.3, 0.45], [-0.25, 1.3, 0.95]].map(([x, y, z], i) => (
         <mesh key={i} position={[x, y, z]}>
-          <icosahedronGeometry args={[0.1, 0]} />
+          <icosahedronGeometry args={[0.11, 0]} />
           <Mat color={fruit} />
         </mesh>
       ))}
@@ -130,7 +131,8 @@ function House({ at, snow, season }: { at: P2; snow: boolean; season: Season }) 
         <boxGeometry args={[3.7, 0.36, 2.9]} />
         <Mat color={CLAY} />
       </mesh>
-      <mesh castShadow receiveShadow position={[0, 1.05, 0]}>
+      {/* walls take no cast shadow: under deep eaves they would lose the whitewash that makes a khata */}
+      <mesh castShadow position={[0, 1.05, 0]}>
         <boxGeometry args={[3.4, 1.7, 2.6]} />
         <Mat color={WHITEWASH} />
       </mesh>
@@ -212,7 +214,7 @@ function Doghouse({ at, snow }: { at: P2; snow: boolean }) {
   );
 }
 
-function Pond({ at, snow, foliage }: { at: P2; snow: boolean; foliage: string }) {
+function Pond({ at, snow, foliage, water }: { at: P2; snow: boolean; foliage: string; water: string }) {
   return (
     <group position={[at[0], 0, at[1]]}>
       <mesh receiveShadow position={[0, 0.015, 0]} scale={[1.15, 1, 0.85]}>
@@ -221,8 +223,19 @@ function Pond({ at, snow, foliage }: { at: P2; snow: boolean; foliage: string })
       </mesh>
       <mesh position={[0, 0.04, 0]} scale={[1.15, 1, 0.85]}>
         <cylinderGeometry args={[2.5, 2.5, 0.03, 9]} />
-        <meshStandardMaterial color={snow ? '#dff1fa' : '#5cc4e8'} flatShading roughness={0.3} />
+        <Mat color={water} />
       </mesh>
+      {/* foam line where water meets the bank, and a lighter shallow patch */}
+      <mesh position={[0, 0.03, 0]} scale={[1.15, 1, 0.85]}>
+        <cylinderGeometry args={[2.62, 2.62, 0.03, 9]} />
+        <meshBasicMaterial color="#f4fffb" toneMapped={false} />
+      </mesh>
+      {!snow && (
+        <mesh position={[0.5, 0.05, 0.25]} scale={[1.15, 1, 0.85]}>
+          <cylinderGeometry args={[1.3, 1.3, 0.03, 7]} />
+          <meshBasicMaterial color="#ffffff" transparent opacity={0.14} toneMapped={false} />
+        </mesh>
+      )}
       {[[2.6, 1.3, 0.45], [2.1, 1.9, 0.3], [-2.9, 0.9, 0.38]].map(([x, z, r], i) => (
         <mesh key={i} castShadow position={[x, r * 0.5, z]}>
           <icosahedronGeometry args={[r, 0]} />
@@ -380,6 +393,32 @@ function Kalyna({ at, foliage, season }: { at: P2; foliage: string; season: Seas
 }
 
 // Chornobryvtsi (marigolds) first: the orange and yellow of every village flowerbed.
+/** A yard lantern: plain by day, a warm pool of light at night. */
+function Lantern({ at, night }: { at: P2; night: boolean }) {
+  return (
+    <group position={[at[0], 0, at[1]]}>
+      <mesh castShadow position={[0, 0.85, 0]}>
+        <cylinderGeometry args={[0.05, 0.08, 1.7, 5]} />
+        <Mat color="#37474f" />
+      </mesh>
+      <mesh position={[0, 1.85, 0]}>
+        <boxGeometry args={[0.3, 0.36, 0.3]} />
+        {night ? <meshBasicMaterial color="#ffc04d" toneMapped={false} /> : <Mat color="#f5e6b8" />}
+      </mesh>
+      <mesh castShadow position={[0, 2.1, 0]} rotation={[0, Math.PI / 4, 0]}>
+        <coneGeometry args={[0.3, 0.2, 4]} />
+        <Mat color="#37474f" />
+      </mesh>
+      {night && (
+        <mesh position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[7, 7]} />
+          <meshBasicMaterial map={haloTexture()} color="#ffb347" transparent opacity={0.55} depthWrite={false} blending={AdditiveBlending} toneMapped={false} />
+        </mesh>
+      )}
+    </group>
+  );
+}
+
 const PETALS = ['#ff6f00', '#ffc107', '#ff8f00', '#ffeb3b', '#e65100'];
 
 function Flowerbed({ at, snow }: { at: P2; snow: boolean }) {
@@ -453,7 +492,7 @@ function scatterOver(layout: FarmLayout, keepOut: P2[]) {
   }
 }
 
-export function Farmstead({ layout, palette, season }: { layout: FarmLayout; palette: ScenePalette; season: Season }) {
+export function Farmstead({ layout, palette, season, night }: { layout: FarmLayout; palette: ScenePalette; season: Season; night: boolean }) {
   const d = useMemo(() => decorSpots(layout), [layout]);
   const keepOut = useMemo<P2[]>(() => [d.house, d.doghouse, d.pond, d.well, d.scarecrow, d.flowerbed, d.barrel, d.haystack, d.kalyna], [d]);
   const scatter = useMemo(() => scatterOver(layout, keepOut), [layout, keepOut]);
@@ -481,12 +520,14 @@ export function Farmstead({ layout, palette, season }: { layout: FarmLayout; pal
 
       <House at={d.house} snow={snow} season={season} />
       <Doghouse at={d.doghouse} snow={snow} />
-      <Pond at={d.pond} snow={snow} foliage={palette.foliage} />
+      <Pond at={d.pond} snow={snow} foliage={palette.foliage} water={palette.water} />
       <Well at={d.well} snow={snow} />
       <Scarecrow at={d.scarecrow} />
       <Flowerbed at={d.flowerbed} snow={snow} />
       <Barrel at={d.barrel} />
       <Haystack at={d.haystack} snow={snow} />
+      <Lantern at={[d.house[0] - 2.6, d.house[1] + 2.1]} night={night} />
+      <Lantern at={[layout.pen.cx - layout.pen.w / 2 - 0.5, layout.pen.cz - layout.pen.d / 2 - 0.5]} night={night} />
       <Kalyna at={d.kalyna} foliage={palette.foliage} season={season} />
       {/* The two trees nearest the house are the cherry orchard: blossom in spring, cherries in summer. */}
       {d.trees.map((t, i) => {
@@ -494,8 +535,9 @@ export function Farmstead({ layout, palette, season }: { layout: FarmLayout; pal
         return (
           <Tree
             key={i}
+            seed={i + 1}
             at={t}
-            foliage={cherry && season === 'spring' ? '#f6cfe0' : palette.foliage}
+            colors={cherry && season === 'spring' ? ['#f29cc0', '#ffe3ee'] : [palette.foliage, palette.foliage2]}
             fruit={cherry && season === 'summer' ? '#c62828' : undefined}
           />
         );
@@ -526,12 +568,7 @@ export function Farmstead({ layout, palette, season }: { layout: FarmLayout; pal
             </mesh>
           );
         }
-        return (
-          <mesh key={i} position={[s.x, 0.11 * s.size, s.z]} scale={s.size}>
-            <coneGeometry args={[0.12, 0.24, 4]} />
-            <Mat color={palette.foliage} />
-          </mesh>
-        );
+        return null;
       })}
     </>
   );
