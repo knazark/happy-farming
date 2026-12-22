@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef, lazy, Suspense } from 'react';
 import { Routes, Route, Outlet, useSearchParams, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { GameProvider, useGame } from './state/GameContext';
@@ -28,6 +28,8 @@ import { NeighborsPanel } from './components/NeighborsPanel';
 import { useHarvestEffect, HarvestEffectLayer } from './components/HarvestEffect';
 import './App.css';
 import './styles/farm.css';
+
+const Spike3D = lazy(() => import('./spike/Spike3D'));
 
 type PanelId = 'shop' | 'crafting' | 'orders' | 'inventory' | 'friends' | null;
 
@@ -353,6 +355,7 @@ function AuthenticatedLayout() {
 export default function App() {
   return (
     <Routes>
+      <Route path="/spike3d" element={<Suspense fallback={null}><Spike3D /></Suspense>} />
       <Route path="/" element={<GuestOnly><LoginScreen /></GuestOnly>} />
       <Route element={<RequireAuth />}>
         <Route element={<AuthenticatedLayout />}>
