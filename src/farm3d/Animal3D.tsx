@@ -150,15 +150,14 @@ export function Animal3D({ slot, status, pen, start, rigged = true, onClick }: {
         </group>
       </group>
       {status.kind === 'ready' && (
-        <Label position={[0, scale + 0.75, 0]} tone="ready" onClick={onClick}>
-          <span className="f3d-big">{animal.productEmoji}</span>
-          <span>Забрати</span>
+        // A small bubble with the product, not a sign: the big badge got in the way.
+        <Label position={[0, scale + 0.6, 0]} tone="ready" onClick={onClick}>
+          <span className="f3d-dot">{animal.productEmoji}</span>
         </Label>
       )}
       {status.kind === 'hungry' && (
-        <Label position={[0, scale + 0.75, 0]} tone="alert" onClick={onClick}>
-          <span className="f3d-big">{getItemEmoji(animal.feedCrop)}</span>
-          <span>Нагодуй</span>
+        <Label position={[0, scale + 0.6, 0]} tone="alert" onClick={onClick}>
+          <span className="f3d-dot">{getItemEmoji(animal.feedCrop)}</span>
         </Label>
       )}
       {status.kind === 'producing' && tip && (

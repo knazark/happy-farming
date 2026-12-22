@@ -243,20 +243,49 @@ function Scarecrow({ at }: { at: P2 }) {
 }
 
 function Haystack({ at, snow }: { at: P2; snow: boolean }) {
+  // Layered skirts of straw, each overhanging the one below, like a thatched stook.
+  const skirts: [y: number, bottom: number, top: number, h: number, color: string][] = [
+    [0.42, 1.12, 0.92, 0.84, THATCH_DARK],
+    [1.0, 1.0, 0.66, 0.7, THATCH],
+    [1.5, 0.76, 0.36, 0.62, THATCH_DARK],
+    [1.95, 0.46, 0.05, 0.6, snow ? SNOW : THATCH],
+  ];
   return (
     <group position={[at[0], 0, at[1]]}>
-      <mesh castShadow position={[0, 0.55, 0]}>
-        <cylinderGeometry args={[0.85, 1.05, 1.1, 8]} />
-        <Mat color={THATCH_DARK} />
-      </mesh>
-      <mesh castShadow position={[0, 1.6, 0]}>
-        <coneGeometry args={[0.95, 1.1, 8]} />
-        <Mat color={snow ? SNOW : THATCH} />
-      </mesh>
-      <mesh position={[0, 2.25, 0]}>
+      {skirts.map(([y, bottom, top, h, color], i) => (
+        <mesh key={i} castShadow position={[0, y, 0]} rotation={[0, i * 0.5, 0]}>
+          <cylinderGeometry args={[top, bottom, h, 11]} />
+          <Mat color={color} />
+        </mesh>
+      ))}
+      {/* loose straws poking out of the skirts */}
+      {[0.3, 1.5, 2.6, 3.9, 5.1].map((a, i) => (
+        <mesh key={i} position={[Math.cos(a) * (1.0 - (i % 3) * 0.2), 0.62 + (i % 3) * 0.52, Math.sin(a) * (1.0 - (i % 3) * 0.2)]} rotation={[Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9]}>
+          <cylinderGeometry args={[0.02, 0.03, 0.5, 4]} />
+          <Mat color="#f3d989" />
+        </mesh>
+      ))}
+      <mesh position={[0, 2.4, 0]}>
         <cylinderGeometry args={[0.03, 0.03, 0.5, 4]} />
         <Mat color="#6d4c41" />
       </mesh>
+      {/* a pitchfork leaning on it */}
+      <group position={[1.0, 0, 0.75]} rotation={[0.28, 0, 0.3]}>
+        <mesh castShadow position={[0, 0.8, 0]}>
+          <cylinderGeometry args={[0.03, 0.03, 1.6, 5]} />
+          <Mat color="#8d6748" />
+        </mesh>
+        {[-0.1, 0, 0.1].map((x) => (
+          <mesh key={x} position={[x, 1.72, 0]}>
+            <cylinderGeometry args={[0.014, 0.014, 0.3, 4]} />
+            <Mat color="#9aa3ab" />
+          </mesh>
+        ))}
+        <mesh position={[0, 1.58, 0]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.016, 0.016, 0.24, 4]} />
+          <Mat color="#9aa3ab" />
+        </mesh>
+      </group>
     </group>
   );
 }
@@ -438,7 +467,8 @@ export function Farmstead({ layout, palette, season, night }: { layout: FarmLayo
       <Barrel at={d.barrel} />
       <Haystack at={d.haystack} snow={snow} />
       <Lantern at={[d.house[0] - 2.6, d.house[1] + 2.1]} night={night} />
-      <Lantern at={[layout.pen.cx - layout.pen.w / 2 - 0.5, layout.pen.cz - layout.pen.d / 2 - 0.5]} night={night} />
+      {/* by the pen's side, clear of the haystack behind its corner */}
+      <Lantern at={[layout.pen.cx - layout.pen.w / 2 - 0.5, layout.pen.cz - layout.pen.d / 2 + 2.6]} night={night} />
       <Kalyna at={d.kalyna} foliage={palette.foliage} season={season} />
       {/* The two trees nearest the house are the cherry orchard: blossom in spring, cherries in summer. */}
       {d.trees.map((t, i) => {

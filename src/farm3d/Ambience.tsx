@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { AdditiveBlending, DoubleSide, Object3D, type Group, type InstancedMesh, type Mesh, type MeshBasicMaterial } from 'three';
+import { AdditiveBlending, DoubleSide, Object3D, type InstancedMesh, type Mesh, type MeshBasicMaterial } from 'three';
 import type { Season } from '../types';
 import { seeded } from './grass';
 import { HOT_FIREFLY } from './glow';
@@ -123,68 +123,6 @@ function Ripples({ at }: { at: [number, number] }) {
   );
 }
 
-const BIRDS = [[0, 0, 0], [-0.9, 0.15, 0.7], [0.9, -0.1, 0.8], [-1.8, 0.3, 1.5], [1.9, 0.2, 1.6]];
-
-/** A small flock crossing the farm now and then, with its shadows running along the ground. */
-function Birds({ layout }: { layout: FarmLayout }) {
-  const flock = useRef<Group>(null);
-  const shadows = useRef<Group>(null);
-  const wings = useRef<(Group | null)[]>([]);
-  const b = layout.bounds;
-  const span = Math.max(b.w, b.d) + 24;
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
-    // One pass every 26 s, on a slightly different line each time.
-    const pass = Math.floor(t / 26);
-    const along = ((t % 26) / 13) * span - span / 2 - 6;
-    const tilt = (pass % 3) * 0.5 - 0.4;
-    const x = b.cx + along * Math.cos(tilt) - 3;
-    const z = b.cz + along * Math.sin(tilt) + ((pass * 7) % 9) - 4;
-    const yaw = Math.atan2(Math.cos(tilt), Math.sin(tilt));
-    if (flock.current) {
-      flock.current.position.set(x, 7.5 + Math.sin(t * 0.7) * 0.4, z);
-      flock.current.rotation.y = yaw;
-    }
-    if (shadows.current) {
-      shadows.current.position.set(x - 2.2, 0.06, z - 3.4);
-      shadows.current.rotation.y = yaw;
-    }
-    wings.current.forEach((w, i) => {
-      if (w) w.rotation.z = Math.sin(t * 9 + i) * 0.75 * (i % 2 ? 1 : -1);
-    });
-  });
-  return (
-    <>
-      <group ref={flock}>
-        {BIRDS.map(([bx, by, bz], i) => (
-          <group key={i} position={[bx, by, -bz]}>
-            <mesh>
-              <coneGeometry args={[0.07, 0.36, 4]} />
-              <meshBasicMaterial color="#2b2a3a" toneMapped={false} />
-            </mesh>
-            {[0, 1].map((side) => (
-              <group key={side} ref={(el) => { wings.current[i * 2 + side] = el; }}>
-                <mesh position={[side ? 0.2 : -0.2, 0, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-                  <planeGeometry args={[0.4, 0.16]} />
-                  <meshBasicMaterial color="#2b2a3a" side={DoubleSide} toneMapped={false} />
-                </mesh>
-              </group>
-            ))}
-          </group>
-        ))}
-      </group>
-      <group ref={shadows}>
-        {BIRDS.map(([bx, , bz], i) => (
-          <mesh key={i} position={[bx, 0, -bz]} rotation={[-Math.PI / 2, 0, 0]}>
-            <circleGeometry args={[0.22, 8]} />
-            <meshBasicMaterial color="#1b1440" transparent opacity={0.28} depthWrite={false} toneMapped={false} />
-          </mesh>
-        ))}
-      </group>
-    </>
-  );
-}
-
 /** Bees working the flowers. */
 function Bees({ around }: { around: [number, number][] }) {
   const bees = useRef<(Mesh | null)[]>([]);
@@ -247,7 +185,6 @@ export function Ambience({ layout, season, night }: { layout: FarmLayout; season
       <Smoke at={[d.house[0] + 1.0, 3.75, d.house[1] - 0.4]} />
       {season !== 'winter' && <Ripples at={d.pond} />}
       {season !== 'winter' && <Fish at={d.pond} />}
-      {!night && <Birds layout={layout} />}
       {!night && (season === 'spring' || season === 'summer') && (
         <Bees around={[d.flowerbed, [d.house[0] + 2.8, d.house[1] + 0.4], d.kalyna]} />
       )}

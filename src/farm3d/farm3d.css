@@ -94,3 +94,7 @@
 .f3d-ready-item { display: inline-flex; align-items: center; gap: 2px; font-size: 18px; }
 .f3d-ready-item b { font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .f3d-label-ready, .f3d-label-alert, .f3d-ready { animation: none; } }
+
+/* Animal bubbles: just the product or the feed in a small round bubble. */
+.f3d-label:has(> .f3d-dot) { padding: 3px; border-radius: 50%; border-width: 2px; line-height: 1; }
+.f3d-dot { display: block; font-size: 1.25em; width: 1.3em; height: 1.3em; line-height: 1.3em; text-align: center; }
