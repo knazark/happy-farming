@@ -292,8 +292,28 @@ def fuel():
     box((0, -0.21, 0.5), (0.36, 0.03, 0.36), "#fff0a8")
 
 
+def radio():
+    box((0, 0, 0.5), (1.3, 0.5, 0.9), "#a8743e")
+    box((0, -0.02, 0.5), (1.2, 0.5, 0.8), "#c9935a")
+    cyl((-0.3, -0.27, 0.5), 0.3, 0.06, "#5b3a1e", rot=(X, 0, 0))
+    cyl((-0.3, -0.3, 0.5), 0.24, 0.04, "#f0d9a8", rot=(X, 0, 0))
+    for i in range(4):
+        box((-0.3, -0.325, 0.32 + i * 0.12), (0.36 - abs(i - 1.5) * 0.08, 0.02, 0.03), "#8a5a2b")
+    box((0.3, -0.27, 0.66), (0.44, 0.04, 0.2), "#fff0a8")
+    box((0.22, -0.3, 0.66), (0.03, 0.02, 0.2), "#e5462f")
+    for x in (0.16, 0.44):
+        cyl((x, -0.29, 0.32), 0.09, 0.08, "#5b3a1e", rot=(X, 0, 0))
+        cyl((x, -0.34, 0.32), 0.05, 0.04, "#ffc23d", rot=(X, 0, 0))
+    cyl((0.5, 0.1, 1.3), 0.02, 0.8, "#9aa7b4", rot=(0, 0.35, 0))
+    ball((0.64, 0.1, 1.68), 0.05, "#e5462f")
+    # notes floating out of it
+    for x, z in ((-0.75, 1.25), (-0.35, 1.5)):
+        ball((x, -0.1, z), (0.1, 0.06, 0.08), "#e5462f")
+        cyl((x + 0.08, -0.1, z + 0.16), 0.018, 0.32, "#e5462f")
+
+
 ITEMS = dict(
-    tractor=tractor, seedbag=seedbag, fuel=fuel,
+    radio=radio, tractor=tractor, seedbag=seedbag, fuel=fuel,
     egg=egg, feather=feather, down=down, meat=meat, wool=wool, milk=milk, mushroom=mushroom, fish=fish, bone=bone,
     drumstick=drumstick, honey=honey, horseshoe=horseshoe, hive=hive, coin=coin, firewood=firewood,
     market=market, pot=pot, scroll=scroll, basket=basket, hearts=hearts,

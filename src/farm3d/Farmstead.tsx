@@ -1,5 +1,6 @@
 import { Suspense, useMemo, useRef, type ReactNode } from 'react';
 import { KhataModel } from './KhataModel';
+import { Boundary } from './ModelOrFallback';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, type Group } from 'three';
 import { haloTexture, HOT_LAMP } from './glow';
@@ -13,16 +14,18 @@ import { Doghouse, Khata, Well, Windmill } from './Buildings';
 
 type P2 = [x: number, z: number];
 
-// Trial: ?khata=new shows the Blender-modelled house in place of the one built in code.
-const NEW_KHATA = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('khata') === 'new';
+// The house is a Blender model; ?khata=old brings back the one built in code, to compare.
+const OLD_KHATA = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('khata') === 'old';
 
 function House(props: { at: P2; snow: boolean; children?: ReactNode }) {
-  return NEW_KHATA ? (
-    <Suspense fallback={<Khata {...props} />}>
-      <KhataModel {...props} />
-    </Suspense>
-  ) : (
-    <Khata {...props} />
+  if (OLD_KHATA) return <Khata {...props} />;
+  return (
+    // the code-built house stands in while the model loads, or if it fails to
+    <Boundary fallback={<Khata {...props} />}>
+      <Suspense fallback={<Khata {...props} />}>
+        <KhataModel {...props} />
+      </Suspense>
+    </Boundary>
   );
 }
 const SNOW = '#ffffff';

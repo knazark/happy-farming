@@ -1,3 +1,4 @@
+import { Radio } from './Radio';
 import { Coin } from './Coin';
 import { isSoundOn, setSoundOn } from '../utils/soundSettings';
 import { useState, useEffect, useCallback } from 'react';
@@ -132,6 +133,7 @@ export function HUD() {
         >
           {soundOn ? '🔊' : '🔇'}
         </button>
+        <Radio />
         <span className="hud-coins"><Coin /> {state.coins}</span>
       </div>
     </div>
