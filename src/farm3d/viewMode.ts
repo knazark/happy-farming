@@ -5,7 +5,9 @@ export const VIEW_CHANGE_EVENT = 'hf-view-change';
 
 export function resolveViewMode(saved: string | null, webglAvailable: boolean, unavailable = false): ViewMode {
   if (!webglAvailable || unavailable) return '2d';
-  return saved === '2d' ? '2d' : '3d';
+  // The 2D farm is only a fallback now; a choice of it saved by an older version is ignored.
+  void saved;
+  return '3d';
 }
 
 export function loadViewMode(storage: Pick<Storage, 'getItem'> = localStorage): string | null {

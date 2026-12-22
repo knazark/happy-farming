@@ -267,7 +267,7 @@ export function NeighborsPanel() {
                   <td style={{ width: '30px', textAlign: 'center' }}>{farmer.avatar}</td>
                   <td>
                     {farmer.name}
-                    {farmer.id === myId && <span style={{ color: '#7C4DFF', marginLeft: '4px' }}>(ви)</span>}
+                    {farmer.id === myId && <span style={{ color: '#C7762B', marginLeft: '4px' }}>(ви)</span>}
                   </td>
                   <td style={{ textAlign: 'right', color: '#666' }}>{farmer.level}⭐</td>
                   <td style={{ textAlign: 'right', fontWeight: 700, color: '#F59E0B' }}>🏆{farmer.score}</td>

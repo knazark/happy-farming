@@ -3,7 +3,7 @@ import { resolveViewMode, loadViewMode, saveViewMode, setViewMode, markUnavailab
 
 describe('viewMode', () => {
   it('no WebGL forces 2d', () => expect(resolveViewMode('3d', false)).toBe('2d'));
-  it('saved 2d is respected', () => expect(resolveViewMode('2d', true)).toBe('2d'));
+  it('an old saved choice of 2d no longer applies: the farm is 3D wherever it can run', () => expect(resolveViewMode('2d', true)).toBe('3d'));
   it('default is 3d', () => expect(resolveViewMode(null, true)).toBe('3d'));
   it('garbage in storage falls back to 3d', () => expect(resolveViewMode('banana', true)).toBe('3d'));
   it('round-trips through storage under hf_view', () => {

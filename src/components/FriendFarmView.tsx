@@ -208,7 +208,7 @@ export function FriendFarmView({ friendId, onBack }: FriendFarmViewProps) {
             Ферма ще зберігається — спробуйте пізніше
           </div>
           <button onClick={onBack} style={{
-            background: '#7C4DFF', color: '#fff', border: 'none', borderRadius: '10px',
+            background: '#C7762B', color: '#fff', border: 'none', borderRadius: '10px',
             padding: '8px 20px', fontSize: '14px', cursor: 'pointer',
           }}>← Назад</button>
         </div>

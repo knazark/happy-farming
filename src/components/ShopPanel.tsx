@@ -68,7 +68,7 @@ export function ShopPanel() {
                 <>
                   <span className="shop-item__product">
                     {(animal.id === 'cat' || animal.id === 'dog') ? (
-                      <span style={{ color: '#9C27B0' }}>🐾 Улюбленець · {animal.xpReward} XP</span>
+                      <span style={{ color: '#B8791A' }}>🐾 Улюбленець · {animal.xpReward} XP</span>
                     ) : (
                       <>{animal.productEmoji} {animal.productSellPrice}💰 · {animal.productionTime >= 60 ? `${Math.floor(animal.productionTime / 60)}хв` : `${animal.productionTime}с`}</>
                     )}

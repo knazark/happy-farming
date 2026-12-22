@@ -134,14 +134,15 @@ export function HUD() {
         >
           {soundOn ? '🔊' : '🔇'}
         </button>
-        {canUse3d && (
+        {canUse3d && viewMode === '2d' && (
+          // Only shown when 3D failed and the game fell back: lets the player try it again.
           <button
             className="hud-night-btn hud-view-btn"
-            onClick={() => setViewMode(viewMode === '3d' ? '2d' : '3d')}
-            title={viewMode === '3d' ? 'Вигляд 2D' : 'Вигляд 3D'}
-            aria-label={viewMode === '3d' ? 'Вигляд 2D' : 'Вигляд 3D'}
+            onClick={() => setViewMode('3d')}
+            title="Спробувати 3D ще раз"
+            aria-label="Спробувати 3D ще раз"
           >
-            {viewMode === '3d' ? '2D' : '3D'}
+            3D
           </button>
         )}
         <span className="hud-coins">💰 {state.coins}</span>

@@ -148,7 +148,7 @@ export function Inventory({ onClose }: { onClose?: () => void }) {
           🧺 Збільшити +{STORAGE_UPGRADE_AMOUNT} ({storageUpgradeCost(state.storageCapacity)}💰)
         </button>
       ) : (
-        <div style={{ textAlign: 'center', color: '#9E86B8', fontSize: '13px', padding: '8px' }}>
+        <div style={{ textAlign: 'center', color: '#9A7B55', fontSize: '13px', padding: '8px' }}>
           📦 Максимальний інвентар ({STORAGE_MAX})
         </div>
       )}
