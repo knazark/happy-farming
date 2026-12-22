@@ -1,26 +1,30 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Color, ConeGeometry, MeshToonMaterial, Object3D, type InstancedMesh } from 'three';
+import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Object3D, type InstancedMesh, type MeshLambertMaterial } from 'three';
 import { grassBlades } from './grass';
 import type { FarmLayout } from './layout';
 import type { ScenePalette } from './palette';
-import { toonGradient } from './toon';
+import { styledMaterial } from './style';
 
-/** Thousands of blades in one draw call, swaying in the wind. Hidden under snow. */
+/**
+ * The meadow: thousands of single-triangle blades in one draw call. Blades are the colour of the
+ * ground they stand on, lit at the tip and shaded at the root, and gusts of wind roll across them.
+ * Hidden under snow.
+ */
 export function GrassField({ layout, palette }: { layout: FarmLayout; palette: ScenePalette }) {
   const mesh = useRef<InstancedMesh>(null);
   const blades = useMemo(() => grassBlades(layout), [layout]);
 
   const geometry = useMemo(() => {
-    const g = new ConeGeometry(0.17, 1, 3, 1, true);
-    g.translate(0, 0.5, 0); // base at the ground, so height doubles as the sway weight
+    const g = new BufferGeometry();
+    g.setAttribute('position', new Float32BufferAttribute([-0.11, 0, 0, 0.11, 0, 0, 0, 1, 0], 3));
+    // Straight up, like the ground, so a field shades as one surface rather than as noise.
+    g.setAttribute('normal', new Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
     return g;
   }, []);
 
   const material = useMemo(() => {
-    const m = new MeshToonMaterial({ color: '#ffffff', gradientMap: toonGradient });
-    m.userData.uTime = { value: 0 };
-    m.onBeforeCompile = (shader) => {
+    const m = styledMaterial('#ffffff', 'grass', DoubleSide, (shader) => {
       shader.uniforms.uTime = m.userData.uTime;
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nuniform float uTime;')
@@ -28,13 +32,16 @@ export function GrassField({ layout, palette }: { layout: FarmLayout; palette: S
           '#include <begin_vertex>',
           `#include <begin_vertex>
           #ifdef USE_INSTANCING
-            float phase = instanceMatrix[3].x * 0.6 + instanceMatrix[3].z * 0.45;
-            float bend = position.y * position.y * 0.16;
-            transformed.x += sin(uTime * 1.7 + phase) * bend;
-            transformed.z += cos(uTime * 1.3 + phase * 1.3) * bend * 0.6;
+            // Gusts travel across the meadow in one direction; a slower swell rides underneath.
+            vec2 at = instanceMatrix[3].xz;
+            float gust = sin( dot( at, vec2( 0.32, 0.22 ) ) - uTime * 1.9 ) + sin( dot( at, vec2( 0.11, 0.17 ) ) - uTime * 0.7 ) * 0.6;
+            float bend = position.y * position.y * 0.22;
+            transformed.x += gust * bend;
+            transformed.z += gust * bend * 0.6;
           #endif`,
         );
-    };
+    });
+    m.userData.uTime = { value: 0 };
     return m;
   }, []);
 
@@ -42,24 +49,25 @@ export function GrassField({ layout, palette }: { layout: FarmLayout; palette: S
     const m = mesh.current;
     if (!m) return;
     const dummy = new Object3D();
-    const base = new Color(palette.blade);
-    const other = new Color(palette.foliage2);
+    const ground = new Color(palette.grass);
+    const tall = new Color(palette.blade);
     const colour = new Color();
     blades.forEach((b, i) => {
       dummy.position.set(b.x, 0, b.z);
-      dummy.rotation.set(0, b.rot, 0);
-      dummy.scale.set(1, b.h, 1);
+      // Facing the fixed camera (45° yaw), give or take, so every blade shows its full width.
+      dummy.rotation.set(0, Math.PI / 4 + (b.rot - Math.PI) * 0.12, 0);
+      dummy.scale.set(0.8 + b.tint * 0.6, b.h, 1);
       dummy.updateMatrix();
       m.setMatrixAt(i, dummy.matrix);
-      m.setColorAt(i, colour.copy(base).lerp(other, b.tint * 0.45));
+      m.setColorAt(i, colour.copy(ground).lerp(tall, 0.25 + b.tint * 0.5));
     });
     m.count = blades.length;
     m.instanceMatrix.needsUpdate = true;
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
-  }, [blades, palette.blade, palette.foliage2]);
+  }, [blades, palette.grass, palette.blade]);
 
   useFrame(({ clock }) => {
-    const m = mesh.current?.material as MeshToonMaterial | undefined;
+    const m = mesh.current?.material as MeshLambertMaterial | undefined;
     // Advancing a shader uniform every frame is the point of useFrame; this is not React state.
     // eslint-disable-next-line react-hooks/immutability
     if (m) m.userData.uTime.value = clock.elapsedTime;

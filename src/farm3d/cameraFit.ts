@@ -4,32 +4,31 @@ import { decorSpots, type FarmLayout, type Rect } from './layout';
 export const CAMERA_DIR: [number, number, number] = [10 / Math.sqrt(321), 11 / Math.sqrt(321), 10 / Math.sqrt(321)];
 
 const SIN_ELEVATION = CAMERA_DIR[1];
-/** Screen-space room above the ground for plants, animals and labels, in scene units. */
-const HEAD = 2.2;
+/** Screen-space room above the ground for buildings, trees and labels, in scene units. */
+const HEAD = 3.2;
 /** Room below the pen for its buttons. */
-const FOOT = 1.2;
-/** Headroom above the field in landscape: enough to show the house behind it. */
-const YARD_HEAD = 3.7;
+const FOOT = 1.4;
+const SIDE = 1.2;
+/** Footprint assumed for one farmstead object when measuring the farm. */
+const DECOR_SIZE = 3;
 
-/** How far the map can be nudged past its natural framing, in scene units, every way. */
-export const PAN_SLACK = 4;
-
-export type Fit = {
-  /** Pixels per scene unit. */
-  zoom: number;
-  /** Allowed camera travel down the screen, in scene units along the ground. */
-  panMin: number;
-  panMax: number;
-  /** Allowed camera travel across the screen, in scene units. */
-  panXMin: number;
-  panXMax: number;
-  /** Where the camera starts (down-the-screen pan). */
-  panStart: number;
-  /** Ground point the camera looks at when pan is 0. */
-  origin: [x: number, z: number];
+/**
+ * The camera works like a map. Positions are in "screen units": scene units as they land on
+ * screen under the fixed camera (x right, y up). A view is the screen-unit point at the centre
+ * of the viewport plus a zoom in pixels per unit.
+ */
+export type View = { cx: number; cy: number; zoom: number };
+export type Extents = { minX: number; maxX: number; minY: number; maxY: number };
+export type ViewModel = {
+  /** Everything worth looking at; the view never leaves it. */
+  extents: Extents;
+  /** Whole farm on screen. */
+  minZoom: number;
+  maxZoom: number;
+  /** Where the game opens: on the field, large. */
+  start: View;
 };
 
-// Where a ground point lands on screen (scene units, y up), for the fixed camera.
 const screenX = (x: number, z: number) => (x - z) / Math.SQRT2;
 const screenY = (x: number, z: number) => (-(x + z) / Math.SQRT2) * SIN_ELEVATION;
 
@@ -44,13 +43,13 @@ function screenToGround(sx: number, sy: number): [x: number, z: number] {
   return [(sum + diff) / 2, (sum - diff) / 2];
 }
 
-function extents(rects: Rect[]) {
+function extentsOf(rects: Rect[]): Extents {
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
   for (const r of rects) {
-    for (const sxSign of [-1, 1]) {
-      for (const szSign of [-1, 1]) {
-        const x = r.cx + (sxSign * r.w) / 2;
-        const z = r.cz + (szSign * r.d) / 2;
+    for (const a of [-1, 1]) {
+      for (const b of [-1, 1]) {
+        const x = r.cx + (a * r.w) / 2;
+        const z = r.cz + (b * r.d) / 2;
         minX = Math.min(minX, screenX(x, z));
         maxX = Math.max(maxX, screenX(x, z));
         minY = Math.min(minY, screenY(x, z));
@@ -61,65 +60,56 @@ function extents(rects: Rect[]) {
   return { minX, maxX, minY, maxY };
 }
 
-export function cameraFit(layout: FarmLayout, viewportW: number, viewportH: number, portrait: boolean): Fit {
+export function viewModel(layout: FarmLayout, viewportW: number, viewportH: number, portrait: boolean): ViewModel {
   const w = Math.max(1, viewportW);
   const h = Math.max(1, viewportH);
-
-  if (!portrait) {
-    // The field is the point of the game, so frame field and pen as large as they go.
-    // The farmstead behind them gets a strip of headroom and may run off the edges.
-    const e = extents([layout.field, layout.pen]);
-    const top = e.maxY + YARD_HEAD;
-    const bottom = e.minY - FOOT;
-    const zoom = Math.min(w / (e.maxX - e.minX + 1), h / (top - bottom));
-    return { zoom, ...slack(0, 0, 0), origin: screenToGround((e.minX + e.maxX) / 2, (top + bottom) / 2) };
-  }
-
-  // Portrait: fill the width with the field, and let the camera travel down to the pen.
-  const e = extents([layout.field, layout.pen]);
-  const zoom = w / (e.maxX - e.minX + 0.8);
-  const origin: [number, number] = [layout.field.cx, layout.field.cz];
-  const originY = screenY(origin[0], origin[1]);
-  // The farmstead behind the field (house, trees) must fit above it.
   const d = decorSpots(layout);
-  const decorTop = Math.max(...[d.house, ...d.trees].map(([x, z]) => screenY(x, z)));
-  const top = Math.max(e.maxY, decorTop) + HEAD;
-  const bottom = e.minY - FOOT;
-  const halfH = h / (2 * zoom);
-  // Moving the target `pan` units down the screen diagonal lowers its screen Y by pan * sin(elevation).
-  const panFor = (targetY: number) => (originY - targetY) / SIN_ELEVATION;
-  if (top - bottom <= 2 * halfH) {
-    const pan = panFor((top + bottom) / 2);
-    return { zoom, ...slack(pan, pan, pan), origin };
-  }
-  const first = panFor(top - halfH);
-  return { zoom, ...slack(first, panFor(bottom + halfH), first), origin };
+  const decor: Rect[] = [d.house, d.doghouse, d.pond, d.well, d.scarecrow, d.flowerbed, d.barrel, d.haystack, d.kalyna, ...d.trees]
+    .map(([x, z]) => ({ cx: x, cz: z, w: DECOR_SIZE, d: DECOR_SIZE }));
+  const all = extentsOf([layout.field, layout.pen, ...decor]);
+  const extents: Extents = { minX: all.minX - SIDE, maxX: all.maxX + SIDE, minY: all.minY - FOOT, maxY: all.maxY + HEAD };
+
+  const minZoom = Math.min(w / (extents.maxX - extents.minX), h / (extents.maxY - extents.minY));
+  // Open on the field: as large as it goes while staying whole on screen (landscape),
+  // or a little wider than the screen so plots are finger-sized (portrait).
+  const field = extentsOf([layout.field]);
+  const fieldW = field.maxX - field.minX;
+  const fieldH = field.maxY - field.minY;
+  const focus = portrait ? w / (fieldW * 0.82) : Math.min((w * 0.86) / fieldW, h / (fieldH + 2.6));
+  const startZoom = Math.max(minZoom, focus);
+  return {
+    extents,
+    minZoom,
+    maxZoom: startZoom * 2.2,
+    // A touch above the field's centre, so the house peeks in behind it.
+    start: { cx: (field.minX + field.maxX) / 2, cy: (field.minY + field.maxY) / 2 + 0.9, zoom: startZoom },
+  };
 }
 
-function slack(min: number, max: number, start: number) {
-  return { panMin: min - PAN_SLACK, panMax: max + PAN_SLACK, panXMin: -PAN_SLACK, panXMax: PAN_SLACK, panStart: start };
+function clampAxis(c: number, min: number, max: number, half: number): number {
+  // When the whole axis fits in the viewport there is nothing to pan: centre it.
+  if (max - min <= half * 2) return (min + max) / 2;
+  return Math.min(max - half, Math.max(min + half, c));
 }
 
-export function clampPanX(panX: number, fit: Fit): number {
-  return Math.min(fit.panXMax, Math.max(fit.panXMin, panX));
+/** Keeps zoom in range and the viewport inside the farm. */
+export function clampView(v: View, m: ViewModel, viewportW: number, viewportH: number): View {
+  const zoom = Math.min(m.maxZoom, Math.max(m.minZoom, v.zoom));
+  const halfW = Math.max(1, viewportW) / (2 * zoom);
+  const halfH = Math.max(1, viewportH) / (2 * zoom);
+  return {
+    cx: clampAxis(v.cx, m.extents.minX, m.extents.maxX, halfW),
+    cy: clampAxis(v.cy, m.extents.minY, m.extents.maxY, halfH),
+    zoom,
+  };
 }
 
-export function clampPan(pan: number, fit: Fit): number {
-  return Math.min(fit.panMax, Math.max(fit.panMin, pan));
+/** Zooms about the centre of the view. */
+export function zoomBy(v: View, factor: number, m: ViewModel, viewportW: number, viewportH: number): View {
+  return clampView({ ...v, zoom: v.zoom * factor }, m, viewportW, viewportH);
 }
 
-/** Ground point the camera looks at: `pan` travels down the screen, `panX` across it. */
-export function cameraTarget(fit: Fit, pan: number, panX: number): [x: number, z: number] {
-  const k = Math.SQRT1_2;
-  return [fit.origin[0] + (pan + panX) * k, fit.origin[1] + (pan - panX) * k];
-}
-
-/** How far the camera travels for a vertical drag of `dyPixels` (positive = finger moves down). */
-export function panForDrag(dyPixels: number, fit: Fit): number {
-  return -dyPixels / (fit.zoom * SIN_ELEVATION);
-}
-
-/** Sideways travel for a horizontal drag: the map follows the finger. */
-export function panXForDrag(dxPixels: number, fit: Fit): number {
-  return -dxPixels / fit.zoom;
+/** Ground point the camera looks at for a view. */
+export function viewTarget(v: View): [x: number, z: number] {
+  return screenToGround(v.cx, v.cy);
 }

@@ -12,7 +12,7 @@ describe('grassBlades', () => {
       const d = decorSpots(L);
       const blades = grassBlades(L);
       expect(blades.length).toBeGreaterThan(2500);
-      expect(blades.length).toBeLessThanOrEqual(7000);
+      expect(blades.length).toBeLessThanOrEqual(16000);
       for (const b of blades) {
         expect(inside(b.x, b.z, L.field, 0.4)).toBe(false);
         expect(inside(b.x, b.z, L.pen, 0.4)).toBe(false);

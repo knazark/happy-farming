@@ -1,7 +1,9 @@
 import { Component, Suspense, useMemo, type ReactNode } from 'react';
 import { useGLTF } from '@react-three/drei';
-import { Color, MeshToonMaterial, type Mesh, type MeshStandardMaterial } from 'three';
-import { toonGradient } from './toon';
+import { Color, type Mesh, type MeshStandardMaterial } from 'three';
+import { solidMaterial } from './style';
+
+const WHITE = new Color('#ffffff');
 
 class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -20,11 +22,11 @@ function Model({ url, scale }: { url: string; scale: number }) {
     const clone = scene.clone(true);
     clone.traverse((o) => {
       o.castShadow = true;
-      // Re-skin with the scene's cel-shaded material, keeping each part's colour.
+      // Re-skin with the scene's styled material, keeping each part's colour.
       const mesh = o as Mesh;
       if (mesh.isMesh) {
         const old = mesh.material as MeshStandardMaterial;
-        mesh.material = new MeshToonMaterial({ color: old.color?.clone() ?? new Color('#ffffff'), gradientMap: toonGradient });
+        mesh.material = solidMaterial(`#${(old.color ?? WHITE).getHexString()}`);
       }
     });
     return clone;

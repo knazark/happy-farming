@@ -30,6 +30,10 @@ describe('layout', () => {
     }
     expect(spots.size).toBe(36);
   });
+  it('the pen is a roomy pasture, not a box: at least 11 units a side for 16 animals', () => {
+    expect(farmLayout(16, false).pen.w).toBeGreaterThanOrEqual(11);
+    expect(farmLayout(16, true).pen.d).toBeGreaterThanOrEqual(11);
+  });
   it('bounds contain field and pen', () => {
     for (const portrait of [false, true]) {
       const L = farmLayout(16, portrait);
@@ -62,6 +66,12 @@ describe('decorSpots', () => {
           expect(inside(p, L.field, 0.5), `field ${p}`).toBe(false);
           expect(inside(p, L.pen, 0.5), `pen ${p}`).toBe(false);
           expect(inside(p, L.bounds, 0), `bounds ${p}`).toBe(true);
+        }
+        // Pets must not wander through the house or the yard furniture.
+        const house: Rect = { cx: d.house[0], cz: d.house[1], w: 3.7 + 0.8, d: 2.9 + 0.8 };
+        expect(overlaps(d.petArea, house), 'pet area vs house').toBe(false);
+        for (const p of [d.doghouse, d.well, d.barrel, d.kalyna, d.flowerbed, d.scarecrow, d.haystack]) {
+          expect(inside(p, d.petArea, 0.3), `pet area vs ${p}`).toBe(false);
         }
         expect(overlaps(d.petArea, L.field)).toBe(false);
         expect(overlaps(d.petArea, L.pen)).toBe(false);

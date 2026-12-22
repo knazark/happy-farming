@@ -45,9 +45,10 @@ function spotsFor(field: Rect): DecorSpots {
     flowerbed: at(2.8, back - 1.8),
     barrel: at(left - 1.6, -0.5),
     haystack: at(8, back - 2.6),
-    kalyna: at(left - 2.2, back - 1.6),
+    kalyna: at(left - 3.4, back - 2.6),
     trees: [at(left - 6.9, back - 4.1), at(left - 2.4, back - 6.1), at(4, back - 6.1), at(9, back - 4.1), at(left - 6.4, 3), at(left - 4.4, 6.5)],
-    petArea: { cx: field.cx + left + 2.6, cz: field.cz + back - 1.4, w: 5, d: 1.6 },
+    // The strip of yard in front of the doghouse, clear of the house and of everything else.
+    petArea: { cx: field.cx + left - 0.3, cz: field.cz + back - 1.3, w: 5, d: 1.4 },
   };
 }
 
@@ -57,13 +58,15 @@ export function decorSpots(layout: FarmLayout): DecorSpots {
 
 export function farmLayout(maxAnimals: number, portrait: boolean): FarmLayout {
   const field: Rect = { cx: 0, cz: 0, w: GRID_COLS * CELL, d: GRID_ROWS * CELL };
-  const side = Math.max(3.4, 1.4 * Math.ceil(Math.sqrt(Math.max(1, maxAnimals))) + 1.2);
+  // A pasture with room to wander: about 2.2 units a side per animal across.
+  const side = Math.max(9, 2.2 * Math.ceil(Math.sqrt(Math.max(1, maxAnimals))) + 3);
   // The camera looks along the (-x, -z) diagonal, so "down the screen" is (+x, +z).
   // In portrait the pen goes diagonally so it lands straight below the field on screen.
   const k = field.d / 2 + GAP + side / 2;
   const pen: Rect = portrait
     ? { cx: k, cz: k, w: side, d: side }
-    : { cx: field.w / 2 + GAP + side / 2, cz: 0, w: side, d: side };
+    // Beside the field, back edges level, so it never reaches into the farmstead behind.
+    : { cx: field.w / 2 + GAP + side / 2, cz: -field.d / 2 + side / 2, w: side, d: side };
   // Bounds cover everything that should be visible: field, pen and the farmstead around them.
   const d = spotsFor(field);
   const points: [number, number][] = [d.house, d.doghouse, d.pond, d.well, d.scarecrow, d.flowerbed, d.barrel, d.haystack, d.kalyna, ...d.trees];

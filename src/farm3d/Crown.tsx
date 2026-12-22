@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { Color, DoubleSide, Object3D, type InstancedMesh } from 'three';
 import { seeded } from './grass';
-import { toonGradient } from './toon';
+import { solidMaterial, styledMaterial } from './style';
 
 /**
  * A tree crown made of many small leaf cards scattered over a ball, in two mixed colours:
@@ -49,16 +49,16 @@ export function Crown({ radius, colors, seed, leaves = 150 }: {
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
   }, [cards, colors]);
 
+  const core = useMemo(() => solidMaterial(colors[0]), [colors]);
+  const leaf = useMemo(() => styledMaterial('#ffffff', 'foliage', DoubleSide), []);
   return (
     <group>
-      {/* solid core, so the sky never shows through the leaves */}
-      <mesh castShadow>
+      {/* solid core, so the ground never shows through the leaves */}
+      <mesh castShadow material={core}>
         <icosahedronGeometry args={[radius * 0.8, 1]} />
-        <meshToonMaterial color={colors[0]} gradientMap={toonGradient} />
       </mesh>
-      <instancedMesh ref={mesh} args={[undefined, undefined, leaves]} castShadow>
+      <instancedMesh ref={mesh} args={[undefined, leaf, leaves]} castShadow>
         <planeGeometry args={[radius * 0.42, radius * 0.42]} />
-        <meshToonMaterial color="#ffffff" gradientMap={toonGradient} side={DoubleSide} />
       </instancedMesh>
     </group>
   );

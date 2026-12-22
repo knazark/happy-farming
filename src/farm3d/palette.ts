@@ -31,8 +31,9 @@ const SEASONS: Record<Season, SeasonColours> = {
   winter: { grass: '#e6f0ff', blade: '#c9dcf5', foliage: '#b9d2ee', foliage2: '#e9f2ff', soil: '#7d6a66', water: '#bfe4f5', shade: '#6f90e8', snow: true },
 };
 
-const DAY = { sky: '#bfe3f5', sun: '#fff0c2', sunIntensity: 2.2, shadeIntensity: 1.35 };
-const NIGHT = { sky: '#141a3a', sun: '#9aa8ff', sunIntensity: 0.7, shade: '#a79cff', shadeIntensity: 1.0 };
+// `sun` times `sunIntensity` multiplies lit surfaces; `shade` times `shadeIntensity` multiplies shaded ones.
+const DAY = { sky: '#bfe3f5', sun: '#fff1d6', sunIntensity: 1.15, shadeIntensity: 1.3 };
+const NIGHT = { sky: '#141a3a', sun: '#cfcaff', sunIntensity: 1.0, shade: '#6f63e6', shadeIntensity: 0.9 };
 /** Night is a colour grade, not just less light: every surface is pulled towards this violet. */
 const NIGHT_TINT = '#4338b8';
 const NIGHT_MIX = 0.7;

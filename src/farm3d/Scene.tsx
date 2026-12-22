@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { OrthographicCamera } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { damp } from './motion';
+import { farmUniforms } from './style';
 import { Ambience } from './Ambience';
 import type { OrthographicCamera as ThreeOrthographicCamera } from 'three';
 import type { FarmLayout } from './layout';
@@ -52,20 +53,24 @@ export function Scene({ layout, zoom, target, palette, season, night, children }
     }
   });
 
+  useLayoutEffect(() => {
+    farmUniforms.uFarmLit.value.set(palette.sun).multiplyScalar(palette.sunIntensity);
+    farmUniforms.uFarmShade.value.set(palette.shade).multiplyScalar(palette.shadeIntensity);
+  }, [palette]);
+
   const half = Math.max(bounds.w, bounds.d) / 2 + 2;
   return (
     <>
       {/* The camera only ever sees ground, so the backdrop matches the meadow; night still darkens it. */}
       <color attach="background" args={[palette.grass]} />
       <OrthographicCamera ref={camera} makeDefault near={0.1} far={200} />
-      {/* Everything in shadow is lit by this alone, which is what tints the shadows. */}
-      <ambientLight color={palette.shade} intensity={palette.shadeIntensity} />
       <directionalLight
         castShadow
         position={[tx + 5, 14, tz + 8]}
         target-position={[tx, 0, tz]}
-        intensity={palette.sunIntensity}
-        color={palette.sun}
+        // White and 1: the styled material reads this light only as direction and cast shadow.
+        intensity={1}
+        color="#ffffff"
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-half}
         shadow-camera-right={half}

@@ -14,10 +14,25 @@ export function seeded(seed: number): () => number {
 const inRect = (x: number, z: number, r: Rect, pad: number) =>
   Math.abs(x - r.cx) < r.w / 2 + pad && Math.abs(z - r.cz) < r.d / 2 + pad;
 
-const CLUMPS = 130;
-const MAX_BLADES = 7000;
+const SPACING = 0.34;
+const MAX_BLADES = 16000;
 
-/** Tall grass in clumps over the meadow, leaving the farm itself and the yard clear. */
+// Cheap value noise from a hash: tall and short patches, and bare ground between them.
+function hash(ix: number, iz: number): number {
+  let h = Math.imul(ix, 374761393) ^ Math.imul(iz, 668265263);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+function noise(x: number, z: number): number {
+  const ix = Math.floor(x), iz = Math.floor(z);
+  const fx = x - ix, fz = z - iz;
+  const ux = fx * fx * (3 - 2 * fx), uz = fz * fz * (3 - 2 * fz);
+  const top = hash(ix, iz) + (hash(ix + 1, iz) - hash(ix, iz)) * ux;
+  const bottom = hash(ix, iz + 1) + (hash(ix + 1, iz + 1) - hash(ix, iz + 1)) * ux;
+  return top + (bottom - top) * uz;
+}
+
+/** Grass over the meadow, leaving the farm itself and the yard clear. */
 export function grassBlades(layout: FarmLayout): Blade[] {
   const rnd = seeded(77123);
   const d = decorSpots(layout);
@@ -48,21 +63,20 @@ export function grassBlades(layout: FarmLayout): Blade[] {
     !inRect(x, z, yard, 0) &&
     !round.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r);
 
+  // A jittered grid over the whole meadow, thinned by noise into drifts of tall and short grass.
   const out: Blade[] = [];
-  for (let c = 0; c < CLUMPS && out.length < MAX_BLADES; c++) {
-    const cx = b.cx + (rnd() - 0.5) * (b.w + 18);
-    const cz = b.cz + (rnd() - 0.5) * (b.d + 18);
-    const radius = 0.8 + rnd() * 1.3;
-    const count = 45 + Math.floor(rnd() * 55);
-    for (let i = 0; i < count && out.length < MAX_BLADES; i++) {
-      const a = rnd() * Math.PI * 2;
-      const r = Math.sqrt(rnd()) * radius;
-      const x = cx + Math.cos(a) * r;
-      const z = cz + Math.sin(a) * r;
-      const h = 0.4 + rnd() * 0.6;
-      const rot = rnd() * Math.PI * 2;
+  const halfW = b.w / 2 + 9;
+  const halfD = b.d / 2 + 9;
+  for (let gx = -halfW; gx < halfW && out.length < MAX_BLADES; gx += SPACING) {
+    for (let gz = -halfD; gz < halfD && out.length < MAX_BLADES; gz += SPACING) {
+      const x = b.cx + gx + (rnd() - 0.5) * SPACING;
+      const z = b.cz + gz + (rnd() - 0.5) * SPACING;
       const tint = rnd();
-      if (free(x, z)) out.push({ x, z, h, rot, tint });
+      const rot = rnd() * Math.PI * 2;
+      const lush = noise(x * 0.16, z * 0.16) * 0.7 + noise(x * 0.5 + 40, z * 0.5) * 0.3;
+      if (lush < 0.36 || !free(x, z)) continue;
+      const h = Math.min(1.1, (0.3 + tint * 0.45) * (0.55 + lush));
+      out.push({ x, z, h, rot, tint });
     }
   }
   return out;

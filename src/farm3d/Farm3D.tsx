@@ -4,9 +4,9 @@ import { useGame } from '../state/GameContext';
 import { getPerPlotUnlockInfo } from '../engine/economy';
 import { MAX_ANIMALS } from '../constants/game';
 import { decorSpots, farmLayout, plotPosition } from './layout';
-import { cameraFit, cameraTarget, clampPan, clampPanX, panForDrag, panXForDrag } from './cameraFit';
+import { clampView, viewModel, viewTarget, zoomBy, type View } from './cameraFit';
 import { needsClock } from './plotVisual';
-import { dragMove, dragStart, type Drag, type Pan } from './dragPan';
+import { dragMove, dragStart, type Drag } from './dragPan';
 import { scenePalette } from './palette';
 import { useNightMode } from './useNightMode';
 import { PlotTile } from './PlotTile';
@@ -54,13 +54,15 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
     [state.plots, state.level, state.coins],
   );
 
-  const fit = useMemo(() => cameraFit(layout, size.w, size.h, portrait), [layout, size.w, size.h, portrait]);
-  // null = not moved yet: the natural framing.
-  const [rawPan, setRawPan] = useState<Pan | null>(null);
-  const pan = clampPan(rawPan?.pan ?? fit.panStart, fit);
-  const panX = clampPanX(rawPan?.panX ?? 0, fit);
-  const target = useMemo(() => cameraTarget(fit, pan, panX), [fit, pan, panX]);
+  const model = useMemo(() => viewModel(layout, size.w, size.h, portrait), [layout, size.w, size.h, portrait]);
+  // null = not moved yet: the opening view. Always clamped, so a resize can never strand it.
+  const [rawView, setRawView] = useState<View | null>(null);
+  const view = clampView(rawView ?? model.start, model, size.w, size.h);
+  const target = useMemo(() => viewTarget({ cx: view.cx, cy: view.cy, zoom: 1 }), [view.cx, view.cy]);
   const drag = useRef<Drag | null>(null);
+  // Second finger of a pinch: its id, and the finger spacing and zoom when the pinch began.
+  const touches = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ spacing: number; zoom: number } | null>(null);
   // Phones render at up to 1.5x: the difference from 2x is invisible on a low-poly scene and costs 40% more pixels.
   const maxDpr = useMemo(() => (window.matchMedia?.('(pointer: coarse)').matches ? 1.5 : 2), []);
 
@@ -68,43 +70,74 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
     <div
       className="farm3d"
       ref={box}
-      style={{ '--f3d-s': Math.min(1.15, Math.max(0.75, fit.zoom / 40)) } as CSSProperties}
+      style={{ '--f3d-s': Math.min(1.25, Math.max(0.75, view.zoom / 44)) } as CSSProperties}
       onPointerDown={(e) => {
-        drag.current = dragStart(e.clientX, e.clientY, { pan, panX });
+        touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (touches.current.size === 2) {
+          const [a, b] = [...touches.current.values()];
+          pinch.current = { spacing: Math.hypot(a.x - b.x, a.y - b.y), zoom: view.zoom };
+          drag.current = null;
+        } else {
+          drag.current = dragStart(e.clientX, e.clientY, view);
+        }
       }}
       onPointerMove={(e) => {
-        const next = dragMove(drag.current, e.clientX, e.clientY, e.buttons, fit);
+        if (touches.current.has(e.pointerId)) touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pinch.current && touches.current.size === 2) {
+          const [a, b] = [...touches.current.values()];
+          const spacing = Math.hypot(a.x - b.x, a.y - b.y);
+          if (pinch.current.spacing > 0) {
+            setRawView(clampView({ ...view, zoom: (pinch.current.zoom * spacing) / pinch.current.spacing }, model, size.w, size.h));
+          }
+          return;
+        }
+        const next = dragMove(drag.current, e.clientX, e.clientY, e.buttons, model, size.w, size.h);
         drag.current = next.drag;
-        if (next.pan !== null) setRawPan(next.pan);
+        if (next.view) setRawView(next.view);
       }}
-      onPointerUp={() => {
-        // A scroll stays marked until its trailing click is swallowed below; a plain press ends here.
+      onPointerUp={(e) => {
+        touches.current.delete(e.pointerId);
+        if (touches.current.size < 2) pinch.current = null;
+        // A drag stays marked until its trailing click is swallowed below; a plain press ends here.
         if (!drag.current?.moved) drag.current = null;
       }}
-      onPointerCancel={() => {
+      onPointerCancel={(e) => {
+        touches.current.delete(e.pointerId);
+        pinch.current = null;
         drag.current = null;
       }}
+      onPointerLeave={(e) => {
+        touches.current.delete(e.pointerId);
+      }}
       onClickCapture={(e) => {
-        // The click that ends a scroll gesture must not plant or harvest.
+        // The click that ends a drag of the map must not plant or harvest.
         if (drag.current?.moved) e.stopPropagation();
         drag.current = null;
       }}
       onWheel={(e) => {
-        setRawPan({
-          pan: clampPan(pan + panForDrag(-e.deltaY, fit), fit),
-          panX: clampPanX(panX + panXForDrag(-e.deltaX, fit), fit),
-        });
+        // Wheel and trackpad pinch zoom; a two-finger trackpad swipe (it has a sideways part) pans.
+        if (e.ctrlKey || Math.abs(e.deltaX) < 1) {
+          setRawView(zoomBy(view, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)), model, size.w, size.h));
+        } else {
+          setRawView(clampView({ ...view, cx: view.cx + e.deltaX / view.zoom, cy: view.cy - e.deltaY / view.zoom }, model, size.w, size.h));
+        }
       }}
     >
+      <div className="f3d-zoom">
+        <button type="button" aria-label="Наблизити" onClick={() => setRawView(zoomBy(view, 1.3, model, size.w, size.h))}>+</button>
+        <button type="button" aria-label="Віддалити" onClick={() => setRawView(zoomBy(view, 1 / 1.3, model, size.w, size.h))}>−</button>
+        <button type="button" aria-label="Показати город" title="Показати город" onClick={() => setRawView(null)}>⌂</button>
+      </div>
       {size.w > 0 && (
         <Canvas
           shadows="soft"
+          flat
           dpr={[1, maxDpr]}
           onCreated={({ gl }) => {
             gl.domElement.addEventListener('webglcontextlost', () => onUnavailable?.(), { once: true });
           }}
         >
-          <Scene layout={layout} zoom={fit.zoom} target={target} palette={palette} season={state.season} night={night}>
+          <Scene layout={layout} zoom={view.zoom} target={target} palette={palette} season={state.season} night={night}>
             {state.plots.map((plot, i) => {
               const [x, z] = plotPosition(i, layout);
               return (

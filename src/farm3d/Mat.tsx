@@ -1,6 +1,6 @@
-import { toonGradient } from './toon';
+import { solidMaterial } from './style';
 
-/** The scene's one material: flat colour, stepped light, shadows tinted by the ambient shade. */
+/** The scene's one lit material (see style.ts), shared between every mesh of the same colour. */
 export function Mat({ color }: { color: string }) {
-  return <meshToonMaterial color={color} gradientMap={toonGradient} />;
+  return <primitive object={solidMaterial(color)} attach="material" />;
 }
