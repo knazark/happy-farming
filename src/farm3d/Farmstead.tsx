@@ -1,4 +1,5 @@
-import { useMemo, useRef, type ReactNode } from 'react';
+import { Suspense, useMemo, useRef, type ReactNode } from 'react';
+import { KhataModel } from './KhataModel';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, type Group } from 'three';
 import { haloTexture, HOT_LAMP } from './glow';
@@ -11,6 +12,19 @@ import { Pond } from './PondView';
 import { Doghouse, Khata, Well, Windmill } from './Buildings';
 
 type P2 = [x: number, z: number];
+
+// Trial: ?khata=new shows the Blender-modelled house in place of the one built in code.
+const NEW_KHATA = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('khata') === 'new';
+
+function House(props: { at: P2; snow: boolean; children?: ReactNode }) {
+  return NEW_KHATA ? (
+    <Suspense fallback={<Khata {...props} />}>
+      <KhataModel {...props} />
+    </Suspense>
+  ) : (
+    <Khata {...props} />
+  );
+}
 const SNOW = '#ffffff';
 
 function Tree({ at, colors, fruit, seed }: { at: P2; colors: [string, string]; fruit?: string; seed: number }) {
@@ -407,7 +421,7 @@ export function Farmstead({ layout, palette, season, night }: { layout: FarmLayo
         <Mat color={snow ? '#dcd6cc' : '#c8a46c'} />
       </mesh>
 
-      <Khata at={d.house} snow={snow}>
+      <House at={d.house} snow={snow}>
         <group position={[-1.3, 4.25, 0.1]}>
           <Stork />
         </group>
@@ -421,7 +435,7 @@ export function Farmstead({ layout, palette, season, night }: { layout: FarmLayo
             ))}
           </>
         )}
-      </Khata>
+      </House>
       <Windmill at={d.windmill} snow={snow} />
       <Doghouse at={d.doghouse} snow={snow} />
       <Pond at={d.pond} snow={snow} night={night} foliage={palette.foliage} water={palette.water} />

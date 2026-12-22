@@ -189,6 +189,24 @@ export function styledMaterial(color: ColorRepresentation, variant: Variant, sid
   return styled(new MeshLambertMaterial({ color, ...(side !== undefined ? { side } : {}) }), variant, extra);
 }
 
+const baked = new Map<string, MeshLambertMaterial>();
+
+/**
+ * For models that carry painted light in their vertex colours (soft shadow baked in Blender):
+ * that light multiplies the colour, and the sun's shadow side stays gentle so it does not fight it.
+ */
+export function bakedMaterial(color: string): MeshLambertMaterial {
+  let m = baked.get(color);
+  if (!m) {
+    m = styled(new MeshLambertMaterial({ color, vertexColors: true }), 'solid', (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace('base * uFarmShade, shade', 'base * mix( uFarmShade, uFarmLit * vec3( 0.86, 0.82, 0.95 ), 0.6 ), shade');
+    });
+    m.customProgramCacheKey = () => 'farm-baked';
+    baked.set(color, m);
+  }
+  return m;
+}
+
 const toys = new Map<string, MeshLambertMaterial>();
 
 /**
