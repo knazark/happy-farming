@@ -12,6 +12,7 @@ import { animalZone, penSpot, type Rect, type Zone } from './layout';
 import { Shed } from './Buildings';
 import { Animal3D } from './Animal3D';
 import { Mat } from './Mat';
+import { earthMaterial } from './style';
 import { sfx, voice } from '../utils/farmSounds';
 
 /** Tyn: a woven wattle fence, with clay pots drying upside down on some of the stakes. */
@@ -78,7 +79,7 @@ function Yard({ rect, snow, ground }: { rect: Rect; snow: boolean; ground: strin
     <group position={[rect.cx, 0, rect.cz]}>
       <mesh receiveShadow position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[rect.w, rect.d]} />
-        <Mat color={snow ? '#e4e0d6' : ground} />
+        <primitive object={earthMaterial(snow ? '#e4e0d6' : ground)} attach="material" />
       </mesh>
       <Fence pen={rect} snow={snow} />
     </group>

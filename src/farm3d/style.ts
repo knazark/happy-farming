@@ -207,6 +207,24 @@ export function toyMaterial(color: string): MeshLambertMaterial {
   return m;
 }
 
+const earths = new Map<string, MeshLambertMaterial>();
+
+/**
+ * For trodden yards: shadows fall as darker, warmer earth. The scene's tinted shade on pale sand
+ * read as a green stain under every animal.
+ */
+export function earthMaterial(color: string): MeshLambertMaterial {
+  let m = earths.get(color);
+  if (!m) {
+    m = styled(new MeshLambertMaterial({ color }), 'solid', (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace('base * uFarmShade, shade', 'base * mix( uFarmShade, uFarmLit * vec3( 0.68, 0.58, 0.6 ), 0.7 ), shade');
+    });
+    m.customProgramCacheKey = () => 'farm-earth';
+    earths.set(color, m);
+  }
+  return m;
+}
+
 let outline: MeshBasicMaterial | null = null;
 
 /** A drawn line around a model: its back faces, pushed out a little along the normals. */
