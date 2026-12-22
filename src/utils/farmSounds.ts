@@ -1,4 +1,4 @@
-// Sounds of the farm, synthesised with Web Audio: nothing to download.
+// Sounds of the farm: mostly synthesised with Web Audio, with recordings (public/sounds) replacing them one by one.
 // Everything is gentle and in one pentatonic scale, so any combination sounds friendly.
 import type { Season } from '../types';
 import { playAnimalSound } from './sounds';
@@ -79,6 +79,44 @@ function puff(at: number, length: number, volume: number, hz: number, into?: Aud
   src.start(at);
 }
 
+// ---- recorded sounds (public/sounds): decoded once, then played through the same master volume
+const samples = new Map<string, AudioBuffer | 'loading'>();
+let lastSample = 0;
+
+/**
+ * Plays a recording. `rate` shifts its pitch a little so repeats do not sound stamped out, and
+ * plays closer together than `gapMs` are dropped: ten plots harvested at once is one clink, not a jangle.
+ */
+function sample(name: string, volume = 1, gapMs = 110) {
+  const a = audio();
+  if (!a || !on) return;
+  const now = performance.now();
+  if (now - lastSample < gapMs) return;
+  const got = samples.get(name);
+  if (got === 'loading') return;
+  if (!got) {
+    samples.set(name, 'loading');
+    fetch(`/sounds/${name}.mp3`)
+      .then((r) => r.arrayBuffer())
+      .then((data) => a.ctx.decodeAudioData(data))
+      .then((buffer) => {
+        samples.set(name, buffer);
+        sample(name, volume, 0);
+      })
+      .catch(() => samples.delete(name));
+    return;
+  }
+  lastSample = now;
+  const src = a.ctx.createBufferSource();
+  src.buffer = got;
+  src.playbackRate.value = 0.94 + Math.random() * 0.16;
+  const gain = a.ctx.createGain();
+  gain.gain.value = volume;
+  src.connect(gain);
+  gain.connect(a.master);
+  src.start();
+}
+
 export const sfx = {
   /** A seed goes in: a soft pat of earth and a little rising pop. */
   plant() {
@@ -87,13 +125,13 @@ export const sfx = {
     puff(a.ctx.currentTime, 0.09, 0.25, 500);
     run([0, 2], 0.07, 0.22, 0.16, 'triangle');
   },
-  /** Harvest: a bright climb, the sound of something earned. */
+  /** Harvest: a coin landing — a real recording, never stacked on itself. */
   harvest() {
-    run([0, 2, 4, 7], 0.06, 0.4, 0.17, 'triangle');
+    sample('coin', 0.9);
   },
-  /** A product from an animal: two plucked notes. */
+  /** A product from an animal: the same coin. */
   collect() {
-    run([4, 7], 0.08, 0.35, 0.17, 'triangle');
+    sample('coin', 0.9);
   },
   /** A new plot opens: a small fanfare. */
   unlock() {
