@@ -14,3 +14,12 @@ export function animalStatus(slot: AnimalSlot, now: number, feedActiveUntil: num
   if (elapsed >= total) return { kind: 'ready' };
   return { kind: 'producing', remaining: total - elapsed, progress: elapsed / total };
 }
+
+export type AnimalClickAction = 'collect' | 'feed' | 'need-feed' | 'info';
+
+/** What a click on one animal does, given how much of its feed crop is in the inventory. */
+export function animalClickAction(status: AnimalStatus, feedInStock: number): AnimalClickAction {
+  if (status.kind === 'ready') return 'collect';
+  if (status.kind === 'hungry') return feedInStock >= 1 ? 'feed' : 'need-feed';
+  return 'info';
+}

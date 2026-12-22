@@ -6,6 +6,7 @@ import { MAX_ANIMALS } from '../constants/game';
 import { farmLayout, plotPosition } from './layout';
 import { plotVisual } from './plotVisual';
 import { PlotTile } from './PlotTile';
+import { AnimalPen } from './AnimalPen';
 import { Scene } from './Scene';
 import './farm3d.css';
 
@@ -20,7 +21,7 @@ export interface Farm3DProps {
 const SQRT2 = Math.SQRT2;
 const SIN_ELEVATION = 11 / Math.sqrt(321);
 
-export default function Farm3D({ onPlotClick, onUnavailable }: Farm3DProps) {
+export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnavailable }: Farm3DProps) {
   const { state } = useGame();
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -79,6 +80,7 @@ export default function Farm3D({ onPlotClick, onUnavailable }: Farm3DProps) {
                 />
               );
             })}
+            <AnimalPen pen={layout.pen} now={now} onAnimalClick={onAnimalClick} onOpenShop={onOpenShop} />
           </Scene>
         </Canvas>
       )}

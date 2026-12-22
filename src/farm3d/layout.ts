@@ -14,7 +14,7 @@ export type FarmLayout = { field: Rect; pen: Rect; bounds: Rect };
 
 export function farmLayout(maxAnimals: number, portrait: boolean): FarmLayout {
   const field: Rect = { cx: 0, cz: 0, w: GRID_COLS * CELL, d: GRID_ROWS * CELL };
-  const side = Math.max(3.4, 0.85 * Math.ceil(Math.sqrt(Math.max(1, maxAnimals))) + 1);
+  const side = Math.max(3.4, 1.4 * Math.ceil(Math.sqrt(Math.max(1, maxAnimals))) + 1.2);
   // The camera looks along the (-x, -z) diagonal, so "down the screen" is (+x, +z).
   // In portrait the pen goes diagonally so it lands straight below the field on screen.
   const k = field.d / 2 + GAP + side / 2;

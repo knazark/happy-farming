@@ -4,14 +4,33 @@ import { useEffect, useReducer } from 'react';
 import { GameContext } from '../state/GameContext';
 import { gameReducer, createInitialState } from '../state/gameReducer';
 import { GameContent } from '../App';
+import { ANIMALS } from '../constants/animals';
+import { SEASON_ORDER } from '../constants/seasons';
+import type { AnimalId, GameState, Season } from '../types';
 
-function initialState() {
+// Optional query parameters for setting up a scene to look at:
+//   ?animals=chicken,chicken,cow   start with these animals (the second one is hungry, the first is ready)
+//   ?season=winter                 start in this season
+function initialState(): GameState {
   const s = createInitialState();
+  const params = new URLSearchParams(window.location.search);
+  const now = Date.now();
+  const ids = (params.get('animals') ?? '').split(',').filter((id): id is AnimalId => id in ANIMALS);
+  const season = params.get('season');
   return {
     ...s,
     profile: { ...s.profile, name: 'Офлайн', password: 'offline' },
     coins: 5000,
     level: 12,
+    inventory: { ...s.inventory, wheat: 10, corn: 10, carrot: 10, sunflower: 10 },
+    animals: ids.map((animalId, i) => ({
+      animalId,
+      lastCollectedAt: i === 0 ? now - 3_600_000 : now,
+      feedsLeft: i === 1 ? 0 : 3,
+    })),
+    ...(season && (SEASON_ORDER as string[]).includes(season)
+      ? { season: season as Season, seasonStartedAt: now }
+      : {}),
   };
 }
 
