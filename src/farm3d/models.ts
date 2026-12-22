@@ -7,7 +7,9 @@ export const AVAILABLE_MODELS: ReadonlySet<string> = new Set(['chicken']);
  * Animals with a skinned, artist-animated model (clips Idle, Walk, Run, Jump). They come from
  * Quaternius's CC0 "Farm Animals" pack, smoothed and recoloured in Blender; see assets-src.
  */
-export const RIGGED_MODELS: ReadonlySet<string> = new Set(['cow', 'horse', 'pig', 'sheep', 'dog']);
+// Empty for now: the owner found the pack's animals too lifelike and wants storybook ones.
+// The models stay in public/models; listing an id here switches that species to its model.
+export const RIGGED_MODELS: ReadonlySet<string> = new Set<string>();
 
 /** How tall each of them stands in the scene (the models themselves are one unit tall). */
 export const RIGGED_HEIGHT: Partial<Record<AnimalId, number>> = { cow: 2.0, horse: 2.4, pig: 1.25, sheep: 1.45, dog: 1.0 };

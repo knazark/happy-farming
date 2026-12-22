@@ -16,12 +16,9 @@ describe('models', () => {
   it('rigged models are listed only when their file ships, and only they get a url', () => {
     const files = Object.keys(import.meta.glob('../../public/models/*.glb'));
     for (const id of RIGGED_MODELS) expect(files, id).toContain(`../../public/models/${id}.glb`);
-    expect(riggedUrl('cow')).toBe('/models/cow.glb');
     expect(riggedUrl('chicken')).toBeNull();
-    for (const id of ['cow', 'horse', 'pig', 'sheep', 'dog'] as const) {
-      expect(RIGGED_MODELS.has(id), id).toBe(true);
-      expect(RIGGED_HEIGHT[id], id).toBeGreaterThan(0.5);
-    }
+    for (const id of RIGGED_MODELS) expect(riggedUrl(id)).toBe(`/models/${id}.glb`);
+    for (const id of ['cow', 'horse', 'pig', 'sheep', 'dog'] as const) expect(RIGGED_HEIGHT[id], id).toBeGreaterThan(0.5);
     // A horse stands taller than a cow, a cow than a pig, a pig than a dog.
     expect(RIGGED_HEIGHT.horse!).toBeGreaterThan(RIGGED_HEIGHT.cow!);
     expect(RIGGED_HEIGHT.cow!).toBeGreaterThan(RIGGED_HEIGHT.pig!);
