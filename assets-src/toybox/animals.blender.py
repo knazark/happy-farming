@@ -87,11 +87,13 @@ ANIMALS = {
         patches=[((0.20, 0.25, 0.86), 0.26), ((0.20, -0.74, 1.04), 0.17)], patch_color=(0.55, 0.35, 0.23),
     ),
     "horse": dict(
-        kind="quad", body=(0.37, 0.60, 0.37), body_z=0.86, head=0.33, head_at=(0, -0.66, 1.36), neck=(2, 0.25),
-        coat=(0.60, 0.37, 0.24), leg=0.56, leg_r=0.10, leg_xy=(0.20, 0.38), foot=(0.20, 0.14, 0.12),
-        snout=dict(at=(0, -0.34, -0.16), r=(0.20, 0.22, 0.17), color=(0.47, 0.28, 0.18), nostrils=True),
-        ears=dict(kind="cone", color=(0.60, 0.37, 0.24)), mane=(0.22, 0.14, 0.10),
-        tail=dict(kind="long", color=(0.22, 0.14, 0.10), up=False),
+        # a sturdy little pony: round barrel, big head, short thick legs, white blaze and socks
+        kind="quad", body=(0.40, 0.56, 0.40), body_z=0.80, head=0.38, head_at=(0, -0.58, 1.30), neck=(2, 0.28),
+        coat=(0.76, 0.47, 0.25), leg=0.44, leg_r=0.12, leg_xy=(0.22, 0.34), foot=(0.25, 0.17, 0.13), sock=WHITE,
+        snout=dict(at=(0, -0.36, -0.14), r=(0.22, 0.22, 0.19), color=(0.96, 0.86, 0.72), nostrils=True),
+        ears=dict(kind="cone", color=(0.76, 0.47, 0.25)), mane=(0.33, 0.19, 0.11),
+        tail=dict(kind="plume", color=(0.33, 0.19, 0.11)),
+        patches=[((0, -0.93, 1.44), 0.15)], patch_color=WHITE,
     ),
     "duck": dict(
         kind="bird", body=(0.32, 0.42, 0.29), body_z=0.42, head=0.26, head_at=(0, -0.30, 0.84),
@@ -275,10 +277,14 @@ def build(name, spec):
     if "beard" in spec:
         P.cone(H + Vector((0, -hr * 0.62, -hr * 0.95)), hr * 0.16, 0.01, hr * 0.5, spec["beard"], "head", rot=(math.pi - 0.25, 0, 0))
     if "mane" in spec:
-        for i in range(6):
-            at = (H + Vector((0, hr * 0.55, hr * 0.75))).lerp(B + Vector((0, -by * 0.35, bz * 0.95)), i / 5)
-            P.ball(at, (0.07, 0.13, 0.13), spec["mane"], "head" if i < 3 else "body")
-        P.ball(H + Vector((0, -hr * 0.25, hr * 0.92)), (0.09, 0.16, 0.10), spec["mane"], "head")
+        top = H + Vector((0, hr * 0.35, hr * 0.9))
+        base = B + Vector((0, -by * 0.3, bz * 0.98))
+        for i in range(5):
+            at = top.lerp(base, i / 4)
+            P.ball(at + Vector(((i % 2 - 0.5) * 0.06, 0, 0)), (0.13, 0.16, 0.17), spec["mane"], "head" if i < 2 else "body")
+        # the forelock, flopping over the brow
+        P.ball(H + Vector((0.04, -hr * 0.45, hr * 0.88)), (0.14, 0.17, 0.12), spec["mane"], "head")
+        P.ball(H + Vector((-0.05, -hr * 0.1, hr * 0.98)), (0.15, 0.17, 0.12), spec["mane"], "head")
     if "ears" in spec and spec["ears"].get("kind") == "cone":
         for sx, tag in ((1, "L"), (-1, "R")):
             P.cone(H + Vector((sx * hr * 0.55, hr * 0.05, hr * 0.92)), hr * 0.30, 0.02, hr * 0.62, spec["ears"]["color"], "ear." + tag, rot=(0, sx * 0.3, 0))
@@ -315,7 +321,9 @@ def build(name, spec):
         for sx, sy, tag in ((1, -1, "FL"), (-1, -1, "FR"), (1, 1, "BL"), (-1, 1, "BR")):
             hips["leg." + tag] = Vector((sx * lx, sy * ly, leg + 0.08))
             P.capsule(hips["leg." + tag], (sx * lx, sy * ly, spec["leg_r"] * 0.9), spec["leg_r"], spec.get("leg_color", coat), "leg." + tag)
-            P.ball((sx * lx, sy * ly, spec["leg_r"] * 0.55), (spec["leg_r"] * 1.08, spec["leg_r"] * 1.08, spec["leg_r"] * 0.6), spec["foot"], "leg." + tag)
+            if "sock" in spec:
+                P.capsule((sx * lx, sy * ly, leg * 0.42), (sx * lx, sy * ly, spec["leg_r"] * 0.9), spec["leg_r"] * 1.06, spec["sock"], "leg." + tag)
+            P.ball((sx * lx, sy * ly, spec["leg_r"] * 0.55), (spec["leg_r"] * 1.14, spec["leg_r"] * 1.14, spec["leg_r"] * 0.6), spec["foot"], "leg." + tag)
 
     # tail
     T = B + Vector((0, by * 0.96, bz * 0.25))
@@ -333,6 +341,10 @@ def build(name, spec):
         elif t["kind"] == "long":
             tip = T + (Vector((0, 0.16, 0.36)) if t["up"] else Vector((0, 0.14, -0.50)))
             P.capsule(T, tip, 0.055 if t["up"] else 0.085, t["color"], "tail")
+        elif t["kind"] == "plume":
+            # a full, soft tail that swells towards the end
+            for k, (dy, dz, rad) in enumerate(((0.06, -0.02, 0.09), (0.13, -0.16, 0.12), (0.17, -0.34, 0.14), (0.16, -0.52, 0.11))):
+                P.ball(T + Vector((0, dy, dz)), (rad, rad, rad * 1.25), t["color"], "tail")
         elif t["kind"] == "fan":
             for i in range(7):
                 a = (i - 3) * 0.36
