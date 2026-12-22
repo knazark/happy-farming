@@ -8,8 +8,8 @@ const SIN_ELEVATION = CAMERA_DIR[1];
 const HEAD = 2.2;
 /** Room below the pen for its buttons. */
 const FOOT = 1.2;
-/** Footprint assumed for one farmstead object when framing the view. */
-const DECOR_SIZE = 3;
+/** Headroom above the field in landscape: enough to show the house behind it. */
+const YARD_HEAD = 3.7;
 
 export type Fit = {
   /** Pixels per scene unit. */
@@ -58,15 +58,12 @@ export function cameraFit(layout: FarmLayout, viewportW: number, viewportH: numb
   const h = Math.max(1, viewportH);
 
   if (!portrait) {
-    // Frame what is actually there (field, pen, farmstead) rather than the bounding box,
-    // whose corners are empty meadow under an isometric camera.
-    const d = decorSpots(layout);
-    const spots: Rect[] = [d.house, d.doghouse, d.pond, d.well, d.scarecrow, d.flowerbed, d.barrel, ...d.trees]
-      .map(([x, z]) => ({ cx: x, cz: z, w: DECOR_SIZE, d: DECOR_SIZE }));
-    const e = extents([layout.field, layout.pen, ...spots]);
-    const top = e.maxY + HEAD;
+    // The field is the point of the game, so frame field and pen as large as they go.
+    // The farmstead behind them gets a strip of headroom and may run off the edges.
+    const e = extents([layout.field, layout.pen]);
+    const top = e.maxY + YARD_HEAD;
     const bottom = e.minY - FOOT;
-    const zoom = Math.min(w / (e.maxX - e.minX), h / (top - bottom));
+    const zoom = Math.min(w / (e.maxX - e.minX + 1), h / (top - bottom));
     return { zoom, panMin: 0, panMax: 0, origin: screenToGround((e.minX + e.maxX) / 2, (top + bottom) / 2) };
   }
 

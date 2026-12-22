@@ -59,23 +59,22 @@ describe('cameraFit on a real phone', () => {
 });
 
 describe('landscape framing', () => {
-  it('keeps field, pen and farmstead on screen and uses most of it', () => {
+  it('puts the field in focus: field and pen fully on screen, field at least half the width', () => {
     const w = 1100, h = 620;
     const f = cameraFit(L, w, h, false);
     const [ox, oy] = groundToScreen(f.origin[0], f.origin[1]);
-    const d = decorSpots(L);
     const corners = (r: { cx: number; cz: number; w: number; d: number }): [number, number][] =>
       [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => [r.cx + (a * r.w) / 2, r.cz + (b * r.d) / 2]);
-    const points = [...corners(L.field), ...corners(L.pen), d.house, d.pond, d.well, ...d.trees];
-    let minX = Infinity, maxX = -Infinity;
-    for (const [x, z] of points) {
-      const [sx, sy] = groundToScreen(x, z);
-      const px = (sx - ox) * f.zoom, py = (sy - oy) * f.zoom;
-      expect(Math.abs(px), `x of ${x},${z}`).toBeLessThanOrEqual(w / 2);
-      expect(Math.abs(py), `y of ${x},${z}`).toBeLessThanOrEqual(h / 2);
-      minX = Math.min(minX, px); maxX = Math.max(maxX, px);
+    const px = ([x, z]: [number, number]) => (groundToScreen(x, z)[0] - ox) * f.zoom;
+    const py = ([x, z]: [number, number]) => (groundToScreen(x, z)[1] - oy) * f.zoom;
+    for (const p of [...corners(L.field), ...corners(L.pen)]) {
+      expect(Math.abs(px(p)), `x of ${p}`).toBeLessThanOrEqual(w / 2);
+      expect(Math.abs(py(p)), `y of ${p}`).toBeLessThanOrEqual(h / 2);
     }
-    // Content is not left tiny in the middle: it spans most of one dimension.
-    expect(Math.max((maxX - minX) / w, 0)).toBeGreaterThan(0.6);
+    const fx = corners(L.field).map(px);
+    expect((Math.max(...fx) - Math.min(...fx)) / w).toBeGreaterThanOrEqual(0.5);
+    // The house behind the field still shows, so the farm does not float in empty grass.
+    const house = decorSpots(L).house;
+    expect(Math.abs(py(house))).toBeLessThanOrEqual(h / 2);
   });
 });

@@ -4,12 +4,14 @@ import type { OrthographicCamera as ThreeOrthographicCamera } from 'three';
 import type { FarmLayout } from './layout';
 import { CAMERA_DIR } from './cameraFit';
 import type { ScenePalette } from './palette';
+import type { Season } from '../types';
 import { Farmstead } from './Farmstead';
 
 const CAMERA_DISTANCE = 40;
 
-export function Scene({ layout, zoom, target, palette, children }: {
+export function Scene({ layout, zoom, target, palette, season, children }: {
   layout: FarmLayout;
+  season: Season;
   palette: ScenePalette;
   zoom: number;
   /** Ground point the camera looks at. */
@@ -52,7 +54,7 @@ export function Scene({ layout, zoom, target, palette, children }: {
         shadow-camera-far={60}
       />
 
-      <Farmstead layout={layout} palette={palette} />
+      <Farmstead layout={layout} palette={palette} season={season} />
 
       {children}
     </>

@@ -100,7 +100,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
             gl.domElement.addEventListener('webglcontextlost', () => onUnavailable?.(), { once: true });
           }}
         >
-          <Scene layout={layout} zoom={fit.zoom} target={target} palette={palette}>
+          <Scene layout={layout} zoom={fit.zoom} target={target} palette={palette} season={state.season}>
             {state.plots.map((plot, i) => {
               const [x, z] = plotPosition(i, layout);
               return (

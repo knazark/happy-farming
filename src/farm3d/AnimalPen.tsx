@@ -12,10 +12,11 @@ import { Mat } from './Mat';
 
 const isPet = (id: string) => id === 'cat' || id === 'dog';
 
+/** Tyn: a woven wattle fence, with clay pots drying upside down on some of the stakes. */
 function Fence({ pen, snow }: { pen: Rect; snow: boolean }) {
   const posts = useMemo(() => {
     const out: [number, number][] = [];
-    const n = Math.max(4, Math.round(pen.w / 0.85));
+    const n = Math.max(4, Math.round(pen.w / 0.7));
     for (let i = 0; i <= n; i++) {
       const p = -pen.w / 2 + (i / n) * pen.w;
       out.push([p, -pen.d / 2], [p, pen.d / 2], [-pen.w / 2, p], [pen.w / 2, p]);
@@ -25,31 +26,44 @@ function Fence({ pen, snow }: { pen: Rect; snow: boolean }) {
   return (
     <group>
       {posts.map(([x, z], i) => (
-        <mesh key={i} castShadow position={[x, 0.3, z]}>
-          <boxGeometry args={[0.12, 0.6, 0.12]} />
-          <Mat color="#c9a26b" />
+        <mesh key={i} castShadow position={[x, 0.36, z]}>
+          <cylinderGeometry args={[0.045, 0.055, 0.72, 5]} />
+          <Mat color="#7a5a3a" />
         </mesh>
       ))}
-      {snow && posts.map(([x, z], i) => (
-        <mesh key={`snow-${i}`} position={[x, 0.63, z]}>
-          <boxGeometry args={[0.16, 0.06, 0.16]} />
-          <Mat color="#ffffff" />
+      {posts.map(([x, z], i) => (i % 7 === 3 ? (
+        <mesh key={`pot-${i}`} castShadow position={[x, 0.8, z]}>
+          <cylinderGeometry args={[0.07, 0.14, 0.22, 7]} />
+          <Mat color={snow ? '#ffffff' : '#c9713c'} />
         </mesh>
-      ))}
-      {[0.22, 0.44].map((y) => (
+      ) : null))}
+      {/* woven bands: alternating shades read as wattle from this distance */}
+      {[0.14, 0.27, 0.4, 0.53].map((y, band) => (
         <group key={y}>
           {[-1, 1].map((side) => (
             <group key={side}>
               <mesh castShadow position={[0, y, (side * pen.d) / 2]}>
-                <boxGeometry args={[pen.w, 0.07, 0.05]} />
-                <Mat color="#dbb67f" />
+                <boxGeometry args={[pen.w, 0.1, 0.07]} />
+                <Mat color={band % 2 ? '#a9885c' : '#8f6f47'} />
               </mesh>
               <mesh castShadow position={[(side * pen.w) / 2, y, 0]}>
-                <boxGeometry args={[0.05, 0.07, pen.d]} />
-                <Mat color="#dbb67f" />
+                <boxGeometry args={[0.07, 0.1, pen.d]} />
+                <Mat color={band % 2 ? '#a9885c' : '#8f6f47'} />
               </mesh>
             </group>
           ))}
+        </group>
+      ))}
+      {snow && [-1, 1].map((side) => (
+        <group key={side}>
+          <mesh position={[0, 0.6, (side * pen.d) / 2]}>
+            <boxGeometry args={[pen.w, 0.04, 0.1]} />
+            <Mat color="#ffffff" />
+          </mesh>
+          <mesh position={[(side * pen.w) / 2, 0.6, 0]}>
+            <boxGeometry args={[0.1, 0.04, pen.d]} />
+            <Mat color="#ffffff" />
+          </mesh>
         </group>
       ))}
     </group>
