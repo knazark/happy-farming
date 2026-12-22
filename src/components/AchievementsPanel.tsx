@@ -1,3 +1,4 @@
+import { Coin } from './Coin';
 import { useGame } from '../state/GameContext';
 import { ACHIEVEMENT_LIST } from '../constants/achievements';
 
@@ -19,7 +20,7 @@ export function AchievementsPanel() {
                 <strong>{ach.name}</strong>
                 <span className="achievement-desc">{ach.description}</span>
               </div>
-              {unlocked && <span className="achievement-reward">+{ach.reward}💰</span>}
+              {unlocked && <span className="achievement-reward">+{ach.reward}<Coin /></span>}
             </div>
           );
         })}

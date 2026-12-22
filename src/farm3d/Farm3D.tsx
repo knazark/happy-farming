@@ -1,5 +1,6 @@
 import { ItemIcon } from '../components/ItemIcon';
 import { CROPS } from '../constants/crops';
+import { ANIMALS } from '../constants/animals';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { PointerWatch } from './PointerWatch';
@@ -30,7 +31,11 @@ export interface Farm3DProps {
   onUnavailable?: () => void;
 }
 
-const CROP_BY_EMOJI: Record<string, string> = Object.fromEntries(Object.values(CROPS).map((c) => [c.emoji, c.id]));
+const CROP_BY_EMOJI: Record<string, string> = {
+  '🪵': 'firewood',
+  ...Object.fromEntries(Object.values(ANIMALS).map((a) => [a.productEmoji, `${a.id}_product`])),
+  ...Object.fromEntries(Object.values(CROPS).map((c) => [c.emoji, c.id])),
+};
 
 export default function Farm3D({ onPlotClick, onAnimalClick, onUnavailable }: Farm3DProps) {
   const { state } = useGame();

@@ -269,7 +269,7 @@ export function GameContent() {
           aria-label="Магазин"
           aria-current={activePanel === 'shop' ? 'page' : undefined}
         >
-          <span className="bar-btn-icon" aria-hidden="true">🏡</span>
+          <span className="bar-btn-icon" aria-hidden="true"><ItemIcon id="menu-market" fallback="🏡" size="1.25em" /></span>
           <span className="bar-btn-label">Ринок</span>
         </button>
         <button
@@ -288,7 +288,7 @@ export function GameContent() {
           aria-label="Крафт"
           aria-current={activePanel === 'crafting' ? 'page' : undefined}
         >
-          <span className="bar-btn-icon" aria-hidden="true">🧑‍🍳</span>
+          <span className="bar-btn-icon" aria-hidden="true"><ItemIcon id="menu-craft" fallback="🧑‍🍳" size="1.25em" /></span>
           <span className="bar-btn-label">Крафт</span>
           {craftReady > 0 && <span className="bar-badge">{craftReady}</span>}
         </button>
@@ -298,7 +298,7 @@ export function GameContent() {
           aria-label="Замовлення"
           aria-current={activePanel === 'orders' ? 'page' : undefined}
         >
-          <span className="bar-btn-icon" aria-hidden="true">📜</span>
+          <span className="bar-btn-icon" aria-hidden="true"><ItemIcon id="menu-orders" fallback="📜" size="1.25em" /></span>
           <span className="bar-btn-label">Замовлення</span>
           {readyOrders > 0 && <span className="bar-badge">{readyOrders}</span>}
         </button>
@@ -308,7 +308,7 @@ export function GameContent() {
           aria-label="Інвентар"
           aria-current={activePanel === 'inventory' ? 'page' : undefined}
         >
-          <span className="bar-btn-icon" aria-hidden="true">🧺</span>
+          <span className="bar-btn-icon" aria-hidden="true"><ItemIcon id="menu-inventory" fallback="🧺" size="1.25em" /></span>
           <span className="bar-btn-label">Інвентар</span>
           {inventoryCount > 0 && <span className="bar-badge">{inventoryCount}</span>}
         </button>
@@ -318,7 +318,7 @@ export function GameContent() {
           aria-label="Друзі"
           aria-current={activePanel === 'friends' ? 'page' : undefined}
         >
-          <span className="bar-btn-icon" aria-hidden="true">🤝</span>
+          <span className="bar-btn-icon" aria-hidden="true"><ItemIcon id="menu-friends" fallback="🤝" size="1.25em" /></span>
           <span className="bar-btn-label">Друзі</span>
           {pendingRequests.length > 0 && <span className="bar-badge">{pendingRequests.length}</span>}
         </button>

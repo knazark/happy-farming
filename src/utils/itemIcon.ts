@@ -3,9 +3,26 @@ import { CROPS } from '../constants/crops';
 /** Animals that have a toybox model, and so a rendered icon (see assets-src/toybox/icons.blender.py). */
 const ANIMAL_ICONS = new Set(['cow', 'pig', 'chicken', 'sheep', 'goat', 'rabbit', 'cat', 'dog', 'horse', 'duck', 'goose', 'turkey']);
 
-/** Picture of a crop or an animal, rendered from its farm model; null for things that only have an emoji. */
+/** What each animal gives, as an icon built in assets-src/toybox/items.blender.py. */
+const PRODUCT_ICONS: Record<string, string> = {
+  chicken: 'egg', duck: 'feather', rabbit: 'meat', sheep: 'wool', goat: 'milk', cow: 'milk', pig: 'mushroom',
+  cat: 'fish', dog: 'bone', goose: 'down', turkey: 'drumstick', bee: 'honey', horse: 'horseshoe',
+};
+
+/** Other things with a picture of their own; the menu's signs are here too. */
+const ITEM_ICONS: Record<string, string> = {
+  bee: 'hive', firewood: 'firewood', coin: 'coin',
+  'menu-market': 'market', 'menu-craft': 'pot', 'menu-orders': 'scroll', 'menu-inventory': 'basket', 'menu-friends': 'hearts',
+};
+
+/** Picture of a crop, an animal or one of the small things above; null for what only has an emoji. */
 export function iconUrl(itemId: string): string | null {
   if (itemId in CROPS) return `/icons/crop-${itemId}.png`;
   if (ANIMAL_ICONS.has(itemId)) return `/icons/animal-${itemId}.png`;
+  if (itemId in ITEM_ICONS) return `/icons/item-${ITEM_ICONS[itemId]}.png`;
+  if (itemId.endsWith('_product')) {
+    const product = PRODUCT_ICONS[itemId.slice(0, -'_product'.length)];
+    if (product) return `/icons/item-${product}.png`;
+  }
   return null;
 }

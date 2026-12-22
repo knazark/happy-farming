@@ -229,7 +229,7 @@ export function Animal3D({ slot, status, grown = 1, pen, swim, start, rigged = t
       {status.kind === 'ready' && (
         // A small bubble with the product, not a sign: the big badge got in the way.
         <Label position={[0, scale + 0.6, 0]} tone="ready" onClick={onClick}>
-          <span className="f3d-dot">{animal.productEmoji}</span>
+          <span className="f3d-dot"><ItemIcon id={`${slot.animalId}_product`} fallback={animal.productEmoji} /></span>
         </Label>
       )}
       {status.kind === 'hungry' && (
@@ -239,7 +239,7 @@ export function Animal3D({ slot, status, grown = 1, pen, swim, start, rigged = t
       )}
       {status.kind === 'producing' && tip && (
         <Label position={[0, scale + 0.55, 0]}>
-          <span>{animal.productEmoji} {formatTime(status.remaining)}</span>
+          <span><ItemIcon id={`${slot.animalId}_product`} fallback={animal.productEmoji} /> {formatTime(status.remaining)}</span>
           <small><ItemIcon id={animal.feedCrop} fallback={getItemEmoji(animal.feedCrop)} /> ×{slot.feedsLeft ?? 0}</small>
         </Label>
       )}

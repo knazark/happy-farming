@@ -1,3 +1,4 @@
+import { Coin } from './Coin';
 import { ItemIcon } from './ItemIcon';
 import { useGame } from '../state/GameContext';
 import { CROPS } from '../constants/crops';
@@ -69,7 +70,7 @@ export function Inventory({ onClose }: { onClose?: () => void }) {
         <>
           {items.length > 1 && (
             <button className="btn btn-sell-all" onClick={handleSellAll}>
-              Продати все · {sellAllTotal}💰
+              Продати все · {sellAllTotal}<Coin />
             </button>
           )}
           {(() => {
@@ -113,7 +114,7 @@ export function Inventory({ onClose }: { onClose?: () => void }) {
                               dispatch({ type: 'SELL_ITEM', itemId: id as ItemId, quantity: 1 })
                             }
                           >
-                            1 ({unitPrice}💰)
+                            1 ({unitPrice}<Coin />)
                           </button>
                           {qty! > 1 && (
                             <button
@@ -122,7 +123,7 @@ export function Inventory({ onClose }: { onClose?: () => void }) {
                                 dispatch({ type: 'SELL_ITEM', itemId: id as ItemId, quantity: qty! })
                               }
                             >
-                              Все ({totalPrice}💰)
+                              Все ({totalPrice}<Coin />)
                             </button>
                           )}
                         </div>
@@ -146,7 +147,7 @@ export function Inventory({ onClose }: { onClose?: () => void }) {
             showToast(`🧺 Інвентар збільшено! +${STORAGE_UPGRADE_AMOUNT} місць −${cost}💰`, 'spend');
           }}
         >
-          🧺 Збільшити +{STORAGE_UPGRADE_AMOUNT} ({storageUpgradeCost(state.storageCapacity)}💰)
+          🧺 Збільшити +{STORAGE_UPGRADE_AMOUNT} ({storageUpgradeCost(state.storageCapacity)}<Coin />)
         </button>
       ) : (
         <div style={{ textAlign: 'center', color: '#9A7B55', fontSize: '13px', padding: '8px' }}>

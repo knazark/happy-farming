@@ -1,3 +1,4 @@
+import { Coin } from './Coin';
 import { useGame } from '../state/GameContext';
 import { SOIL_UPGRADE_COSTS, MAX_SOIL_LEVEL } from '../constants/winter';
 import { showToast } from './Toast';
@@ -39,7 +40,7 @@ export function WinterSelector({ plotIndex, onClose }: WinterSelectorProps) {
           >
             <span className="winter-option-emoji">🔧</span>
             <span className="winter-option-name">Покращити ґрунт (рівень {soilLevel + 1})</span>
-            <span className="winter-option-desc">{upgradeCost}💰 → −{(soilLevel + 1) * 10}% часу росту</span>
+            <span className="winter-option-desc">{upgradeCost}<Coin /> → −{(soilLevel + 1) * 10}% часу росту</span>
           </button>
         ) : (
           <div className="winter-option winter-option--maxed">

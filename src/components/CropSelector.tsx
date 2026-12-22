@@ -1,3 +1,4 @@
+import { Coin } from './Coin';
 import { ItemIcon } from './ItemIcon';
 import { useState } from 'react';
 import { CROPS } from '../constants/crops';
@@ -127,7 +128,7 @@ export function CropSelector({ plotIndex, onClose }: CropSelectorProps) {
           <button className="cs-again" onClick={() => handleSelect(last.crop.id)}>
             <span className="cs-again-emoji"><ItemIcon id={last.crop.id} fallback={last.crop.emoji} size="1.35em" /></span>
             <span>Як минулого разу: <b>{last.crop.name}</b></span>
-            <span className="cs-price">{last.crop.seedPrice}💰</span>
+            <span className="cs-price">{last.crop.seedPrice}<Coin /></span>
           </button>
         )}
 
@@ -141,7 +142,7 @@ export function CropSelector({ plotIndex, onClose }: CropSelectorProps) {
             >
               {(best || fastest || seasonBonus) && (
                 <span className="cs-badges">
-                  {best && <span className="cs-badge cs-badge-best">💰 вигідно</span>}
+                  {best && <span className="cs-badge cs-badge-best"><Coin /> вигідно</span>}
                   {fastest && <span className="cs-badge cs-badge-fast">⚡ швидко</span>}
                   {seasonBonus && <span className="cs-badge cs-badge-season">{SEASON_INFO[state.season].emoji} сезон</span>}
                 </span>
@@ -150,10 +151,10 @@ export function CropSelector({ plotIndex, onClose }: CropSelectorProps) {
               <span className="cs-name">{crop.name}</span>
               <span className="cs-facts">
                 <span>⏱ {formatGrowth(crop.growthTime)}</span>
-                <span className="cs-profit">+{crop.sellPrice - crop.seedPrice}💰</span>
+                <span className="cs-profit">+{crop.sellPrice - crop.seedPrice}<Coin /></span>
               </span>
               <span className={`cs-price ${affordable ? '' : 'cs-price-no'}`}>
-                {affordable ? `${crop.seedPrice}💰` : `бракує ${missing}💰`}
+                {affordable ? <>{crop.seedPrice}<Coin /></> : <>бракує {missing}<Coin /></>}
               </span>
             </button>
           ))}

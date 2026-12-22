@@ -1,3 +1,4 @@
+import { Coin } from './Coin';
 import { ItemIcon } from './ItemIcon';
 import { useGame } from '../state/GameContext';
 import { showToast } from './Toast';
@@ -93,11 +94,11 @@ export function OrdersPanel() {
               <div className="order-footer">
                 <span className="order-reward">
                   {isExpired ? (
-                    <span style={{ color: '#E53935' }}>💀 <s>{order.reward}💰</s> → {Math.round(order.reward * 0.25)}💰 (25%)</span>
+                    <span style={{ color: '#E53935' }}>💀 <s>{order.reward}<Coin /></s> → {Math.round(order.reward * 0.25)}<Coin /> (25%)</span>
                   ) : streak > 0 ? (
-                    <>💰 {Math.round(order.reward * (1 + streak * 0.1))} · ✨ {order.xpReward} XP · 🔥+{streakBonus}%</>
+                    <><Coin /> {Math.round(order.reward * (1 + streak * 0.1))} · ✨ {order.xpReward} XP · 🔥+{streakBonus}%</>
                   ) : (
-                    <>💰 {order.reward} · ✨ {order.xpReward} XP</>
+                    <><Coin /> {order.reward} · ✨ {order.xpReward} XP</>
                   )}
                 </span>
                 <button

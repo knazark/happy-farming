@@ -1,3 +1,4 @@
+import { Coin } from './Coin';
 import { ItemIcon } from './ItemIcon';
 import { useState } from 'react';
 import { useGame } from '../state/GameContext';
@@ -138,7 +139,7 @@ export function CraftingPanel() {
                     })}
                   </div>
                   <span className="recipe-card__info">
-                    💰{recipe.sellPrice} · ✨{recipe.xpReward}
+                    <Coin />{recipe.sellPrice} · ✨{recipe.xpReward}
                   </span>
                   {max > 1 && (
                     <div className="craft-qty">
@@ -171,7 +172,7 @@ export function CraftingPanel() {
             showToast(`🧑‍🍳 Крафт збільшено! Слотів: ${totalSlots + 1} −${upgradeCost}💰`, 'spend');
           }}
         >
-          ⬆️ Збільшити слоти крафту → {totalSlots + 1} ({upgradeCost}💰)
+          ⬆️ Збільшити слоти крафту → {totalSlots + 1} ({upgradeCost}<Coin />)
         </button>
       )}
     </div>

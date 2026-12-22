@@ -1,3 +1,4 @@
+import { Coin } from './Coin';
 import { useGame } from '../state/GameContext';
 import { SEASON_INFO, SEASON_DURATION, SEASON_CROP_MULTIPLIER, SEASON_PRICE_MULTIPLIER, SEASON_ANIMAL_MULTIPLIER } from '../constants/seasons';
 import { WEATHER_INFO, WEATHER_CROP_MULTIPLIER, WEATHER_ANIMAL_MULTIPLIER } from '../constants/seasons';
@@ -53,7 +54,7 @@ export function SeasonWeatherBar() {
         )}
         {priceMod !== 1 && (
           <span className={priceMod > 1 ? 'mod-good' : 'mod-bad'}>
-            💰 {priceMod > 1 ? '↑' : '↓'}{Math.round(Math.abs(1 - priceMod) * 100)}%
+            <Coin /> {priceMod > 1 ? '↑' : '↓'}{Math.round(Math.abs(1 - priceMod) * 100)}%
           </span>
         )}
         {wCropMod !== 1 && (

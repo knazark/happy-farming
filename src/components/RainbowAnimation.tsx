@@ -1,3 +1,4 @@
+import { Coin } from './Coin';
 import { useEffect, useState } from 'react';
 import '../styles/rainbow.css';
 
@@ -37,7 +38,7 @@ export function RainbowAnimation({ onComplete }: RainbowAnimationProps) {
       <div className="rainbow-text">
         <div className="rainbow-emoji">🌈</div>
         <div className="rainbow-title">Веселка!</div>
-        <div className="rainbow-subtitle">+500 монет 💰</div>
+        <div className="rainbow-subtitle">+500 монет <Coin /></div>
       </div>
     </div>
   );

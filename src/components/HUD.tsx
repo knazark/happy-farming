@@ -1,3 +1,4 @@
+import { Coin } from './Coin';
 import { setViewMode } from '../farm3d/viewMode';
 import { isSoundOn, setSoundOn } from '../utils/soundSettings';
 import { useViewMode } from '../farm3d/useViewMode';
@@ -109,7 +110,7 @@ export function HUD() {
               )}
               {priceMod !== 1 && (
                 <span className={`hud-mod ${priceMod > 1 ? 'hud-mod--good' : 'hud-mod--bad'}`}>
-                  💰 {priceMod > 1 ? '↑' : '↓'}{Math.round(Math.abs(1 - priceMod) * 100)}%
+                  <Coin /> {priceMod > 1 ? '↑' : '↓'}{Math.round(Math.abs(1 - priceMod) * 100)}%
                 </span>
               )}
             </div>
@@ -145,7 +146,7 @@ export function HUD() {
             3D
           </button>
         )}
-        <span className="hud-coins">💰 {state.coins}</span>
+        <span className="hud-coins"><Coin /> {state.coins}</span>
       </div>
     </div>
   );

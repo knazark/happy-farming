@@ -1,3 +1,4 @@
+import { Coin } from './Coin';
 import { ItemIcon } from './ItemIcon';
 import { memo, useMemo } from 'react';
 import type { AnimalSlot } from '../types';
@@ -121,12 +122,12 @@ export const AnimalCard = memo(function AnimalCard({
           </div>
         ) : isReady ? (
           <div className="animal-collect-pill">
-            {animal.productEmoji} {isSummer ? '×2 ' : ''}+{animal.productSellPrice * group.readyCount * (isSummer ? 2 : 1)}💰
+            <ItemIcon id={`${group.animalId}_product`} fallback={animal.productEmoji} /> {isSummer ? '×2 ' : ''}+{animal.productSellPrice * group.readyCount * (isSummer ? 2 : 1)}<Coin />
           </div>
         ) : progressInfo && (
           <>
             <span className="animal-timer">
-              {animal.productEmoji} {progressInfo.timeStr}
+              <ItemIcon id={`${group.animalId}_product`} fallback={animal.productEmoji} /> {progressInfo.timeStr}
             </span>
             <div className="animal-progress-bar">
               <div

@@ -1,3 +1,4 @@
+import { Coin } from './Coin';
 import { ItemIcon } from './ItemIcon';
 import { useGame } from '../state/GameContext';
 import { ANIMAL_LIST } from '../constants/animals';
@@ -71,11 +72,11 @@ export function ShopPanel() {
                     {(animal.id === 'cat' || animal.id === 'dog') ? (
                       <span style={{ color: '#B8791A' }}>🐾 Улюбленець · {animal.xpReward} XP</span>
                     ) : (
-                      <>{animal.productEmoji} {animal.productSellPrice}💰 · {animal.productionTime >= 60 ? `${Math.floor(animal.productionTime / 60)}хв` : `${animal.productionTime}с`}</>
+                      <><ItemIcon id={`${animal.id}_product`} fallback={animal.productEmoji} /> {animal.productSellPrice}<Coin /> · {animal.productionTime >= 60 ? `${Math.floor(animal.productionTime / 60)}хв` : `${animal.productionTime}с`}</>
                     )}
                   </span>
                   <span className={`shop-item__price ${state.coins < price ? 'shop-item__price--cant' : ''}`}>
-                    {price}💰
+                    {price}<Coin />
                   </span>
                 </>
               )}
@@ -93,7 +94,7 @@ export function ShopPanel() {
           showToast(`🏠 Загін збільшено! +${PEN_UPGRADE_AMOUNT} місць −${cost}💰`, 'spend');
         }}
       >
-        🏠 Збільшити загін +{PEN_UPGRADE_AMOUNT} ({penUpgradeCost(state.maxAnimals)}💰) · Зараз: {state.maxAnimals}
+        🏠 Збільшити загін +{PEN_UPGRADE_AMOUNT} ({penUpgradeCost(state.maxAnimals)}<Coin />) · Зараз: {state.maxAnimals}
       </button>
       {isFull && (
         <p className="shop-full">⚠️ Загін повний! Збільшіть загін щоб купити ще тварин</p>
@@ -108,7 +109,7 @@ export function ShopPanel() {
             {state.hasAutoPlanter ? (
               <span className="market-item-count" style={{ color: '#2E7D32' }}>✅ Куплено!</span>
             ) : (
-              <span className="market-item-count">{AUTO_PLANTER_PRICE.toLocaleString()}💰</span>
+              <span className="market-item-count">{AUTO_PLANTER_PRICE.toLocaleString()}<Coin /></span>
             )}
           </div>
         </div>
@@ -126,7 +127,7 @@ export function ShopPanel() {
             </div>
             <div className="tractor-requirements">
               <div className={`tractor-req ${state.coins >= AUTO_PLANTER_PRICE ? 'tractor-req--done' : ''}`}>
-                {state.coins >= AUTO_PLANTER_PRICE ? '✅' : '❌'} {AUTO_PLANTER_PRICE.toLocaleString()}💰
+                {state.coins >= AUTO_PLANTER_PRICE ? '✅' : '❌'} {AUTO_PLANTER_PRICE.toLocaleString()}<Coin />
               </div>
               {AUTO_PLANTER_REQUIRED_CRAFTS.map((craftId) => {
                 const recipe = RECIPES[craftId];
@@ -162,7 +163,7 @@ export function ShopPanel() {
             {state.hasAutoCollector ? (
               <span className="market-item-count" style={{ color: '#2E7D32' }}>✅ Куплено!</span>
             ) : (
-              <span className="market-item-count">{AUTO_COLLECTOR_PRICE.toLocaleString()}💰</span>
+              <span className="market-item-count">{AUTO_COLLECTOR_PRICE.toLocaleString()}<Coin /></span>
             )}
           </div>
         </div>
@@ -182,7 +183,7 @@ export function ShopPanel() {
                   showToast(`🦴 +${KALEB_FOOD_AMOUNT} корму для Калеба! −${KALEB_FOOD_PRICE}💰`, 'spend');
                 }}
               >
-                +{KALEB_FOOD_AMOUNT} ({KALEB_FOOD_PRICE}💰)
+                +{KALEB_FOOD_AMOUNT} ({KALEB_FOOD_PRICE}<Coin />)
               </button>
               <button
                 className="btn btn-sell"
@@ -193,7 +194,7 @@ export function ShopPanel() {
                   showToast(`🦴 +${KALEB_FOOD_PREMIUM_AMOUNT} преміум корму! −2🌾 −10💰`, 'spend');
                 }}
               >
-                ⭐ +{KALEB_FOOD_PREMIUM_AMOUNT} (2🌾+10💰)
+                ⭐ +{KALEB_FOOD_PREMIUM_AMOUNT} (2🌾+10<Coin />)
               </button>
             </div>
           </div>
@@ -207,7 +208,7 @@ export function ShopPanel() {
             </div>
             <div className="tractor-requirements">
               <div className={`tractor-req ${state.coins >= AUTO_COLLECTOR_PRICE ? 'tractor-req--done' : ''}`}>
-                {state.coins >= AUTO_COLLECTOR_PRICE ? '✅' : '❌'} {AUTO_COLLECTOR_PRICE.toLocaleString()}💰
+                {state.coins >= AUTO_COLLECTOR_PRICE ? '✅' : '❌'} {AUTO_COLLECTOR_PRICE.toLocaleString()}<Coin />
               </div>
               {AUTO_COLLECTOR_REQUIRED_CRAFTS.map((craftId) => {
                 const recipe = RECIPES[craftId];
@@ -243,7 +244,7 @@ export function ShopPanel() {
             {state.hasTractor ? (
               <span className="market-item-count" style={{ color: '#2E7D32' }}>✅ Куплено!</span>
             ) : (
-              <span className="market-item-count">{TRACTOR_PRICE.toLocaleString()}💰</span>
+              <span className="market-item-count">{TRACTOR_PRICE.toLocaleString()}<Coin /></span>
             )}
           </div>
         </div>
@@ -263,7 +264,7 @@ export function ShopPanel() {
                   showToast(`🛢️ +${TRACTOR_FUEL_AMOUNT} палива! −${TRACTOR_FUEL_PRICE}💰`, 'spend');
                 }}
               >
-                +{TRACTOR_FUEL_AMOUNT} ({TRACTOR_FUEL_PRICE}💰)
+                +{TRACTOR_FUEL_AMOUNT} ({TRACTOR_FUEL_PRICE}<Coin />)
               </button>
               <button
                 className="btn btn-sell"
@@ -274,7 +275,7 @@ export function ShopPanel() {
                   showToast(`🛢️ +${TRACTOR_FUEL_PREMIUM_AMOUNT} преміум палива! −2🪵 −20💰`, 'spend');
                 }}
               >
-                ⭐ +{TRACTOR_FUEL_PREMIUM_AMOUNT} (2🪵+20💰)
+                ⭐ +{TRACTOR_FUEL_PREMIUM_AMOUNT} (2🪵+20<Coin />)
               </button>
             </div>
           </div>
@@ -288,7 +289,7 @@ export function ShopPanel() {
             </div>
             <div className="tractor-requirements">
               <div className={`tractor-req ${state.coins >= TRACTOR_PRICE ? 'tractor-req--done' : ''}`}>
-                {state.coins >= TRACTOR_PRICE ? '✅' : '❌'} {TRACTOR_PRICE.toLocaleString()}💰
+                {state.coins >= TRACTOR_PRICE ? '✅' : '❌'} {TRACTOR_PRICE.toLocaleString()}<Coin />
               </div>
               {TRACTOR_REQUIRED_CRAFTS.map((craftId) => {
                 const recipe = RECIPES[craftId];

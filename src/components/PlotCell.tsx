@@ -1,3 +1,4 @@
+import { Coin } from './Coin';
 import { memo, useMemo } from 'react';
 import type { PlotState } from '../types';
 import { CROPS } from '../constants/crops';
@@ -39,7 +40,7 @@ export const PlotCell = memo(function PlotCell({
             {unlockInfo && (
               <>
                 <span className={`plot-lock-cost ${canAfford ? 'can-afford' : ''}`}>
-                  {unlockInfo.cost}💰
+                  {unlockInfo.cost}<Coin />
                 </span>
                 {unlockInfo.playerLevel < unlockInfo.level && (
                   <span className="plot-lock-level">Рів. {unlockInfo.level}</span>
@@ -93,7 +94,7 @@ export const PlotCell = memo(function PlotCell({
           <div className="plot-inner plot-ready">
             <span className="plot-ready-emoji">{crop.emoji}</span>
             <div className="plot-harvest-pill">
-              {crop.emoji} Зібрати +{crop.sellPrice}💰
+              {crop.emoji} Зібрати +{crop.sellPrice}<Coin />
             </div>
           </div>
         );
