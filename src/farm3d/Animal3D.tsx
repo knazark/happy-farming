@@ -15,18 +15,21 @@ import { Critter, type Motion } from './Critter';
 import { CRITTERS, stepPhase } from './critters';
 import { Label } from './Label';
 import { damp } from './motion';
+import { inPond } from './pondShape';
 import { herd, pushApart, type Body } from './herd';
 import { attention, cheerDelay, lookYaw, petted } from './attention';
 
 const WALK_SPEED = 0.55;
 const TIP_MS = 3000;
 
-export function Animal3D({ slot, status, grown = 1, pen, start, rigged = true, onClick }: {
+export function Animal3D({ slot, status, grown = 1, pen, swim, start, rigged = true, onClick }: {
   slot: AnimalSlot;
   status: AnimalStatus;
   /** 0 newborn .. 1 grown-up. */
   grown?: number;
   pen: Rect;
+  /** Centre of the pond, for those that swim. */
+  swim?: [number, number];
   start: [number, number];
   /** Use the skinned Blender model when this species has one. */
   rigged?: boolean;
@@ -57,6 +60,7 @@ export function Animal3D({ slot, status, grown = 1, pen, start, rigged = true, o
   const cheerAt = useRef(0);
   const resting = useRef(false);
   const lean = useRef(0);
+  const afloat = useRef(0);
   const fast = plan.kind === 'quad' && !!plan.fast;
   const [tip, setTip] = useState(false);
 
@@ -171,7 +175,12 @@ export function Animal3D({ slot, status, grown = 1, pen, start, rigged = true, o
     // A tap makes it jump: stretch on the way up, squash on landing. Ready animals bounce on the spot.
     const air = Math.sin(m.hop * Math.PI);
     const eager = status.kind === 'ready' && !fixed ? Math.abs(Math.sin(t * 4 + m.seed * 6)) * 0.12 * scale : 0;
-    b.position.y = air * 0.55 + eager;
+    // On the pond it swims: sunk to the belly, rocking on the water.
+    const wet = !!swim && inPond(g.position.x - swim[0], g.position.z - swim[1], 0.1);
+    afloat.current = damp(afloat.current, wet ? 1 : 0, 5, dt);
+    const bob = afloat.current * (Math.sin(t * 2.2 + m.seed * 9) * 0.025 - 0.24 * scale);
+    b.position.y = air * 0.55 + eager * (1 - afloat.current) + bob;
+    b.rotation.x = afloat.current * Math.sin(t * 1.7 + m.seed * 5) * 0.05;
     const stretch = m.hop > 0 ? 1 + air * 0.16 - (m.hop < 0.15 ? 0.12 : 0) : 1;
     b.scale.set(1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch));
     b.rotation.z = lean.current;

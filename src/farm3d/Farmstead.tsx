@@ -7,6 +7,7 @@ import type { ScenePalette } from './palette';
 import type { Season } from '../types';
 import { Mat } from './Mat';
 import { Crown } from './Crown';
+import { Pond } from './PondView';
 import { Doghouse, Khata, Well, Windmill } from './Buildings';
 
 type P2 = [x: number, z: number];
@@ -153,44 +154,6 @@ function Stork() {
           <Mat color="#e53935" />
         </mesh>
       </group>
-    </group>
-  );
-}
-
-function Pond({ at, snow, foliage, water }: { at: P2; snow: boolean; foliage: string; water: string }) {
-  return (
-    <group position={[at[0], 0, at[1]]}>
-      <mesh receiveShadow position={[0, 0.015, 0]} scale={[1.15, 1, 0.85]}>
-        <cylinderGeometry args={[2.9, 2.9, 0.03, 9]} />
-        <Mat color={snow ? '#f4f1e6' : '#d9c9a0'} />
-      </mesh>
-      <mesh position={[0, 0.04, 0]} scale={[1.15, 1, 0.85]}>
-        <cylinderGeometry args={[2.5, 2.5, 0.03, 9]} />
-        <Mat color={water} />
-      </mesh>
-      {/* foam line where water meets the bank, and a lighter shallow patch */}
-      <mesh position={[0, 0.03, 0]} scale={[1.15, 1, 0.85]}>
-        <cylinderGeometry args={[2.62, 2.62, 0.03, 9]} />
-        <meshBasicMaterial color="#f4fffb" toneMapped={false} />
-      </mesh>
-      {!snow && (
-        <mesh position={[0.5, 0.05, 0.25]} scale={[1.15, 1, 0.85]}>
-          <cylinderGeometry args={[1.3, 1.3, 0.03, 7]} />
-          <meshBasicMaterial color="#ffffff" transparent opacity={0.14} toneMapped={false} />
-        </mesh>
-      )}
-      {[[2.6, 1.3, 0.45], [2.1, 1.9, 0.3], [-2.9, 0.9, 0.38]].map(([x, z, r], i) => (
-        <mesh key={i} castShadow position={[x, r * 0.5, z]}>
-          <icosahedronGeometry args={[r, 0]} />
-          <Mat color="#9e9e9e" />
-        </mesh>
-      ))}
-      {!snow && [[-2.3, -1.2], [-2.0, -1.5], [-2.55, -0.9], [1.9, -1.6]].map(([x, z], i) => (
-        <mesh key={i} castShadow position={[x, 0.45, z]}>
-          <coneGeometry args={[0.07, 0.9, 4]} />
-          <Mat color={foliage} />
-        </mesh>
-      ))}
     </group>
   );
 }
@@ -461,7 +424,7 @@ export function Farmstead({ layout, palette, season, night }: { layout: FarmLayo
       </Khata>
       <Windmill at={d.windmill} snow={snow} />
       <Doghouse at={d.doghouse} snow={snow} />
-      <Pond at={d.pond} snow={snow} foliage={palette.foliage} water={palette.water} />
+      <Pond at={d.pond} snow={snow} night={night} foliage={palette.foliage} water={palette.water} />
       <Well at={d.well} snow={snow} />
       <Scarecrow at={d.scarecrow} />
       <Flowerbed at={d.flowerbed} snow={snow} />

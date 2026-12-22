@@ -86,9 +86,11 @@ function Yard({ rect, snow, ground }: { rect: Rect; snow: boolean; ground: strin
   );
 }
 
-export function AnimalPen({ zones, now, snow, onAnimalClick, onOpenShop }: {
+export function AnimalPen({ zones, pond, now, snow, onAnimalClick, onOpenShop }: {
   /** Where each kind of animal lives; different animals are kept apart. */
   zones: Record<Zone, Rect>;
+  /** Centre of the pond. */
+  pond: [number, number];
   snow: boolean;
   now: number;
   onAnimalClick: (animalIndex: number) => void;
@@ -178,6 +180,7 @@ export function AnimalPen({ zones, now, snow, onAnimalClick, onOpenShop }: {
             status={animalStatus(slot, now, state.feedActiveUntil)}
             grown={maturity(slot, now)}
             pen={area}
+            swim={zone === 'water' && !snow ? pond : undefined}
             start={start}
             onClick={() => handleClick(i)}
           />

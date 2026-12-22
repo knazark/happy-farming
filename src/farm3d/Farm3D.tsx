@@ -5,7 +5,7 @@ import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { useGame } from '../state/GameContext';
 import { getPerPlotUnlockInfo } from '../engine/economy';
 import { MAX_ANIMALS } from '../constants/game';
-import { animalZone, farmLayout, plotPosition, zoneRects, tractorLane } from './layout';
+import { animalZone, decorSpots, farmLayout, plotPosition, zoneRects, tractorLane } from './layout';
 import { Tractor } from './Tractor';
 import { Kaleb } from './Kaleb';
 import { readySummary } from './ready';
@@ -73,6 +73,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
   const maxAnimals = state.maxAnimals ?? MAX_ANIMALS;
   const layout = useMemo(() => farmLayout(maxAnimals, portrait), [maxAnimals, portrait]);
   const zones = useMemo(() => zoneRects(layout), [layout]);
+  const pond = useMemo(() => decorSpots(layout).pond, [layout]);
   const lane = useMemo(() => tractorLane(layout), [layout]);
   const unlockMap = useMemo(
     () => getPerPlotUnlockInfo(state.plots, state.level, state.coins),
@@ -222,7 +223,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
             )}
             {state.hasTractor && <Tractor lane={lane} working={(state.tractorFuel ?? 0) > 0} />}
             {state.hasAutoCollector && <Kaleb pen={layout.pen} working={(state.kalebFood ?? 0) > 0} />}
-            <AnimalPen zones={zones} now={now} snow={palette.snow} onAnimalClick={onAnimalClick} onOpenShop={onOpenShop} />
+            <AnimalPen zones={zones} pond={pond} now={now} snow={palette.snow} onAnimalClick={onAnimalClick} onOpenShop={onOpenShop} />
           </Scene>
         </Canvas>
       )}

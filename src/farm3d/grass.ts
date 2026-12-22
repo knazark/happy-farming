@@ -44,7 +44,7 @@ export function grassBlades(layout: FarmLayout, style: GrassStyle = 'lawn'): Bla
   const zones = zoneRects(layout);
   const b = layout.bounds;
   const round: [number, number, number][] = [
-    [d.pond[0], d.pond[1], 3.5],
+    [d.pond[0], d.pond[1], 4.0],
     [d.house[0], d.house[1], 3.4],
     [d.doghouse[0], d.doghouse[1], 1.6],
     [d.well[0], d.well[1], 1.9],
