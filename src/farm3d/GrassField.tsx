@@ -13,10 +13,10 @@ import { styledMaterial } from './style';
  */
 export function GrassField({ layout, palette }: { layout: FarmLayout; palette: ScenePalette }) {
   const mesh = useRef<InstancedMesh>(null);
-  // The look of the grass is still being chosen: ?grass=lawn|dense|tufts|none switches it for comparison.
-  const style = useMemo(() => new URLSearchParams(window.location.search).get('grass') ?? 'lawn', []);
+  // The owner chose separate tufts over three other looks. ?grass=lawn|dense|none still shows the others.
+  const style = useMemo(() => new URLSearchParams(window.location.search).get('grass') ?? 'tufts', []);
   const blades = useMemo(
-    () => (style === 'none' ? [] : grassBlades(layout, style === 'dense' || style === 'tufts' ? style : 'lawn')),
+    () => (style === 'none' ? [] : grassBlades(layout, style === 'dense' || style === 'lawn' ? style : 'tufts')),
     [layout, style],
   );
 

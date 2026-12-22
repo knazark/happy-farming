@@ -3,8 +3,14 @@ import type { AnimalId, CropId } from '../types';
 /** Ids that have a GLB in public/models. Everything else renders a fallback shape. */
 export const AVAILABLE_MODELS: ReadonlySet<string> = new Set(['chicken']);
 
-/** Animals that have a skinned model with Walk, Idle and Graze clips, made in Blender. */
-export const RIGGED_MODELS: ReadonlySet<string> = new Set(['cow']);
+/**
+ * Animals with a skinned, artist-animated model (clips Idle, Walk, Run, Jump). They come from
+ * Quaternius's CC0 "Farm Animals" pack, smoothed and recoloured in Blender; see assets-src.
+ */
+export const RIGGED_MODELS: ReadonlySet<string> = new Set(['cow', 'horse', 'pig', 'sheep', 'dog']);
+
+/** How tall each of them stands in the scene (the models themselves are one unit tall). */
+export const RIGGED_HEIGHT: Partial<Record<AnimalId, number>> = { cow: 2.0, horse: 2.4, pig: 1.25, sheep: 1.45, dog: 1.0 };
 
 export function riggedUrl(id: string): string | null {
   return RIGGED_MODELS.has(id) ? `/models/${id}.glb` : null;

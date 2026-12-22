@@ -19,6 +19,8 @@ export type Motion = {
   seed: number;
   /** 0 on its feet .. 1 settled down (lying, or sitting for those that sit). */
   rest: number;
+  /** 0 walking .. 1 running. */
+  run: number;
 };
 
 const EYE = '#1d1b1b';

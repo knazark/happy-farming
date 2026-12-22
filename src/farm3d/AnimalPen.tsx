@@ -169,8 +169,6 @@ export function AnimalPen({ zones, now, snow, onAnimalClick, onOpenShop }: {
             status={animalStatus(slot, now, state.feedActiveUntil)}
             pen={area}
             start={start}
-            // TRIAL: every second animal of a kind keeps the jointed body, so the owner can compare the two.
-            rigged={seat % 2 === 0}
             onClick={() => handleClick(i)}
           />
         );
