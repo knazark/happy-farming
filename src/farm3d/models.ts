@@ -46,3 +46,11 @@ export const CROP_COLOR: Record<CropId, string> = {
   strawberry: '#d81b60', blueberry: '#3949ab', watermelon: '#2e7d32', melon: '#e53935', pumpkin: '#f57c00',
   grape: '#7b1fa2', cherry: '#c62828', peach: '#ffab91', peas: '#7cb342', pepper: '#d32f2f',
 };
+
+/**
+ * The farm's own plant library: one model per crop, built by assets-src/toybox/plants.blender.py.
+ * Each holds a "plant" (stems, leaves) and a "fruit" (what is harvested).
+ */
+export function plantUrl(id: CropId): string {
+  return `/models/plants/${id}.glb`;
+}

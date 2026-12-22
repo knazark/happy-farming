@@ -32,7 +32,7 @@ function initialState(): GameState {
     plots: s.plots.map((plot, i) => {
       const cropId = cropIds[i];
       if (!cropId) return i < unlocked && plot.status === 'locked' ? { status: 'empty' as const } : plot;
-      if (i === 0) return { status: 'ready' as const, cropId };
+      if (i === 0 || params.has('ripe')) return { status: 'ready' as const, cropId }; // ?ripe ripens them all
       return { status: 'growing' as const, cropId, plantedAt: now - (CROPS[cropId].growthTime * 1000 * ((i * 37) % 100)) / 100, growthTime: CROPS[cropId].growthTime };
     }),
     animals: ids.map((animalId, i) => ({
