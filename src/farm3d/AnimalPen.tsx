@@ -1,3 +1,4 @@
+import { maturity } from './animalAge';
 import { floatUp, flyToPurse } from './fly';
 import { useMemo } from 'react';
 import { Html } from '@react-three/drei';
@@ -174,6 +175,7 @@ export function AnimalPen({ zones, now, snow, onAnimalClick, onOpenShop }: {
             key={i}
             slot={slot}
             status={animalStatus(slot, now, state.feedActiveUntil)}
+            grown={maturity(slot, now)}
             pen={area}
             start={start}
             onClick={() => handleClick(i)}

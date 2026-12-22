@@ -348,7 +348,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const bought: GameState = {
         ...state,
         coins: state.coins - price,
-        animals: [...state.animals, { animalId, lastCollectedAt: Date.now(), feedsLeft: INITIAL_FEEDS }],
+        animals: [...state.animals, { animalId, lastCollectedAt: Date.now(), feedsLeft: INITIAL_FEEDS, bornAt: Date.now() }],
       };
       return checkAchievements(bought);
     }
