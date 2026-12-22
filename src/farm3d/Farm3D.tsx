@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Bloom, EffectComposer, TiltShift2 } from '@react-three/postprocessing';
+import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { useGame } from '../state/GameContext';
 import { getPerPlotUnlockInfo } from '../engine/economy';
 import { MAX_ANIMALS } from '../constants/game';
@@ -71,9 +71,9 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
   // Second finger of a pinch: its id, and the finger spacing and zoom when the pinch began.
   const touches = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<{ spacing: number; zoom: number } | null>(null);
-  // At most 1.5x everywhere: the difference from 2x is invisible on this scene and costs 78% more pixels.
+  // Full sharpness on desktop; phones stop at 1.5x, where 2x would cost 78% more pixels.
   const effects = useMemo(() => !window.matchMedia?.('(pointer: coarse)').matches, []);
-  const maxDpr = 1.5;
+  const maxDpr = effects ? 2 : 1.5;
 
   return (
     <div
@@ -164,12 +164,11 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
                 />
               );
             })}
-            {/* Glow on anything brighter than white, and a soft blur towards the top and bottom of the frame.
-                Desktop only: on phones the extra passes cost more than they give. */}
+            {/* Glow on anything brighter than white. No depth blur: the owner found the picture too soft with it.
+                Desktop only: on phones the extra pass costs more than it gives. */}
             {effects && (
               <EffectComposer multisampling={4}>
-                <Bloom mipmapBlur luminanceThreshold={1.25} intensity={0.9} radius={0.75} />
-                <TiltShift2 blur={0.1} taper={0.6} samples={6} />
+                <Bloom mipmapBlur luminanceThreshold={1.25} intensity={0.7} radius={0.55} />
               </EffectComposer>
             )}
             <AnimalPen pen={layout.pen} petArea={petArea} now={now} snow={palette.snow} onAnimalClick={onAnimalClick} onOpenShop={onOpenShop} />
