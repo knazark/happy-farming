@@ -102,8 +102,8 @@ export function Animal3D({ slot, status, pen, start, rigged = true, onClick }: {
     }
     m.walk = damp(m.walk, walking ? 1 : 0, 6, dt);
     m.run = damp(m.run, walking && fast && dist > 2.5 ? 1 : 0, 4, dt);
-    // Up again a second before moving off, and at once when tapped. Skinned models have no lying clip.
-    const settled = !skinned && !walking && !waiting && resting.current && pause.current > 1 && m.hop === 0;
+    // Up again a second before moving off, and at once when tapped.
+    const settled = !walking && !waiting && resting.current && pause.current > 1 && m.hop === 0;
     m.rest = damp(m.rest, settled ? 1 : 0, 3.5, dt);
 
     // A tap makes it jump: stretch on the way up, squash on landing. Ready animals bounce on the spot.

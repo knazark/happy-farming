@@ -4,18 +4,21 @@ import type { AnimalId, CropId } from '../types';
 export const AVAILABLE_MODELS: ReadonlySet<string> = new Set(['chicken']);
 
 /**
- * Animals with a skinned, artist-animated model (clips Idle, Walk, Run, Jump). They come from
- * Quaternius's CC0 "Farm Animals" pack, smoothed and recoloured in Blender; see assets-src.
+ * Animals shown with a skinned, artist-animated model instead of the code-built body,
+ * and the file each uses.
+ *
+ * TRIAL: the goat is standing in as the "Pudu" from omabuarts' free Quirky Series pack, so the
+ * owner can judge that plush style in the scene. The pack ships no licence text: do not release
+ * with it before the licence is confirmed or the farm pack is bought.
  */
-// Empty for now: the owner found the pack's animals too lifelike and wants storybook ones.
-// The models stay in public/models; listing an id here switches that species to its model.
-export const RIGGED_MODELS: ReadonlySet<string> = new Set<string>();
+export const RIGGED_FILE: Partial<Record<AnimalId, string>> = { goat: 'trial-pudu' };
 
-/** How tall each of them stands in the scene (the models themselves are one unit tall). */
-export const RIGGED_HEIGHT: Partial<Record<AnimalId, number>> = { cow: 2.0, horse: 2.4, pig: 1.25, sheep: 1.45, dog: 1.0 };
+/** How tall each of them stands in the scene (the models themselves are about one unit tall). */
+export const RIGGED_HEIGHT: Partial<Record<AnimalId, number>> = { goat: 1.5, cow: 2.0, horse: 2.4, pig: 1.25, sheep: 1.45, dog: 1.0 };
 
 export function riggedUrl(id: string): string | null {
-  return RIGGED_MODELS.has(id) ? `/models/${id}.glb` : null;
+  const file = RIGGED_FILE[id as AnimalId];
+  return file ? `/models/${file}.glb` : null;
 }
 
 export function modelUrl(id: string): string | null {

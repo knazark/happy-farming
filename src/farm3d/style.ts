@@ -1,4 +1,4 @@
-import { Color, DataTexture, DoubleSide, LinearFilter, MeshLambertMaterial, RepeatWrapping, RGBAFormat, ShaderChunk, type ColorRepresentation, type Side } from 'three';
+import { Color, DataTexture, DoubleSide, LinearFilter, MeshLambertMaterial, RepeatWrapping, RGBAFormat, ShaderChunk, type ColorRepresentation, type Side, type Texture } from 'three';
 
 /**
  * The look of every lit surface. There are no light bands and no grey ambient: a surface is a
@@ -157,6 +157,18 @@ export function solidMaterial(color: string): MeshLambertMaterial {
   if (!m) {
     m = styled(new MeshLambertMaterial({ color }));
     solids.set(color, m);
+  }
+  return m;
+}
+
+const textured = new Map<string, MeshLambertMaterial>();
+
+/** The farm's lighting over a model's own colour texture. */
+export function texturedMaterial(map: Texture): MeshLambertMaterial {
+  let m = textured.get(map.uuid);
+  if (!m) {
+    m = styled(new MeshLambertMaterial({ map }));
+    textured.set(map.uuid, m);
   }
   return m;
 }

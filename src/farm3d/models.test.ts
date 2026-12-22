@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { AnimalId, CropId } from '../types';
 import { ANIMALS } from '../constants/animals';
 import { CROPS } from '../constants/crops';
-import { modelUrl, riggedUrl, AVAILABLE_MODELS, RIGGED_MODELS, RIGGED_HEIGHT, ANIMAL_SCALE, ANIMAL_COLOR, CROP_COLOR } from './models';
+import { modelUrl, riggedUrl, AVAILABLE_MODELS, RIGGED_FILE, RIGGED_HEIGHT, ANIMAL_SCALE, ANIMAL_COLOR, CROP_COLOR } from './models';
 
 describe('models', () => {
   it('only shipped models get a url', () => {
@@ -15,10 +15,12 @@ describe('models', () => {
   });
   it('rigged models are listed only when their file ships, and only they get a url', () => {
     const files = Object.keys(import.meta.glob('../../public/models/*.glb'));
-    for (const id of RIGGED_MODELS) expect(files, id).toContain(`../../public/models/${id}.glb`);
     expect(riggedUrl('chicken')).toBeNull();
-    for (const id of RIGGED_MODELS) expect(riggedUrl(id)).toBe(`/models/${id}.glb`);
-    for (const id of ['cow', 'horse', 'pig', 'sheep', 'dog'] as const) expect(RIGGED_HEIGHT[id], id).toBeGreaterThan(0.5);
+    for (const [id, file] of Object.entries(RIGGED_FILE)) {
+      expect(files, id).toContain(`../../public/models/${file}.glb`);
+      expect(riggedUrl(id)).toBe(`/models/${file}.glb`);
+      expect(RIGGED_HEIGHT[id as AnimalId], id).toBeGreaterThan(0.5);
+    }
     // A horse stands taller than a cow, a cow than a pig, a pig than a dog.
     expect(RIGGED_HEIGHT.horse!).toBeGreaterThan(RIGGED_HEIGHT.cow!);
     expect(RIGGED_HEIGHT.cow!).toBeGreaterThan(RIGGED_HEIGHT.pig!);
