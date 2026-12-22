@@ -3,7 +3,7 @@ import { Canvas } from '@react-three/fiber';
 import { useGame } from '../state/GameContext';
 import { getPerPlotUnlockInfo } from '../engine/economy';
 import { MAX_ANIMALS } from '../constants/game';
-import { farmLayout, plotPosition } from './layout';
+import { decorSpots, farmLayout, plotPosition } from './layout';
 import { cameraFit, cameraTarget, clampPan, panForDrag } from './cameraFit';
 import { plotVisual } from './plotVisual';
 import { scenePalette } from './palette';
@@ -50,6 +50,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
   const portrait = size.h > size.w;
   const maxAnimals = state.maxAnimals ?? MAX_ANIMALS;
   const layout = useMemo(() => farmLayout(maxAnimals, portrait), [maxAnimals, portrait]);
+  const petArea = useMemo(() => decorSpots(layout).petArea, [layout]);
   const unlockMap = useMemo(
     () => getPerPlotUnlockInfo(state.plots, state.level, state.coins),
     [state.plots, state.level, state.coins],
@@ -115,7 +116,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
                 />
               );
             })}
-            <AnimalPen pen={layout.pen} now={now} snow={palette.snow} onAnimalClick={onAnimalClick} onOpenShop={onOpenShop} />
+            <AnimalPen pen={layout.pen} petArea={petArea} now={now} snow={palette.snow} onAnimalClick={onAnimalClick} onOpenShop={onOpenShop} />
           </Scene>
         </Canvas>
       )}

@@ -10,6 +10,8 @@ import { penSpot, type Rect } from './layout';
 import { Animal3D } from './Animal3D';
 import { Mat } from './Mat';
 
+const isPet = (id: string) => id === 'cat' || id === 'dog';
+
 function Fence({ pen, snow }: { pen: Rect; snow: boolean }) {
   const posts = useMemo(() => {
     const out: [number, number][] = [];
@@ -54,8 +56,10 @@ function Fence({ pen, snow }: { pen: Rect; snow: boolean }) {
   );
 }
 
-export function AnimalPen({ pen, now, snow, onAnimalClick, onOpenShop }: {
+export function AnimalPen({ pen, petArea, now, snow, onAnimalClick, onOpenShop }: {
   pen: Rect;
+  /** The cat and the dog live by the doghouse instead of in the pen. */
+  petArea: Rect;
   snow: boolean;
   now: number;
   onAnimalClick: (animalIndex: number) => void;
@@ -107,8 +111,8 @@ export function AnimalPen({ pen, now, snow, onAnimalClick, onOpenShop }: {
           key={i}
           slot={slot}
           status={animalStatus(slot, now, state.feedActiveUntil)}
-          pen={pen}
-          start={penSpot(i, Math.max(animals.length, 1), pen)}
+          pen={isPet(slot.animalId) ? petArea : pen}
+          start={penSpot(i, Math.max(animals.length, 1), isPet(slot.animalId) ? petArea : pen)}
           onClick={() => handleClick(i)}
         />
       ))}

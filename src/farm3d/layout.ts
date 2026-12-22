@@ -9,8 +9,46 @@ const GAP = 1.2;
 const MARGIN = 1.5;
 const PEN_INSET = 0.5;
 
+const DECOR_PAD = 2;
+
 export type Rect = { cx: number; cz: number; w: number; d: number };
 export type FarmLayout = { field: Rect; pen: Rect; bounds: Rect };
+
+export type DecorSpots = {
+  house: [x: number, z: number];
+  doghouse: [x: number, z: number];
+  pond: [x: number, z: number];
+  well: [x: number, z: number];
+  scarecrow: [x: number, z: number];
+  flowerbed: [x: number, z: number];
+  barrel: [x: number, z: number];
+  trees: [x: number, z: number][];
+  /** Where the cat and the dog roam, by the doghouse. */
+  petArea: Rect;
+};
+
+// The farmstead sits behind and to the left of the field (up the screen); the pen is
+// always in front of it or to its right, so the two never meet.
+function spotsFor(field: Rect): DecorSpots {
+  const at = (dx: number, dz: number): [number, number] => [field.cx + dx, field.cz + dz];
+  const back = -field.d / 2; // far edge of the field
+  const left = -field.w / 2;
+  return {
+    house: at(-1.5, back - 4.1),
+    doghouse: at(left + 0.1, back - 2.8),
+    pond: at(left - 4.9, back + 0.9),
+    well: at(left - 3.2, 2.5),
+    scarecrow: at(5.2, back - 1.9),
+    flowerbed: at(2.8, back - 1.8),
+    barrel: at(left - 1.6, -0.5),
+    trees: [at(left - 6.9, back - 4.1), at(left - 2.4, back - 6.1), at(4, back - 6.1), at(9, back - 4.1), at(left - 6.4, 3), at(left - 4.4, 6.5)],
+    petArea: { cx: field.cx + left + 2.6, cz: field.cz + back - 1.4, w: 5, d: 1.6 },
+  };
+}
+
+export function decorSpots(layout: FarmLayout): DecorSpots {
+  return spotsFor(layout.field);
+}
 
 export function farmLayout(maxAnimals: number, portrait: boolean): FarmLayout {
   const field: Rect = { cx: 0, cz: 0, w: GRID_COLS * CELL, d: GRID_ROWS * CELL };
@@ -21,10 +59,19 @@ export function farmLayout(maxAnimals: number, portrait: boolean): FarmLayout {
   const pen: Rect = portrait
     ? { cx: k, cz: k, w: side, d: side }
     : { cx: field.w / 2 + GAP + side / 2, cz: 0, w: side, d: side };
-  const minX = Math.min(field.cx - field.w / 2, pen.cx - pen.w / 2) - MARGIN;
-  const maxX = Math.max(field.cx + field.w / 2, pen.cx + pen.w / 2) + MARGIN;
-  const minZ = Math.min(field.cz - field.d / 2, pen.cz - pen.d / 2) - MARGIN;
-  const maxZ = Math.max(field.cz + field.d / 2, pen.cz + pen.d / 2) + MARGIN;
+  // Bounds cover everything that should be visible: field, pen and the farmstead around them.
+  const d = spotsFor(field);
+  const points: [number, number][] = [d.house, d.doghouse, d.pond, d.well, d.scarecrow, d.flowerbed, d.barrel, ...d.trees];
+  let minX = Math.min(field.cx - field.w / 2, pen.cx - pen.w / 2) - MARGIN;
+  let maxX = Math.max(field.cx + field.w / 2, pen.cx + pen.w / 2) + MARGIN;
+  let minZ = Math.min(field.cz - field.d / 2, pen.cz - pen.d / 2) - MARGIN;
+  let maxZ = Math.max(field.cz + field.d / 2, pen.cz + pen.d / 2) + MARGIN;
+  for (const [x, z] of points) {
+    minX = Math.min(minX, x - DECOR_PAD);
+    maxX = Math.max(maxX, x + DECOR_PAD);
+    minZ = Math.min(minZ, z - DECOR_PAD);
+    maxZ = Math.max(maxZ, z + DECOR_PAD);
+  }
   const bounds: Rect = { cx: (minX + maxX) / 2, cz: (minZ + maxZ) / 2, w: maxX - minX, d: maxZ - minZ };
   return { field, pen, bounds };
 }

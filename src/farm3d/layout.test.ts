@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { farmLayout, plotPosition, penSpot, CELL } from './layout';
+import { farmLayout, plotPosition, penSpot, decorSpots, CELL, type Rect } from './layout';
 
 describe('layout', () => {
   it('24 distinct plot positions inside the field', () => {
@@ -41,4 +41,29 @@ describe('layout', () => {
       }
     }
   });
+});
+
+describe('decorSpots', () => {
+  const inside = ([x, z]: [number, number], r: Rect, pad: number) =>
+    Math.abs(x - r.cx) < r.w / 2 + pad && Math.abs(z - r.cz) < r.d / 2 + pad;
+  const overlaps = (a: Rect, b: Rect) =>
+    Math.abs(a.cx - b.cx) < (a.w + b.w) / 2 && Math.abs(a.cz - b.cz) < (a.d + b.d) / 2;
+
+  for (const maxAnimals of [16, 36]) {
+    for (const portrait of [false, true]) {
+      it(`keeps decor off the field and pen (${maxAnimals} animals, ${portrait ? 'portrait' : 'landscape'})`, () => {
+        const L = farmLayout(maxAnimals, portrait);
+        const d = decorSpots(L);
+        const points: [number, number][] = [d.house, d.doghouse, d.pond, d.well, d.scarecrow, d.flowerbed, d.barrel, ...d.trees];
+        expect(d.trees.length).toBeGreaterThanOrEqual(4);
+        for (const p of points) {
+          expect(inside(p, L.field, 0.5), `field ${p}`).toBe(false);
+          expect(inside(p, L.pen, 0.5), `pen ${p}`).toBe(false);
+          expect(inside(p, L.bounds, 0), `bounds ${p}`).toBe(true);
+        }
+        expect(overlaps(d.petArea, L.field)).toBe(false);
+        expect(overlaps(d.petArea, L.pen)).toBe(false);
+      });
+    }
+  }
 });

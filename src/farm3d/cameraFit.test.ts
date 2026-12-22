@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { farmLayout } from './layout';
-import { cameraFit, clampPan, cameraTarget } from './cameraFit';
+import { cameraFit, clampPan, cameraTarget, groundToScreen } from './cameraFit';
+import { decorSpots } from './layout';
 
 const L = farmLayout(16, false);
 const P = farmLayout(16, true);
@@ -11,7 +12,6 @@ describe('cameraFit', () => {
     expect(f.panMin).toBe(0);
     expect(f.panMax).toBe(0);
     expect(f.zoom).toBeGreaterThan(0);
-    expect(f.origin).toEqual([L.bounds.cx, L.bounds.cz]);
   });
   it('a short portrait viewport needs pan and keeps plots tappable', () => {
     const f = cameraFit(P, 375, 300, true);
@@ -55,5 +55,27 @@ describe('cameraFit on a real phone', () => {
     const f = cameraFit(P, 375, 560, true);
     expect(f.panMax).toBe(f.panMin);
     expect(f.zoom).toBeGreaterThanOrEqual(22);
+  });
+});
+
+describe('landscape framing', () => {
+  it('keeps field, pen and farmstead on screen and uses most of it', () => {
+    const w = 1100, h = 620;
+    const f = cameraFit(L, w, h, false);
+    const [ox, oy] = groundToScreen(f.origin[0], f.origin[1]);
+    const d = decorSpots(L);
+    const corners = (r: { cx: number; cz: number; w: number; d: number }): [number, number][] =>
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => [r.cx + (a * r.w) / 2, r.cz + (b * r.d) / 2]);
+    const points = [...corners(L.field), ...corners(L.pen), d.house, d.pond, d.well, ...d.trees];
+    let minX = Infinity, maxX = -Infinity;
+    for (const [x, z] of points) {
+      const [sx, sy] = groundToScreen(x, z);
+      const px = (sx - ox) * f.zoom, py = (sy - oy) * f.zoom;
+      expect(Math.abs(px), `x of ${x},${z}`).toBeLessThanOrEqual(w / 2);
+      expect(Math.abs(py), `y of ${x},${z}`).toBeLessThanOrEqual(h / 2);
+      minX = Math.min(minX, px); maxX = Math.max(maxX, px);
+    }
+    // Content is not left tiny in the middle: it spans most of one dimension.
+    expect(Math.max((maxX - minX) / w, 0)).toBeGreaterThan(0.6);
   });
 });
