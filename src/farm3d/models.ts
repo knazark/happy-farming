@@ -7,10 +7,10 @@ export function modelUrl(id: string): string | null {
   return AVAILABLE_MODELS.has(id) ? `/models/${id}.glb` : null;
 }
 
-/** Height of each animal in scene units (models are normalised to height 1). */
+/** Size of each animal in the scene, relative to its body plan in critters.ts. */
 export const ANIMAL_SCALE: Record<AnimalId, number> = {
-  chicken: 0.9, duck: 0.9, rabbit: 0.8, goose: 1.1, turkey: 1.2, cat: 0.9, dog: 1.1,
-  bee: 0.6, sheep: 1.4, goat: 1.4, pig: 1.4, cow: 1.9, horse: 2.1,
+  chicken: 0.9, duck: 0.9, rabbit: 0.9, goose: 1.05, turkey: 1.1, cat: 1.0, dog: 1.2,
+  bee: 1.2, sheep: 1.35, goat: 1.35, pig: 1.35, cow: 1.7, horse: 1.8,
 };
 
 export const ANIMAL_COLOR: Record<AnimalId, string> = {

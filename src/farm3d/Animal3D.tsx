@@ -7,36 +7,14 @@ import { getItemEmoji } from '../utils/items';
 import type { AnimalStatus } from './animalStatus';
 import { formatTime } from './plotVisual';
 import type { Rect } from './layout';
-import { ANIMAL_COLOR, ANIMAL_SCALE, modelUrl } from './models';
-import { ModelOrFallback } from './ModelOrFallback';
+import { ANIMAL_SCALE } from './models';
+import { Critter, type Motion } from './Critter';
+import { CRITTERS, stepPhase } from './critters';
 import { Label } from './Label';
-import { Mat } from './Mat';
 import { damp } from './motion';
 
 const WALK_SPEED = 0.55;
 const TIP_MS = 3000;
-
-/** Stand-in for an animal without its own model. Height 1, facing +Z, like the real models. */
-function FallbackAnimal({ color }: { color: string }) {
-  return (
-    <group>
-      <mesh castShadow position={[0, 0.5, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <capsuleGeometry args={[0.26, 0.4, 2, 7]} />
-        <Mat color={color} />
-      </mesh>
-      <mesh castShadow position={[0, 0.78, 0.38]}>
-        <icosahedronGeometry args={[0.2, 0]} />
-        <Mat color={color} />
-      </mesh>
-      {[[-0.14, 0.24], [0.14, 0.24], [-0.14, -0.24], [0.14, -0.24]].map(([x, z], i) => (
-        <mesh key={i} castShadow position={[x, 0.13, z]}>
-          <cylinderGeometry args={[0.05, 0.05, 0.26, 5]} />
-          <Mat color="#5d4037" />
-        </mesh>
-      ))}
-    </group>
-  );
-}
 
 export function Animal3D({ slot, status, pen, start, onClick }: {
   slot: AnimalSlot;
@@ -47,12 +25,15 @@ export function Animal3D({ slot, status, pen, start, onClick }: {
 }) {
   const animal = ANIMALS[slot.animalId];
   const scale = ANIMAL_SCALE[slot.animalId];
+  const plan = CRITTERS[slot.animalId];
+  const fixed = plan.kind === 'hive';
+  const stride = (plan.kind === 'hive' ? 1 : plan.leg) * 1.5 * scale;
   const root = useRef<Group>(null);
   const body = useRef<Group>(null);
   const target = useRef<[number, number]>(start);
   const pause = useRef(0);
-  const hop = useRef(0);
   const speed = useRef(0);
+  const motion = useRef<Motion>({ phase: 0, walk: 0, hop: 0, mood: 'calm', seed: (start[0] * 0.37 + start[1] * 0.61) % 1 });
   const [tip, setTip] = useState(false);
 
   useEffect(() => {
@@ -66,54 +47,52 @@ export function Animal3D({ slot, status, pen, start, onClick }: {
     const b = body.current;
     if (!g || !b) return;
     const t = clock.elapsedTime;
+    const m = motion.current;
+    m.mood = status.kind === 'ready' ? 'ready' : status.kind === 'hungry' ? 'hungry' : 'calm';
+    m.hop = Math.max(0, m.hop - dt * 2.2);
+
     // Keep inside the fence even if the pen moved or shrank under us.
-    const inset = 0.5 + scale * 0.15;
+    const inset = 0.5 + scale * 0.4;
     const halfW = Math.max(0.1, pen.w / 2 - inset);
     const halfD = Math.max(0.1, pen.d / 2 - inset);
     g.position.x = MathUtils.clamp(g.position.x, pen.cx - halfW, pen.cx + halfW);
     g.position.z = MathUtils.clamp(g.position.z, pen.cz - halfD, pen.cz + halfD);
 
-    hop.current = Math.max(0, hop.current - dt * 2.2);
     const dx = target.current[0] - g.position.x;
     const dz = target.current[1] - g.position.z;
     const dist = Math.hypot(dx, dz);
-    // An animal that wants attention stands still, so it is easy to tap.
+    // An animal that wants attention stays where it is, so it is easy to tap; it still fidgets.
     const waiting = status.kind !== 'producing';
-    if (waiting) {
-      b.position.y = Math.abs(Math.sin(t * 4)) * 0.1 * scale;
-      b.rotation.x = 0;
-      b.rotation.z = damp(b.rotation.z, 0, 8, dt);
-    } else if (pause.current <= 0 && dist > 0.05) {
-      g.position.x += (dx / dist) * dt * speed.current;
-      g.position.z += (dz / dist) * dt * speed.current;
+    const walking = !fixed && !waiting && pause.current <= 0 && dist > 0.08;
+    if (walking) {
+      // Ease into and out of a walk, slower when hungry, and slow down to arrive.
+      const pace = WALK_SPEED * (0.6 + scale * 0.35) * Math.min(1, dist / 0.6 + 0.25);
+      speed.current = damp(speed.current, pace, 3, dt);
       let turn = Math.atan2(dx, dz) - g.rotation.y;
       turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-      g.rotation.y += turn * (1 - Math.exp(-dt * 5));
-      speed.current = damp(speed.current, WALK_SPEED, 4, dt);
-      b.position.y = Math.abs(Math.sin(t * 9)) * 0.05 * scale;
-      b.rotation.x = Math.sin(t * 9) * 0.04;
-      b.rotation.z = Math.sin(t * 4.5) * 0.09; // waddle
-      b.rotation.y = damp(b.rotation.y, 0, 6, dt);
+      g.rotation.y += turn * (1 - Math.exp(-dt * 4));
+      // Step where it is facing, not straight at the target: it walks in arcs, like an animal.
+      const step = speed.current * dt * Math.max(0.2, Math.cos(turn));
+      g.position.x += Math.sin(g.rotation.y) * step;
+      g.position.z += Math.cos(g.rotation.y) * step;
+      m.phase = stepPhase(m.phase, step, stride);
     } else {
-      speed.current = 0;
-      b.rotation.z = damp(b.rotation.z, 0, 8, dt);
-      if (pause.current <= 0) pause.current = 1.2 + Math.random() * 2.5;
-      pause.current -= dt;
-      b.position.y = 0;
-      b.rotation.x = Math.max(0, Math.sin(t * 5 + start[0])) * 0.3; // nibbling
-      b.rotation.y = damp(b.rotation.y, Math.sin(t * 0.8 + start[1]) * 0.5, 3, dt); // looking around
-      if (pause.current <= 0) {
-        target.current = [
-          pen.cx + (Math.random() * 2 - 1) * halfW,
-          pen.cz + (Math.random() * 2 - 1) * halfD,
-        ];
+      speed.current = damp(speed.current, 0, 6, dt);
+      if (!fixed && !waiting) {
+        if (pause.current <= 0) pause.current = 2 + Math.random() * 5;
+        pause.current -= dt;
+        if (pause.current <= 0) {
+          target.current = [pen.cx + (Math.random() * 2 - 1) * halfW, pen.cz + (Math.random() * 2 - 1) * halfD];
+        }
       }
     }
-    // A tap makes it jump: stretch on the way up, squash on landing; otherwise it just breathes.
-    const air = Math.sin(hop.current * Math.PI);
-    b.position.y += air * 0.5;
-    const breathe = 1 + Math.sin(t * 2 + start[1]) * 0.015;
-    const stretch = hop.current > 0 ? 1 + air * 0.16 - (hop.current < 0.15 ? 0.12 : 0) : breathe;
+    m.walk = damp(m.walk, walking ? 1 : 0, 6, dt);
+
+    // A tap makes it jump: stretch on the way up, squash on landing. Ready animals bounce on the spot.
+    const air = Math.sin(m.hop * Math.PI);
+    const eager = status.kind === 'ready' && !fixed ? Math.abs(Math.sin(t * 4 + m.seed * 6)) * 0.12 * scale : 0;
+    b.position.y = air * 0.55 + eager;
+    const stretch = m.hop > 0 ? 1 + air * 0.16 - (m.hop < 0.15 ? 0.12 : 0) : 1;
     b.scale.set(1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch));
   });
 
@@ -123,7 +102,7 @@ export function Animal3D({ slot, status, pen, start, onClick }: {
       position={[start[0], 0, start[1]]}
       onClick={(e) => {
         e.stopPropagation();
-        hop.current = 1;
+        motion.current.hop = 1;
         if (status.kind === 'producing') setTip(true);
         onClick();
       }}
@@ -137,10 +116,7 @@ export function Animal3D({ slot, status, pen, start, onClick }: {
     >
       <group ref={body}>
         <group scale={scale}>
-          <ModelOrFallback
-            url={modelUrl(slot.animalId)}
-            fallback={<FallbackAnimal color={ANIMAL_COLOR[slot.animalId]} />}
-          />
+          <Critter id={slot.animalId} motion={motion} />
         </group>
       </group>
       {status.kind === 'ready' && (
