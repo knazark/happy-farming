@@ -126,5 +126,117 @@
   "licence": "Public domain",
   "author": "stephan",
   "source": "https://commons.wikimedia.org/wiki/File:Alien_technology_scanning_device.ogg"
+ },
+ {
+  "file": "duck-1.mp3",
+  "kind": "duck",
+  "title": "File:Ducks snatching.ogg",
+  "licence": "CC0",
+  "author": "Bert76",
+  "source": "https://commons.wikimedia.org/wiki/File:Ducks_snatching.ogg"
+ },
+ {
+  "file": "duck-2.mp3",
+  "kind": "duck",
+  "title": "File:Ducks landing in water.ogg",
+  "licence": "Public domain",
+  "author": "U.S. Fish and Wildlife Service",
+  "source": "https://commons.wikimedia.org/wiki/File:Ducks_landing_in_water.ogg"
+ },
+ {
+  "file": "goose-1.mp3",
+  "kind": "goose",
+  "title": "File:Geese Honking (loud).ogg",
+  "licence": "Public domain",
+  "author": "U.S. Fish and Wildlife Service",
+  "source": "https://commons.wikimedia.org/wiki/File:Geese_Honking_(loud).ogg"
+ },
+ {
+  "file": "goose-2.mp3",
+  "kind": "goose",
+  "title": "File:Geese Honking (distant).ogg",
+  "licence": "Public domain",
+  "author": "U.S. Fish and Wildlife Service",
+  "source": "https://commons.wikimedia.org/wiki/File:Geese_Honking_(distant).ogg"
+ },
+ {
+  "file": "goose-3.mp3",
+  "kind": "goose",
+  "title": "File:Red-breasted Goose call (Branta ruficollis).ogg",
+  "licence": "CC0",
+  "author": "Grégoire Chauvot",
+  "source": "https://commons.wikimedia.org/wiki/File:Red-breasted_Goose_call_(Branta_ruficollis).ogg"
+ },
+ {
+  "file": "cat-1.mp3",
+  "kind": "cat",
+  "title": "File:Meow of a Siamese cat - freemaster2.wav",
+  "licence": "CC0",
+  "author": "freemaster2",
+  "source": "https://commons.wikimedia.org/wiki/File:Meow_of_a_Siamese_cat_-_freemaster2.wav"
+ },
+ {
+  "file": "cat-2.mp3",
+  "kind": "cat",
+  "title": "File:MeowUSA.wav",
+  "licence": "CC0",
+  "author": "SalomeCzapiewski",
+  "source": "https://commons.wikimedia.org/wiki/File:MeowUSA.wav"
+ },
+ {
+  "file": "cat-3.mp3",
+  "kind": "cat",
+  "title": "File:Meow of a pleading cat.oga",
+  "licence": "Public domain",
+  "author": "Heismark",
+  "source": "https://commons.wikimedia.org/wiki/File:Meow_of_a_pleading_cat.oga"
+ },
+ {
+  "file": "cat-4.mp3",
+  "kind": "cat",
+  "title": "File:Socks Clinton meow.wav",
+  "licence": "Public domain",
+  "author": "Unknown author; released by the William ",
+  "source": "https://commons.wikimedia.org/wiki/File:Socks_Clinton_meow.wav"
+ },
+ {
+  "file": "dog-1.mp3",
+  "kind": "dog",
+  "title": "File:George vuf 1996.ogg",
+  "licence": "Public domain",
+  "author": "Broadbeer",
+  "source": "https://commons.wikimedia.org/wiki/File:George_vuf_1996.ogg"
+ },
+ {
+  "file": "coins-1.mp3",
+  "kind": "coins",
+  "title": "File:Coin dropped on wooden floor.ogg",
+  "licence": "Public domain",
+  "author": "ezwa",
+  "source": "https://commons.wikimedia.org/wiki/File:Coin_dropped_on_wooden_floor.ogg"
+ },
+ {
+  "file": "coins-2.mp3",
+  "kind": "coins",
+  "title": "File:Coins dropped in metallic moneybox 0.ogg",
+  "licence": "Public domain",
+  "author": "ezwa",
+  "source": "https://commons.wikimedia.org/wiki/File:Coins_dropped_in_metallic_moneybox_0.ogg"
+ },
+ {
+  "file": "coins-3.mp3",
+  "kind": "coins",
+  "title": "File:Shaking coins in palm.ogg",
+  "licence": "Public domain",
+  "author": "ezwa",
+  "source": "https://commons.wikimedia.org/wiki/File:Shaking_coins_in_palm.ogg"
+ },
+ {
+  "file": "bee-1.mp3",
+  "kind": "bee",
+  "title": "File:Hummel bee.ogg",
+  "licence": "Public domain",
+  "author": "soerena",
+  "source": "https://commons.wikimedia.org/wiki/File:Hummel_bee.ogg"
  }
 ]
