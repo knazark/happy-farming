@@ -52,7 +52,9 @@ export function Scene({ layout, zoom, target, palette, season, night, children }
       cam.zoom = c.zoom;
       cam.updateProjectionMatrix();
     }
-  });
+    // Labels are HTML placed from the camera each frame: have the camera's new place ready for them.
+    cam.updateMatrixWorld();
+  }, -1); // before every other per-frame step, so labels never trail the picture by a frame
 
   useLayoutEffect(() => {
     farmUniforms.uFarmLit.value.set(palette.sun).multiplyScalar(palette.sunIntensity);

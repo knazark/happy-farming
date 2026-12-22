@@ -39,6 +39,6 @@ export const ANIMAL_COLOR: Record<AnimalId, string> = {
 export const CROP_COLOR: Record<CropId, string> = {
   wheat: '#e6c35c', tomato: '#e53935', corn: '#fdd835', carrot: '#ff8a2a', potato: '#c8a165',
   sunflower: '#ffc107', parsley: '#43a047', cucumber: '#558b2f', cabbage: '#9ccc65', eggplant: '#6a1b9a',
-  strawberry: '#d81b60', blueberry: '#3949ab', watermelon: '#2e7d32', melon: '#dce775', pumpkin: '#f57c00',
+  strawberry: '#d81b60', blueberry: '#3949ab', watermelon: '#2e7d32', melon: '#e53935', pumpkin: '#f57c00',
   grape: '#7b1fa2', cherry: '#c62828', peach: '#ffab91', peas: '#7cb342', pepper: '#d32f2f',
 };

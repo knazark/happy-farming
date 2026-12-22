@@ -30,4 +30,8 @@ describe('crop plans', () => {
   it('a full field stays cheap to draw: no plot needs more than 30 meshes', () => {
     for (const [id, p] of Object.entries(CROP_PLANS)) expect(meshBudget(p), id).toBeLessThanOrEqual(30);
   });
+  it('the crop saved as "melon" now grows as an apple tree', () => {
+    expect(CROP_PLANS.melon.kind).toBe('tree');
+    expect(CROPS.melon.name).toBe('Яблуко');
+  });
 });

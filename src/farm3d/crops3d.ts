@@ -33,7 +33,7 @@ export const CROP_PLANS: Record<CropId, CropPlan> = {
   cabbage: { kind: 'head', fruit: '#b9de7a', leaf: '#6dab54', count: 4 },
   pumpkin: { kind: 'vine', fruit: '#f57c00', leaf: DARK_LEAF, count: 2 },
   watermelon: { kind: 'vine', fruit: '#2e7d32', leaf: LEAF, count: 2 },
-  melon: { kind: 'vine', fruit: '#e6d96b', leaf: LEAF, count: 2 },
+  melon: { kind: 'tree', fruit: '#e53935', leaf: '#4f9f3f', count: 1 }, // the apple tree (see constants/crops)
   cucumber: { kind: 'vine', fruit: '#558b2f', leaf: LEAF, count: 4, shape: 'long' },
   grape: { kind: 'trellis', fruit: '#7b1fa2', leaf: '#5aa85a', count: 2 },
   peas: { kind: 'trellis', fruit: '#9ccc65', leaf: '#6dbf5a', count: 2 },
