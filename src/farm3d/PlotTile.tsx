@@ -7,14 +7,14 @@ import type { PlotState } from '../types';
 import { CROPS } from '../constants/crops';
 import { formatTime, plotVisual } from './plotVisual';
 import { TILE } from './layout';
-import { CropModel } from './CropModel';
+import { PlotCrop } from './CropModel';
 import { Label } from './Label';
 import { Mat } from './Mat';
 
 export type UnlockInfo = { cost: number; level: number; playerLevel: number; playerCoins: number };
 
-const PLANT_SPOTS: [number, number][] = [[-0.45, -0.4], [0.45, -0.4], [-0.45, 0.4], [0.45, 0.4]];
-const FURROWS = [-0.6, -0.2, 0.2, 0.6];
+const FURROW_COUNT = 5;
+const FURROWS = Array.from({ length: FURROW_COUNT }, (_, i) => ((i + 0.5) / FURROW_COUNT - 0.5) * (TILE - 0.3));
 
 /** A ripe plot glows: a bright rim around the tile and a pulsing pool of light under it. */
 function ReadyGlow() {
@@ -161,21 +161,15 @@ export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock,
 
       {!locked && FURROWS.map((fz) => (
         <mesh key={fz} position={[0, 0.215, fz]} receiveShadow>
-          <boxGeometry args={[TILE - 0.2, 0.04, 0.16]} />
+          <boxGeometry args={[TILE - 0.25, 0.04, 0.2]} />
           <Mat color="#5a3d28" />
         </mesh>
       ))}
 
       <group ref={content} position={[0, 0.2, 0]}>
-        {(visual.kind === 'growing' || visual.kind === 'ready') && PLANT_SPOTS.map(([px, pz], i) => (
-          <group key={i} position={[px, 0, pz]} rotation={[0, i * 1.3, 0]}>
-            <CropModel
-              cropId={visual.cropId}
-              stage={visual.kind === 'ready' ? 5 : visual.stage}
-              progress={visual.kind === 'ready' ? 1 : visual.progress}
-            />
-          </group>
-        ))}
+        {(visual.kind === 'growing' || visual.kind === 'ready') && (
+          <PlotCrop cropId={visual.cropId} stage={visual.kind === 'ready' ? 5 : visual.stage} />
+        )}
         {visual.kind === 'wood' && (visual.phase === 'chopping' ? <Stump /> : <LogPile scale={0.5 + visual.progress * 0.5} />)}
         {visual.kind === 'wood_ready' && <LogPile />}
       </group>

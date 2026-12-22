@@ -6,23 +6,35 @@ import { gameReducer, createInitialState } from '../state/gameReducer';
 import { GameContent } from '../App';
 import { ANIMALS } from '../constants/animals';
 import { SEASON_ORDER } from '../constants/seasons';
-import type { AnimalId, GameState, Season } from '../types';
+import { CROPS } from '../constants/crops';
+import type { AnimalId, CropId, GameState, Season } from '../types';
 
 // Optional query parameters for setting up a scene to look at:
 //   ?animals=chicken,chicken,cow   start with these animals (the second one is hungry, the first is ready)
 //   ?season=winter                 start in this season
+//   ?crops=wheat,corn              start with these crops growing (needs unlocked plots; see ?plots)
+//   ?plots=24                      unlock this many plots
 function initialState(): GameState {
   const s = createInitialState();
   const params = new URLSearchParams(window.location.search);
   const now = Date.now();
   const ids = (params.get('animals') ?? '').split(',').filter((id): id is AnimalId => id in ANIMALS);
   const season = params.get('season');
+  const unlocked = Math.max(Number(params.get('plots')) || 0, 0);
+  const cropIds = (params.get('crops') ?? '').split(',').filter((id): id is CropId => id in CROPS);
   return {
     ...s,
     profile: { ...s.profile, name: 'Офлайн', password: 'offline' },
     coins: 5000,
     level: 12,
     inventory: { ...s.inventory, wheat: 10, corn: 10, carrot: 10, sunflower: 10 },
+    // ?crops=wheat,corn,pumpkin plants these on the first plots: one ripe, the rest at staggered stages.
+    plots: s.plots.map((plot, i) => {
+      const cropId = cropIds[i];
+      if (!cropId) return i < unlocked && plot.status === 'locked' ? { status: 'empty' as const } : plot;
+      if (i === 0) return { status: 'ready' as const, cropId };
+      return { status: 'growing' as const, cropId, plantedAt: now - (CROPS[cropId].growthTime * 1000 * ((i * 37) % 100)) / 100, growthTime: CROPS[cropId].growthTime };
+    }),
     animals: ids.map((animalId, i) => ({
       animalId,
       lastCollectedAt: i === 0 ? now - 3_600_000 : now,

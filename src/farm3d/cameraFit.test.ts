@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { farmLayout, decorSpots, type Rect } from './layout';
+import { farmLayout, decorSpots, TILE, type Rect } from './layout';
 import { viewModel, clampView, viewTarget, groundToScreen, zoomBy, type View } from './cameraFit';
 
 const L = farmLayout(16, false);
@@ -26,7 +26,7 @@ describe('view model', () => {
   });
   it('on a phone a plot is a comfortable tap target (at least 50 px across)', () => {
     const m = viewModel(P, 375, 560, true);
-    expect(m.start.zoom * 1.9).toBeGreaterThanOrEqual(50);
+    expect(m.start.zoom * TILE).toBeGreaterThanOrEqual(50);
   });
   it('zooming all the way out shows field, pen and farmstead at once', () => {
     const w = 1100, h = 620;

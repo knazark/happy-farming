@@ -1,9 +1,9 @@
 import { GRID_COLS, GRID_ROWS } from '../constants/grid';
 
 /** Distance between plot centres, in scene units. */
-export const CELL = 2.2;
+export const CELL = 3.0;
 /** Side of one soil tile. */
-export const TILE = 1.9;
+export const TILE = 2.7;
 
 const GAP = 1.2;
 const MARGIN = 1.5;
