@@ -1,4 +1,4 @@
-import { decorSpots, type FarmLayout, type Rect } from './layout';
+import { decorSpots, zoneRects, type FarmLayout, type Rect } from './layout';
 
 export type Blade = { x: number; z: number; h: number; rot: number; tint: number };
 
@@ -36,6 +36,7 @@ function noise(x: number, z: number): number {
 export function grassBlades(layout: FarmLayout): Blade[] {
   const rnd = seeded(77123);
   const d = decorSpots(layout);
+  const zones = zoneRects(layout);
   const b = layout.bounds;
   const round: [number, number, number][] = [
     [d.pond[0], d.pond[1], 3.5],
@@ -60,6 +61,10 @@ export function grassBlades(layout: FarmLayout): Blade[] {
   const free = (x: number, z: number) =>
     !inRect(x, z, layout.field, 0.6) &&
     !inRect(x, z, layout.pen, 0.6) &&
+    !inRect(x, z, zones.poultry, 0.5) &&
+    !inRect(x, z, zones.pigsty, 0.5) &&
+    !inRect(x, z, zones.hutch, 0.5) &&
+    !inRect(x, z, zones.apiary, 0.2) &&
     !inRect(x, z, d.petArea, 0.4) &&
     !inRect(x, z, yard, 0) &&
     !round.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r);

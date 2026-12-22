@@ -330,3 +330,20 @@ export function Windmill({ at, snow }: { at: P2; snow: boolean }) {
     </group>
   );
 }
+
+/** A small outbuilding under thatch: hen-house, rabbit hutch, pig shelter. */
+export function Shed({ at, size, wall, snow, turn = 0 }: { at: P2; size: [number, number, number]; wall: string; snow: boolean; turn?: number }) {
+  const [w, h, d] = size;
+  return (
+    <group position={[at[0], 0, at[1]]} rotation={[0, turn, 0]}>
+      <RoundedBox args={[w, h, d]} radius={0.08} smoothness={3} position={[0, h / 2, 0]} castShadow>
+        <Mat color={wall} />
+      </RoundedBox>
+      <Thatch size={[w + 0.6, d + 0.6, h * 0.75]} y={h - 0.04} color={THATCH} snow={snow} />
+      <mesh position={[0, h * 0.32, d / 2 + 0.01]}>
+        <boxGeometry args={[w * 0.34, h * 0.6, 0.05]} />
+        <Mat color="#33211a" />
+      </mesh>
+    </group>
+  );
+}

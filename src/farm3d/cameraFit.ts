@@ -1,4 +1,4 @@
-import { decorSpots, type FarmLayout, type Rect } from './layout';
+import { decorSpots, zoneRects, type FarmLayout, type Rect } from './layout';
 
 /** Unit vector from the scene towards the camera: the fixed isometric angle. */
 export const CAMERA_DIR: [number, number, number] = [10 / Math.sqrt(321), 11 / Math.sqrt(321), 10 / Math.sqrt(321)];
@@ -66,7 +66,7 @@ export function viewModel(layout: FarmLayout, viewportW: number, viewportH: numb
   const d = decorSpots(layout);
   const decor: Rect[] = [d.house, d.doghouse, d.pond, d.well, d.scarecrow, d.flowerbed, d.barrel, d.haystack, d.kalyna, d.windmill, ...d.trees]
     .map(([x, z]) => ({ cx: x, cz: z, w: DECOR_SIZE, d: DECOR_SIZE }));
-  const all = extentsOf([layout.field, layout.pen, ...decor]);
+  const all = extentsOf([layout.field, ...Object.values(zoneRects(layout)), ...decor]);
   const extents: Extents = { minX: all.minX - SIDE, maxX: all.maxX + SIDE, minY: all.minY - FOOT, maxY: all.maxY + HEAD };
 
   const minZoom = Math.min(w / (extents.maxX - extents.minX), h / (extents.maxY - extents.minY));

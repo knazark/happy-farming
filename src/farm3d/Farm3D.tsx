@@ -4,7 +4,7 @@ import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { useGame } from '../state/GameContext';
 import { getPerPlotUnlockInfo } from '../engine/economy';
 import { MAX_ANIMALS } from '../constants/game';
-import { decorSpots, farmLayout, plotPosition } from './layout';
+import { farmLayout, plotPosition, zoneRects } from './layout';
 import { clampView, viewModel, viewTarget, zoomBy, type View } from './cameraFit';
 import { needsClock } from './plotVisual';
 import { dragMove, dragStart, type Drag } from './dragPan';
@@ -56,7 +56,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
   const portrait = size.h > size.w;
   const maxAnimals = state.maxAnimals ?? MAX_ANIMALS;
   const layout = useMemo(() => farmLayout(maxAnimals, portrait), [maxAnimals, portrait]);
-  const petArea = useMemo(() => decorSpots(layout).petArea, [layout]);
+  const zones = useMemo(() => zoneRects(layout), [layout]);
   const unlockMap = useMemo(
     () => getPerPlotUnlockInfo(state.plots, state.level, state.coins),
     [state.plots, state.level, state.coins],
@@ -171,7 +171,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
                 <Bloom mipmapBlur luminanceThreshold={1.25} intensity={0.7} radius={0.55} />
               </EffectComposer>
             )}
-            <AnimalPen pen={layout.pen} petArea={petArea} now={now} snow={palette.snow} onAnimalClick={onAnimalClick} onOpenShop={onOpenShop} />
+            <AnimalPen zones={zones} now={now} snow={palette.snow} onAnimalClick={onAnimalClick} onOpenShop={onOpenShop} />
           </Scene>
         </Canvas>
       )}

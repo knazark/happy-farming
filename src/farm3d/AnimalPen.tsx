@@ -6,12 +6,11 @@ import { MAX_ANIMALS } from '../constants/game';
 import { getItemEmoji } from '../utils/items';
 import { showToast } from '../components/Toast';
 import { animalClickAction, animalStatus } from './animalStatus';
-import { penSpot, type Rect } from './layout';
+import { animalZone, penSpot, type Rect, type Zone } from './layout';
+import { Shed } from './Buildings';
 import { Animal3D } from './Animal3D';
 import { Mat } from './Mat';
 import { sfx, voice } from '../utils/farmSounds';
-
-const isPet = (id: string) => id === 'cat' || id === 'dog';
 
 /** Tyn: a woven wattle fence, with clay pots drying upside down on some of the stakes. */
 function Fence({ pen, snow }: { pen: Rect; snow: boolean }) {
@@ -71,10 +70,22 @@ function Fence({ pen, snow }: { pen: Rect; snow: boolean }) {
   );
 }
 
-export function AnimalPen({ pen, petArea, now, snow, onAnimalClick, onOpenShop }: {
-  pen: Rect;
-  /** The cat and the dog live by the doghouse instead of in the pen. */
-  petArea: Rect;
+/** A fenced yard: trodden ground inside a wattle fence. */
+function Yard({ rect, snow, ground }: { rect: Rect; snow: boolean; ground: string }) {
+  return (
+    <group position={[rect.cx, 0, rect.cz]}>
+      <mesh receiveShadow position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[rect.w, rect.d]} />
+        <Mat color={snow ? '#e4e0d6' : ground} />
+      </mesh>
+      <Fence pen={rect} snow={snow} />
+    </group>
+  );
+}
+
+export function AnimalPen({ zones, now, snow, onAnimalClick, onOpenShop }: {
+  /** Where each kind of animal lives; different animals are kept apart. */
+  zones: Record<Zone, Rect>;
   snow: boolean;
   now: number;
   onAnimalClick: (animalIndex: number) => void;
@@ -116,26 +127,52 @@ export function AnimalPen({ pen, petArea, now, snow, onAnimalClick, onOpenShop }
     showToast('🌾 Нагодовано тварин!', 'earn');
   };
 
+  const pen = zones.pasture;
+  // Each animal's place among its own kind, for a starting spot in its zone.
+  const placed = useMemo(() => {
+    const counts: Partial<Record<Zone, number>> = {};
+    const seats = animals.map((slot) => {
+      const zone = animalZone(slot.animalId);
+      const seat = counts[zone] ?? 0;
+      counts[zone] = seat + 1;
+      return { zone, seat };
+    });
+    return seats.map((s) => ({ ...s, of: counts[s.zone] ?? 1 }));
+  }, [animals]);
+
   return (
     <>
-      <group position={[pen.cx, 0, pen.cz]}>
-        <mesh receiveShadow position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[pen.w, pen.d]} />
-          <Mat color={snow ? '#e4e0d6' : '#d7c79a'} />
-        </mesh>
-        <Fence pen={pen} snow={snow} />
-      </group>
+      <Yard rect={zones.pasture} snow={snow} ground="#d7c79a" />
+      <Yard rect={zones.poultry} snow={snow} ground="#dccfa6" />
+      <Shed at={[zones.poultry.cx - zones.poultry.w / 2 + 1.3, zones.poultry.cz - zones.poultry.d / 2 + 1.1]} size={[1.7, 1.1, 1.3]} wall="#fbf7ee" snow={snow} />
+      <Yard rect={zones.pigsty} snow={snow} ground="#8a6a4a" />
+      <Shed at={[zones.pigsty.cx + zones.pigsty.w / 2 - 1.3, zones.pigsty.cz - zones.pigsty.d / 2 + 1.0]} size={[1.8, 1.0, 1.2]} wall="#9a7650" snow={snow} />
+      {/* trough */}
+      <mesh castShadow position={[zones.pigsty.cx - 1.2, 0.14, zones.pigsty.cz + 1.2]}>
+        <boxGeometry args={[1.3, 0.28, 0.5]} />
+        <Mat color="#6d4c35" />
+      </mesh>
+      <Yard rect={zones.hutch} snow={snow} ground="#cfd6a0" />
+      <Shed at={[zones.hutch.cx, zones.hutch.cz - zones.hutch.d / 2 + 0.8]} size={[1.6, 0.8, 0.9]} wall="#9a7650" snow={snow} />
 
-      {animals.map((slot, i) => (
-        <Animal3D
-          key={i}
-          slot={slot}
-          status={animalStatus(slot, now, state.feedActiveUntil)}
-          pen={isPet(slot.animalId) ? petArea : pen}
-          start={penSpot(i, Math.max(animals.length, 1), isPet(slot.animalId) ? petArea : pen)}
-          onClick={() => handleClick(i)}
-        />
-      ))}
+      {animals.map((slot, i) => {
+        const { zone, seat, of } = placed[i] ?? { zone: 'pasture' as Zone, seat: 0, of: 1 };
+        const area = zones[zone];
+        // Hives stand in a row; everything else starts on a grid inside its zone.
+        const start: [number, number] = zone === 'apiary'
+          ? [area.cx - area.w / 2 + 0.7 + seat * 1.35, area.cz]
+          : penSpot(seat, of, area);
+        return (
+          <Animal3D
+            key={i}
+            slot={slot}
+            status={animalStatus(slot, now, state.feedActiveUntil)}
+            pen={area}
+            start={start}
+            onClick={() => handleClick(i)}
+          />
+        );
+      })}
 
       <Html position={[pen.cx + pen.w / 2, 0.2, pen.cz + pen.d / 2 + 0.5]} center zIndexRange={[6, 0]}>
         {/* Stop these from reaching the canvas, which would raycast them onto some plot. */}

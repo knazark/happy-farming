@@ -1,4 +1,5 @@
 import { GRID_COLS, GRID_ROWS } from '../constants/grid';
+import type { AnimalId } from '../types';
 
 /** Distance between plot centres, in scene units. */
 export const CELL = 3.0;
@@ -55,6 +56,48 @@ function spotsFor(field: Rect): DecorSpots {
   };
 }
 
+/** Where each kind of animal lives. Different animals are not kept together. */
+export type Zone = 'pasture' | 'poultry' | 'pigsty' | 'hutch' | 'water' | 'apiary' | 'pets';
+
+const ZONE_OF: Record<AnimalId, Zone> = {
+  cow: 'pasture', horse: 'pasture', sheep: 'pasture', goat: 'pasture',
+  pig: 'pigsty',
+  chicken: 'poultry', turkey: 'poultry',
+  duck: 'water', goose: 'water',
+  rabbit: 'hutch',
+  bee: 'apiary',
+  cat: 'pets', dog: 'pets',
+};
+
+export function animalZone(id: AnimalId): Zone {
+  return ZONE_OF[id] ?? 'pasture';
+}
+
+function zonesFor(field: Rect, pen: Rect): Record<Zone, Rect> {
+  const d = spotsFor(field);
+  const front = field.cz + field.d / 2;
+  const back = field.cz - field.d / 2;
+  const left = field.cx - field.w / 2;
+  const right = field.cx + field.w / 2;
+  return {
+    // Grazing animals: the big fenced pasture.
+    pasture: pen,
+    // Small yards in a row along the front of the field.
+    poultry: { cx: field.cx - 5.3, cz: front + 4.2, w: 6, d: 5 },
+    pigsty: { cx: field.cx + 1.7, cz: front + 3.9, w: 5, d: 4.4 },
+    hutch: { cx: left - 2.6, cz: front + 4.4, w: 3.6, d: 3.4 },
+    // Ducks and geese keep to the pond and its near bank.
+    water: { cx: d.pond[0], cz: d.pond[1] + 1.7, w: 5.6, d: 6 },
+    // Hives stand in a row behind the pasture, by the orchard and the mill.
+    apiary: { cx: right + 4.2, cz: back - 1.7, w: 6.4, d: 1.4 },
+    pets: d.petArea,
+  };
+}
+
+export function zoneRects(layout: FarmLayout): Record<Zone, Rect> {
+  return zonesFor(layout.field, layout.pen);
+}
+
 export function decorSpots(layout: FarmLayout): DecorSpots {
   return spotsFor(layout.field);
 }
@@ -77,6 +120,12 @@ export function farmLayout(maxAnimals: number, portrait: boolean): FarmLayout {
   let maxX = Math.max(field.cx + field.w / 2, pen.cx + pen.w / 2) + MARGIN;
   let minZ = Math.min(field.cz - field.d / 2, pen.cz - pen.d / 2) - MARGIN;
   let maxZ = Math.max(field.cz + field.d / 2, pen.cz + pen.d / 2) + MARGIN;
+  for (const zone of Object.values(zonesFor(field, pen))) {
+    minX = Math.min(minX, zone.cx - zone.w / 2 - MARGIN);
+    maxX = Math.max(maxX, zone.cx + zone.w / 2 + MARGIN);
+    minZ = Math.min(minZ, zone.cz - zone.d / 2 - MARGIN);
+    maxZ = Math.max(maxZ, zone.cz + zone.d / 2 + MARGIN);
+  }
   for (const [x, z] of points) {
     minX = Math.min(minX, x - DECOR_PAD);
     maxX = Math.max(maxX, x + DECOR_PAD);

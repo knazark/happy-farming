@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { farmLayout, plotPosition, penSpot, decorSpots, CELL, type Rect } from './layout';
+import { farmLayout, plotPosition, penSpot, decorSpots, zoneRects, animalZone, CELL, type Rect, type Zone } from './layout';
+import { ANIMALS } from '../constants/animals';
+import type { AnimalId } from '../types';
 
 describe('layout', () => {
   it('24 distinct plot positions inside the field', () => {
@@ -76,6 +78,56 @@ describe('decorSpots', () => {
         }
         expect(overlaps(d.petArea, L.field)).toBe(false);
         expect(overlaps(d.petArea, L.pen)).toBe(false);
+      });
+    }
+  }
+});
+
+describe('animal zones', () => {
+  const overlaps = (a: Rect, b: Rect) =>
+    Math.abs(a.cx - b.cx) < (a.w + b.w) / 2 && Math.abs(a.cz - b.cz) < (a.d + b.d) / 2;
+  const inside = ([x, z]: [number, number], r: Rect, pad: number) =>
+    Math.abs(x - r.cx) < r.w / 2 + pad && Math.abs(z - r.cz) < r.d / 2 + pad;
+
+  it('every animal lives somewhere that suits it, and bees are never in with livestock', () => {
+    for (const id of Object.keys(ANIMALS) as AnimalId[]) expect(animalZone(id), id).toBeDefined();
+    expect(animalZone('bee')).toBe('apiary');
+    expect(animalZone('cow')).toBe('pasture');
+    expect(animalZone('horse')).toBe('pasture');
+    expect(animalZone('sheep')).toBe('pasture');
+    expect(animalZone('goat')).toBe('pasture');
+    expect(animalZone('pig')).toBe('pigsty');
+    expect(animalZone('chicken')).toBe('poultry');
+    expect(animalZone('turkey')).toBe('poultry');
+    expect(animalZone('duck')).toBe('water');
+    expect(animalZone('goose')).toBe('water');
+    expect(animalZone('rabbit')).toBe('hutch');
+    expect(animalZone('cat')).toBe('pets');
+    expect(animalZone('dog')).toBe('pets');
+  });
+
+  for (const maxAnimals of [16, 36]) {
+    for (const portrait of [false, true]) {
+      it(`zones keep off the field and off each other (${maxAnimals} animals, ${portrait ? 'portrait' : 'landscape'})`, () => {
+        const L = farmLayout(maxAnimals, portrait);
+        const z = zoneRects(L);
+        const names = Object.keys(z) as Zone[];
+        expect(z.pasture).toEqual(L.pen);
+        for (const a of names) {
+          expect(overlaps(z[a], L.field), `${a} vs field`).toBe(false);
+          // inside the area the camera can reach
+          expect(overlaps(z[a], L.bounds), `${a} in bounds`).toBe(true);
+          expect(Math.abs(z[a].cx - L.bounds.cx) + z[a].w / 2).toBeLessThanOrEqual(L.bounds.w / 2 + 1e-6);
+          expect(Math.abs(z[a].cz - L.bounds.cz) + z[a].d / 2).toBeLessThanOrEqual(L.bounds.d / 2 + 1e-6);
+          for (const b of names) if (a < b) expect(overlaps(z[a], z[b]), `${a} vs ${b}`).toBe(false);
+        }
+        // Fenced yards hold nothing but their animals.
+        const d = decorSpots(L);
+        for (const yard of ['poultry', 'pigsty', 'hutch'] as const) {
+          for (const p of [d.house, d.doghouse, d.well, d.barrel, d.kalyna, d.flowerbed, d.scarecrow, d.haystack, d.windmill, ...d.trees]) {
+            expect(inside(p, z[yard], 0.4), `${yard} vs ${p}`).toBe(false);
+          }
+        }
       });
     }
   }
