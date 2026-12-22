@@ -6,6 +6,7 @@ import { getPerPlotUnlockInfo } from '../engine/economy';
 import { MAX_ANIMALS } from '../constants/game';
 import { animalZone, farmLayout, plotPosition, zoneRects, tractorLane } from './layout';
 import { Tractor } from './Tractor';
+import { Kaleb } from './Kaleb';
 import { readySummary } from './ready';
 import { clampView, groundToScreen, viewModel, viewTarget, zoomBy, type View } from './cameraFit';
 import { needsClock } from './plotVisual';
@@ -218,6 +219,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
               </EffectComposer>
             )}
             {state.hasTractor && <Tractor lane={lane} working={(state.tractorFuel ?? 0) > 0} />}
+            {state.hasAutoCollector && <Kaleb pen={layout.pen} working={(state.kalebFood ?? 0) > 0} />}
             <AnimalPen zones={zones} now={now} snow={palette.snow} onAnimalClick={onAnimalClick} onOpenShop={onOpenShop} />
           </Scene>
         </Canvas>

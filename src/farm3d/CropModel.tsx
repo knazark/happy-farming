@@ -1,10 +1,10 @@
-import { Suspense, type ReactNode } from 'react';
+import { Suspense, useMemo, type ReactNode } from 'react';
 import type { CropId } from '../types';
 import type { GrowthStage } from './plotVisual';
 import { CROP_PLANS, plantSpots, type CropPlan } from './crops3d';
 import { Mat } from './Mat';
 import { plantUrl } from './models';
-import { PlantModel } from './PlantModel';
+import { PlotPlants } from './PlantModel';
 import { Boundary } from './ModelOrFallback';
 
 const UNRIPE = '#9bbf3b';
@@ -205,31 +205,40 @@ function Young({ stage, leaf }: { stage: 0 | 1 | 2; leaf: string }) {
   );
 }
 
-/** Kinds whose plants are turned differently from their neighbours, so a plot does not look stamped. */
-const TURNS: Partial<Record<CropPlan['kind'], boolean>> = { grain: true, herb: true, root: true, bush: true, tall: true, vine: true, head: true, tree: true };
+/** Trellises keep their rows straight; everything else is turned and nudged so a plot does not look stamped. */
+const STRAIGHT: Partial<Record<CropPlan['kind'], boolean>> = { trellis: true };
 
 /** Everything growing on one plot: the right plant for the crop, at the right stage. */
 export function PlotCrop({ cropId, stage }: { cropId: CropId; stage: GrowthStage }) {
   const plan = CROP_PLANS[cropId];
   const Plant = BY_KIND[plan.kind];
-  return (
+  const spots = useMemo(() => plantSpots(plan.dense), [plan.dense]);
+  if (stage < 3) {
+    return (
+      <>
+        {plantSpots(plan.count).map(([x, z], index) => (
+          <group key={index} position={[x, 0, z]}>
+            <Young stage={stage as 0 | 1 | 2} leaf={plan.leaf} />
+          </group>
+        ))}
+      </>
+    );
+  }
+  // The code-built plants show while the library model loads, or if it fails.
+  const drawn = (
     <>
       {plantSpots(plan.count).map(([x, z], index) => (
-        <group key={index} position={[x, 0, z]}>
-          {stage < 3 ? (
-            <Young stage={stage as 0 | 1 | 2} leaf={plan.leaf} />
-          ) : (
-            <group scale={SIZE[stage as 3 | 4 | 5]}>
-              {/* The library model; the code-built plant shows while it loads or if it fails. */}
-              <Boundary key={cropId} fallback={<Plant plan={plan} fruiting={stage >= 4} ripe={stage === 5} index={index} />}>
-                <Suspense fallback={<Plant plan={plan} fruiting={stage >= 4} ripe={stage === 5} index={index} />}>
-                  <PlantModel url={plantUrl(cropId)} fruiting={stage >= 4} ripe={stage === 5} turn={TURNS[plan.kind] ? index * 2.4 : 0} />
-                </Suspense>
-              </Boundary>
-            </group>
-          )}
+        <group key={index} position={[x, 0, z]} scale={SIZE[stage as 3 | 4 | 5]}>
+          <Plant plan={plan} fruiting={stage >= 4} ripe={stage === 5} index={index} />
         </group>
       ))}
     </>
+  );
+  return (
+    <Boundary key={cropId} fallback={drawn}>
+      <Suspense fallback={drawn}>
+        <PlotPlants url={plantUrl(cropId)} spots={spots} size={SIZE[stage as 3 | 4 | 5]} vary={!STRAIGHT[plan.kind]} fruiting={stage >= 4} ripe={stage === 5} />
+      </Suspense>
+    </Boundary>
   );
 }

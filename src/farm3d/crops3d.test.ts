@@ -27,6 +27,16 @@ describe('crop plans', () => {
       }
     }
   });
+  it('library plants stand thick on the plot: a grain plot reads as a field, not as a few stalks', () => {
+    for (const [id, p] of Object.entries(CROP_PLANS)) expect(p.dense, id).toBeGreaterThanOrEqual(p.count);
+    expect(CROP_PLANS.wheat.dense).toBeGreaterThanOrEqual(25);
+    expect(CROP_PLANS.tomato.dense).toBeGreaterThanOrEqual(9);
+    for (const count of [16, 25]) {
+      const spots = plantSpots(count);
+      expect(new Set(spots.map(String)).size).toBe(count);
+      for (const [x, z] of spots) expect(Math.max(Math.abs(x), Math.abs(z))).toBeLessThan(TILE / 2 - 0.2);
+    }
+  });
   it('a full field stays cheap to draw: no plot needs more than 30 meshes', () => {
     for (const [id, p] of Object.entries(CROP_PLANS)) expect(meshBudget(p), id).toBeLessThanOrEqual(30);
   });

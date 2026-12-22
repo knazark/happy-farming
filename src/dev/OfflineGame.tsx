@@ -28,6 +28,9 @@ function initialState(): GameState {
     coins: 5000,
     // ?tractor=1 parks a tractor; ?tractor=2 gives it fuel so it drives.
     hasTractor: params.has('tractor'),
+    // ?kaleb=1 brings Kaleb; ?kaleb=2 feeds him so he works.
+    hasAutoCollector: params.has('kaleb'),
+    kalebFood: params.get('kaleb') === '2' ? 100 : 0,
     tractorFuel: params.get('tractor') === '2' ? 100 : 0,
     level: 12,
     inventory: { ...s.inventory, wheat: 10, corn: 10, carrot: 10, sunflower: 10 },
