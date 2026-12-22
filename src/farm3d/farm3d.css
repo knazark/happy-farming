@@ -17,12 +17,12 @@
   border-radius: 9px;
   background: rgba(255, 255, 255, 0.9);
   color: #1a2e1a;
-  font: 600 11px/1.25 system-ui, sans-serif;
+  font: 600 calc(11px * var(--f3d-s, 1))/1.25 system-ui, sans-serif;
   white-space: nowrap;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
   user-select: none;
 }
-.f3d-label small { font-size: 9px; font-weight: 500; opacity: 0.75; }
+.f3d-label small { font-size: 0.82em; font-weight: 500; opacity: 0.75; }
 .f3d-label-ready { background: #f59e0b; color: #fff; }
 .f3d-label-locked { background: rgba(240, 240, 240, 0.85); color: #6b7b6b; }
 .f3d-label-afford { background: #22c55e; color: #fff; }
@@ -34,7 +34,7 @@
   padding: 4px 10px;
   background: #22c55e;
   color: #fff;
-  font: 600 12px system-ui, sans-serif;
+  font: 600 calc(12px * var(--f3d-s, 1)) system-ui, sans-serif;
   white-space: nowrap;
   cursor: pointer;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);

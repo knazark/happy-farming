@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { useGame } from '../state/GameContext';
 import { getPerPlotUnlockInfo } from '../engine/economy';
 import { MAX_ANIMALS } from '../constants/game';
 import { farmLayout, plotPosition } from './layout';
+import { cameraFit, cameraTarget, clampPan, panForDrag } from './cameraFit';
 import { plotVisual } from './plotVisual';
 import { PlotTile } from './PlotTile';
 import { AnimalPen } from './AnimalPen';
@@ -18,8 +19,8 @@ export interface Farm3DProps {
   onUnavailable?: () => void;
 }
 
-const SQRT2 = Math.SQRT2;
-const SIN_ELEVATION = 11 / Math.sqrt(321);
+/** A press that moves less than this many pixels is a click, not a scroll. */
+const DRAG_THRESHOLD = 6;
 
 export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnavailable }: Farm3DProps) {
   const { state } = useGame();
@@ -50,13 +51,42 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
     [state.plots, state.level, state.coins],
   );
 
-  // Provisional fit: the whole island inside the viewport.
-  const screenW = (layout.bounds.w + layout.bounds.d) / SQRT2;
-  const screenH = screenW * SIN_ELEVATION + 2.5;
-  const zoom = size.w > 0 ? Math.min(size.w / screenW, size.h / screenH) : 1;
+  const fit = useMemo(() => cameraFit(layout, size.w, size.h, portrait), [layout, size.w, size.h, portrait]);
+  // null = not scrolled yet: start at the top, on the field.
+  const [rawPan, setRawPan] = useState<number | null>(null);
+  const pan = rawPan === null ? fit.panMin : clampPan(rawPan, fit);
+  const target = useMemo(() => cameraTarget(fit, pan), [fit, pan]);
+  const drag = useRef<{ y: number; pan: number; moved: boolean } | null>(null);
+  const canPan = fit.panMax > fit.panMin;
 
   return (
-    <div className="farm3d" ref={box}>
+    <div
+      className="farm3d"
+      ref={box}
+      style={{ '--f3d-s': Math.min(1.15, Math.max(0.75, fit.zoom / 40)) } as CSSProperties}
+      onPointerDown={(e) => {
+        drag.current = { y: e.clientY, pan, moved: false };
+      }}
+      onPointerMove={(e) => {
+        const d = drag.current;
+        if (!d || !canPan) return;
+        const dy = e.clientY - d.y;
+        if (!d.moved && Math.abs(dy) < DRAG_THRESHOLD) return;
+        d.moved = true;
+        setRawPan(clampPan(d.pan + panForDrag(dy, fit), fit));
+      }}
+      onPointerCancel={() => {
+        drag.current = null;
+      }}
+      onClickCapture={(e) => {
+        // The click that ends a scroll gesture must not plant or harvest.
+        if (drag.current?.moved) e.stopPropagation();
+        drag.current = null;
+      }}
+      onWheel={(e) => {
+        if (canPan) setRawPan(clampPan(pan + panForDrag(-e.deltaY, fit), fit));
+      }}
+    >
       {size.w > 0 && (
         <Canvas
           shadows
@@ -65,7 +95,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
             gl.domElement.addEventListener('webglcontextlost', () => onUnavailable?.(), { once: true });
           }}
         >
-          <Scene layout={layout} zoom={zoom}>
+          <Scene layout={layout} zoom={fit.zoom} target={target}>
             {state.plots.map((plot, i) => {
               const [x, z] = plotPosition(i, layout);
               return (

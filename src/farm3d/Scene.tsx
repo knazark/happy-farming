@@ -2,10 +2,9 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { OrthographicCamera } from '@react-three/drei';
 import type { OrthographicCamera as ThreeOrthographicCamera } from 'three';
 import type { FarmLayout } from './layout';
+import { CAMERA_DIR } from './cameraFit';
 import { Mat } from './Mat';
 
-/** Unit vector from the scene towards the camera: the fixed isometric angle. */
-const CAMERA_DIR: [number, number, number] = [10 / Math.sqrt(321), 11 / Math.sqrt(321), 10 / Math.sqrt(321)];
 const CAMERA_DISTANCE = 40;
 
 function Tree({ position, foliage }: { position: [number, number, number]; foliage: string }) {
@@ -27,7 +26,13 @@ function Tree({ position, foliage }: { position: [number, number, number]; folia
   );
 }
 
-export function Scene({ layout, zoom, children }: { layout: FarmLayout; zoom: number; children: ReactNode }) {
+export function Scene({ layout, zoom, target, children }: {
+  layout: FarmLayout;
+  zoom: number;
+  /** Ground point the camera looks at. */
+  target: [x: number, z: number];
+  children: ReactNode;
+}) {
   const camera = useRef<ThreeOrthographicCamera>(null);
   const { bounds } = layout;
   const tx = bounds.cx;
@@ -36,11 +41,12 @@ export function Scene({ layout, zoom, children }: { layout: FarmLayout; zoom: nu
   useLayoutEffect(() => {
     const cam = camera.current;
     if (!cam) return;
-    cam.position.set(tx + CAMERA_DIR[0] * CAMERA_DISTANCE, CAMERA_DIR[1] * CAMERA_DISTANCE, tz + CAMERA_DIR[2] * CAMERA_DISTANCE);
-    cam.lookAt(tx, 0, tz);
+    const [cx, cz] = target;
+    cam.position.set(cx + CAMERA_DIR[0] * CAMERA_DISTANCE, CAMERA_DIR[1] * CAMERA_DISTANCE, cz + CAMERA_DIR[2] * CAMERA_DISTANCE);
+    cam.lookAt(cx, 0, cz);
     cam.zoom = zoom;
     cam.updateProjectionMatrix();
-  }, [tx, tz, zoom]);
+  }, [target, zoom]);
 
   const half = Math.max(bounds.w, bounds.d) / 2 + 2;
   const left = bounds.cx - bounds.w / 2;
