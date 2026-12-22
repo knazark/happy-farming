@@ -44,4 +44,25 @@ describe('grassBlades', () => {
     const L = farmLayout(16, false);
     expect(grassBlades(L)).toEqual(grassBlades(L));
   });
+  for (const style of ['dense', 'tufts'] as const) {
+    it(`the ${style} style also keeps off everything built`, () => {
+      const L = farmLayout(16, false);
+      const d = decorSpots(L);
+      const blades = grassBlades(L, style);
+      expect(blades.length).toBeGreaterThan(1500);
+      expect(blades.length).toBeLessThanOrEqual(30000);
+      for (const b of blades) {
+        expect(inside(b.x, b.z, L.field, 0.4)).toBe(false);
+        expect(inside(b.x, b.z, L.pen, 0.4)).toBe(false);
+        expect(Math.hypot(b.x - d.house[0], b.z - d.house[1])).toBeGreaterThan(2.6);
+      }
+    });
+  }
+  it('dense grass is short and even; tufts stand in separate clumps', () => {
+    const L = farmLayout(16, false);
+    const dense = grassBlades(L, 'dense');
+    expect(Math.max(...dense.map((b) => b.h))).toBeLessThan(0.55);
+    const tufts = grassBlades(L, 'tufts');
+    expect(tufts.length).toBeLessThan(dense.length / 2);
+  });
 });

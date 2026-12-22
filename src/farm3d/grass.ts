@@ -35,7 +35,10 @@ function noise(x: number, z: number): number {
 }
 
 /** Grass over the meadow, leaving the farm itself and the yard clear. */
-export function grassBlades(layout: FarmLayout): Blade[] {
+/** `lawn`: mown near the farm, wild at the edges. `dense`: short even turf everywhere. `tufts`: separate clumps on bare lawn. */
+export type GrassStyle = 'lawn' | 'dense' | 'tufts';
+
+export function grassBlades(layout: FarmLayout, style: GrassStyle = 'lawn'): Blade[] {
   const rnd = seeded(77123);
   const d = decorSpots(layout);
   const zones = zoneRects(layout);
@@ -71,7 +74,6 @@ export function grassBlades(layout: FarmLayout): Blade[] {
     !inRect(x, z, yard, 0) &&
     !round.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r);
 
-  // A jittered grid over the whole meadow, thinned by noise into drifts of tall and short grass.
   const built: Rect[] = [layout.field, zones.pasture, zones.poultry, zones.pigsty, zones.hutch, zones.apiary, d.petArea, yard];
   const distanceToFarm = (x: number, z: number) => {
     let best = Infinity;
@@ -82,9 +84,48 @@ export function grassBlades(layout: FarmLayout): Blade[] {
     return best;
   };
 
-  const out: Blade[] = [];
   const halfW = b.w / 2 + 9;
   const halfD = b.d / 2 + 9;
+  const out: Blade[] = [];
+
+  if (style === 'dense') {
+    // Short, even turf right up to everything built: reads as a soft surface, not as blades.
+    const step = 0.27;
+    for (let gx = -halfW; gx < halfW && out.length < 30000; gx += step) {
+      for (let gz = -halfD; gz < halfD && out.length < 30000; gz += step) {
+        const x = b.cx + gx + (rnd() - 0.5) * step;
+        const z = b.cz + gz + (rnd() - 0.5) * step;
+        const tint = rnd();
+        const rot = rnd() * Math.PI * 2;
+        if (!free(x, z) || distanceToFarm(x, z) < 0.5) continue;
+        out.push({ x, z, h: 0.22 + tint * 0.22, rot, tint });
+      }
+    }
+    return out;
+  }
+
+  if (style === 'tufts') {
+    // Bare lawn with separate clumps of a few blades each, like tufts in a drawing.
+    const step = 1.25;
+    for (let gx = -halfW; gx < halfW; gx += step) {
+      for (let gz = -halfD; gz < halfD; gz += step) {
+        const cx = b.cx + gx + (rnd() - 0.5) * step;
+        const cz = b.cz + gz + (rnd() - 0.5) * step;
+        const size = 0.7 + rnd() * 0.6;
+        const keep = noise(cx * 0.2, cz * 0.2) > 0.3 && free(cx, cz) && distanceToFarm(cx, cz) > 0.8;
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2 + rnd();
+          const reach = 0.06 + rnd() * 0.16;
+          const tint = rnd();
+          if (keep) out.push({ x: cx + Math.cos(a) * reach, z: cz + Math.sin(a) * reach, h: (0.3 + tint * 0.35) * size, rot: rnd() * Math.PI * 2, tint });
+        }
+      }
+    }
+    return out;
+  }
+
+  // A jittered grid over the whole meadow, thinned by noise into drifts of tall and short grass.
+
   for (let gx = -halfW; gx < halfW && out.length < MAX_BLADES; gx += SPACING) {
     for (let gz = -halfD; gz < halfD && out.length < MAX_BLADES; gz += SPACING) {
       const x = b.cx + gx + (rnd() - 0.5) * SPACING;
