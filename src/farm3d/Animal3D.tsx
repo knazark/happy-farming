@@ -1,3 +1,4 @@
+import { babyLook } from './animalAge';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MathUtils, type Group } from 'three';
@@ -18,9 +19,11 @@ import { damp } from './motion';
 const WALK_SPEED = 0.55;
 const TIP_MS = 3000;
 
-export function Animal3D({ slot, status, pen, start, rigged = true, onClick }: {
+export function Animal3D({ slot, status, grown = 1, pen, start, rigged = true, onClick }: {
   slot: AnimalSlot;
   status: AnimalStatus;
+  /** 0 newborn .. 1 grown-up. */
+  grown?: number;
   pen: Rect;
   start: [number, number];
   /** Use the skinned Blender model when this species has one. */
@@ -28,7 +31,10 @@ export function Animal3D({ slot, status, pen, start, rigged = true, onClick }: {
   onClick: () => void;
 }) {
   const animal = ANIMALS[slot.animalId];
-  const scale = ANIMAL_SCALE[slot.animalId];
+  const look = babyLook(grown);
+  const scale = ANIMAL_SCALE[slot.animalId] * look.size;
+  const playful = useRef(look.playful);
+  useEffect(() => { playful.current = look.playful; }, [look.playful]);
   const plan = CRITTERS[slot.animalId];
   const skinned = rigged ? riggedUrl(slot.animalId) : null;
   const fixed = plan.kind === 'hive';
@@ -89,9 +95,11 @@ export function Animal3D({ slot, status, pen, start, rigged = true, onClick }: {
       speed.current = damp(speed.current, 0, 6, dt);
       if (!fixed && !waiting) {
         if (pause.current <= 0) {
-          pause.current = 2 + Math.random() * 5;
+          // Young ones barely stop, never settle down, and now and then jump for joy.
+          pause.current = playful.current ? 0.6 + Math.random() * 1.6 : 2 + Math.random() * 5;
+          if (playful.current && Math.random() < 0.45) m.hop = 1;
           // Some stops are a proper rest: it lies or sits down, and stays a while longer.
-          resting.current = Math.random() < 0.4;
+          resting.current = !playful.current && Math.random() < 0.4;
           if (resting.current) pause.current += 5;
         }
         pause.current -= dt;
@@ -139,8 +147,8 @@ export function Animal3D({ slot, status, pen, start, rigged = true, onClick }: {
             // The Blender model, with the jointed animal standing in while it loads or if it fails.
             <Boundary key={skinned} fallback={<Critter id={slot.animalId} motion={motion} />}>
               <Suspense fallback={<Critter id={slot.animalId} motion={motion} />}>
-                <group scale={(RIGGED_HEIGHT[slot.animalId] ?? scale) / scale}>
-                  <RiggedAnimal url={skinned} motion={motion} />
+                <group scale={(RIGGED_HEIGHT[slot.animalId] ?? ANIMAL_SCALE[slot.animalId]) / ANIMAL_SCALE[slot.animalId]}>
+                  <RiggedAnimal url={skinned} motion={motion} head={look.head} />
                 </group>
               </Suspense>
             </Boundary>

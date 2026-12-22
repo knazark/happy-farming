@@ -26,7 +26,7 @@ type Role = keyof typeof CLIP_NAMES;
  * `motion` the code-built animals use: idle, walk, run, eat now and then, sit down to rest,
  * and a little reaction when tapped. Roles a model has no clip for fall back to idle.
  */
-export function RiggedAnimal({ url, motion }: { url: string; motion: RefObject<Motion> }) {
+export function RiggedAnimal({ url, motion, head = 1 }: { url: string; motion: RefObject<Motion>; /** Head size against the body: above 1 for babies. */ head?: number }) {
   const { scene, animations } = useGLTF(url);
   const group = useRef<Group>(null);
   // Each animal needs its own skeleton, so the model is cloned bone by bone.
@@ -52,6 +52,7 @@ export function RiggedAnimal({ url, motion }: { url: string; motion: RefObject<M
     return found;
   }, [actions]);
   const eat = useRef(0);
+  const headBone = useMemo(() => model.getObjectByName('head') ?? null, [model]);
 
   useEffect(() => {
     const all = Object.entries(clips) as [Role, AnimationAction][];
@@ -79,6 +80,8 @@ export function RiggedAnimal({ url, motion }: { url: string; motion: RefObject<M
     clips.sit?.setEffectiveWeight(still * sitting);
     clips.eat?.setEffectiveWeight(still * eating);
     clips.idle?.setEffectiveWeight(still * (1 - sitting) * (1 - eating));
+    // The clips never scale the head, so its size is ours to set (after the mixer has run this frame).
+    headBone?.scale.setScalar(head);
   });
 
   return (

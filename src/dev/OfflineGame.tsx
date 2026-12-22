@@ -45,6 +45,8 @@ function initialState(): GameState {
       animalId,
       lastCollectedAt: i === 0 ? now - 3_600_000 : now,
       feedsLeft: i === 1 ? 0 : 3,
+      // ?baby=0 makes them all newborn, ?baby=0.5 half grown; without it they are grown-ups.
+      ...(params.has('baby') ? { bornAt: now - Number(params.get('baby')) * 60 * 60 * 1000 } : {}),
     })),
     ...(season && (SEASON_ORDER as string[]).includes(season)
       ? { season: season as Season, seasonStartedAt: now }

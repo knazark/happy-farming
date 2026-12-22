@@ -319,6 +319,12 @@ describe('UNLOCK_PLOT action', () => {
 });
 
 describe('BUY_ANIMAL action', () => {
+  it('records when the animal was born, so it can grow up', () => {
+    const before = Date.now();
+    const result = gameReducer(makeState({ coins: 99999, level: 12 }), { type: 'BUY_ANIMAL', animalId: 'chicken' });
+    const born = result.animals[result.animals.length - 1].bornAt;
+    expect(born).toBeGreaterThanOrEqual(before);
+  });
   beforeEach(() => {
     vi.spyOn(Date, 'now').mockReturnValue(NOW);
   });

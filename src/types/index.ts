@@ -70,6 +70,8 @@ export interface AnimalSlot {
   animalId: AnimalId;
   lastCollectedAt: number;
   feedsLeft: number;
+  /** When it was bought; it grows up from then (looks only). Missing on animals from older saves. */
+  bornAt?: number;
 }
 
 export interface PlayerProfile {
