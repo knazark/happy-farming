@@ -64,6 +64,10 @@ export function RiggedAnimal({ url, motion, head = 1 }: { url: string; motion: R
     return found;
   }, [actions]);
   const eat = useRef(0);
+  // The head's pose as the clips left it, and as we left it after turning it to look.
+  const headBase = useRef(new Quaternion());
+  const headTurned = useRef(new Quaternion());
+  const turned = useRef(false);
   const headBone = useMemo(() => model.getObjectByName('head') ?? null, [model]);
 
   useEffect(() => {
@@ -108,6 +112,12 @@ export function RiggedAnimal({ url, motion, head = 1 }: { url: string; motion: R
     // The clips never scale the head, so its size is ours to set (after the mixer has run this frame).
     headBone?.scale.setScalar(head);
     // Looking at something: turn the head about the animal's own up axis, on top of whatever the clip does.
+    // The mixer only rewrites a bone when its pose changes, so last frame's turn may still be there:
+    // take it off first, or the turns pile up and the head spins.
+    if (headBone && turned.current) {
+      if (headBone.quaternion.equals(headTurned.current)) headBone.quaternion.copy(headBase.current);
+      turned.current = false;
+    }
     const look = m.look * (1 - m.walk) * (1 - eat.current);
     if (headBone?.parent && group.current && Math.abs(look) > 0.002) {
       // head = parent⁻¹ · root · turn · root⁻¹ · parent · head, all in world terms
@@ -116,7 +126,10 @@ export function RiggedAnimal({ url, motion, head = 1 }: { url: string; motion: R
       turn.setFromAxisAngle(UP, look);
       turn.premultiply(rootWorld).multiply(rootWorld.invert());
       turn.multiply(parentWorld).premultiply(rootWorld.copy(parentWorld).invert());
+      headBase.current.copy(headBone.quaternion);
       headBone.quaternion.premultiply(turn);
+      headTurned.current.copy(headBone.quaternion);
+      turned.current = true;
     }
   });
 
