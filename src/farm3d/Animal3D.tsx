@@ -46,6 +46,7 @@ export function Animal3D({ slot, status, grown = 1, pen, start, rigged = true, o
   const speed = useRef(0);
   const motion = useRef<Motion>({ phase: 0, walk: 0, hop: 0, mood: 'calm', seed: Math.abs(start[0] * 0.37 + start[1] * 0.61) % 1, rest: 0, run: 0 });
   const resting = useRef(false);
+  const lean = useRef(0);
   const fast = plan.kind === 'quad' && !!plan.fast;
   const [tip, setTip] = useState(false);
 
@@ -86,6 +87,8 @@ export function Animal3D({ slot, status, grown = 1, pen, start, rigged = true, o
       let turn = Math.atan2(dx, dz) - g.rotation.y;
       turn = Math.atan2(Math.sin(turn), Math.cos(turn));
       g.rotation.y += turn * (1 - Math.exp(-dt * 4));
+      // Lean into the turn, like anything on legs does.
+      lean.current = damp(lean.current, MathUtils.clamp(-turn * 0.35, -0.22, 0.22), 5, dt);
       // Step where it is facing, not straight at the target: it walks in arcs, like an animal.
       const step = speed.current * dt * Math.max(0.2, Math.cos(turn));
       g.position.x += Math.sin(g.rotation.y) * step;
@@ -93,6 +96,7 @@ export function Animal3D({ slot, status, grown = 1, pen, start, rigged = true, o
       m.phase = stepPhase(m.phase, step, stride);
     } else {
       speed.current = damp(speed.current, 0, 6, dt);
+      lean.current = damp(lean.current, 0, 5, dt);
       // One that is waiting for you turns its face to you (the camera looks from +x, +z).
       if (waiting && !fixed) {
         let turn = Math.PI / 4 - g.rotation.y;
@@ -126,6 +130,7 @@ export function Animal3D({ slot, status, grown = 1, pen, start, rigged = true, o
     b.position.y = air * 0.55 + eager;
     const stretch = m.hop > 0 ? 1 + air * 0.16 - (m.hop < 0.15 ? 0.12 : 0) : 1;
     b.scale.set(1 / Math.sqrt(stretch), stretch, 1 / Math.sqrt(stretch));
+    b.rotation.z = lean.current;
   });
 
   return (

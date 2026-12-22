@@ -1,4 +1,4 @@
-import { Color, DataTexture, DoubleSide, LinearFilter, MeshLambertMaterial, RepeatWrapping, RGBAFormat, ShaderChunk, type ColorRepresentation, type Side, type Texture } from 'three';
+import { Color, DataTexture, DoubleSide, LinearFilter, MeshLambertMaterial, RepeatWrapping, RGBAFormat, ShaderChunk, type ColorRepresentation, type Side, type Texture, MeshBasicMaterial, BackSide } from 'three';
 
 /**
  * The look of every lit surface. There are no light bands and no grey ambient: a surface is a
@@ -187,4 +187,36 @@ export function shellMaterial(color: string): MeshLambertMaterial {
 
 export function styledMaterial(color: ColorRepresentation, variant: Variant, side?: Side, extra?: (shader: Shader) => void): MeshLambertMaterial {
   return styled(new MeshLambertMaterial({ color, ...(side !== undefined ? { side } : {}) }), variant, extra);
+}
+
+const toys = new Map<string, MeshLambertMaterial>();
+
+/**
+ * For the animals: the farm's lighting with a gentler, warmer shadow side, so a white cow stays
+ * white instead of taking the violet of the scene's shade.
+ */
+export function toyMaterial(color: string): MeshLambertMaterial {
+  let m = toys.get(color);
+  if (!m) {
+    m = styled(new MeshLambertMaterial({ color }), 'solid', (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace('base * uFarmShade, shade', 'base * mix( uFarmShade, uFarmLit * vec3( 1.0, 0.94, 0.9 ), 0.5 ), shade');
+    });
+    m.customProgramCacheKey = () => 'farm-toy';
+    toys.set(color, m);
+  }
+  return m;
+}
+
+let outline: MeshBasicMaterial | null = null;
+
+/** A drawn line around a model: its back faces, pushed out a little along the normals. */
+export function outlineMaterial(): MeshBasicMaterial {
+  if (!outline) {
+    outline = new MeshBasicMaterial({ color: '#4a3326', side: BackSide });
+    outline.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n\ttransformed += normalize( normal ) * 0.017;');
+    };
+    outline.customProgramCacheKey = () => 'farm-outline';
+  }
+  return outline;
 }

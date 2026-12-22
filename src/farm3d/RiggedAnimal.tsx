@@ -6,7 +6,7 @@ import { Color, type AnimationAction, type Group, type Mesh, type MeshStandardMa
 import type { Motion } from './Critter';
 import { feeding } from './critters';
 import { damp } from './motion';
-import { solidMaterial, texturedMaterial } from './style';
+import { outlineMaterial, texturedMaterial, toyMaterial } from './style';
 
 const WHITE = new Color('#ffffff');
 
@@ -32,14 +32,22 @@ export function RiggedAnimal({ url, motion, head = 1 }: { url: string; motion: R
   // Each animal needs its own skeleton, so the model is cloned bone by bone.
   const model = useMemo(() => {
     const copy = cloneSkinned(scene);
+    const meshes: Mesh[] = [];
     copy.traverse((o) => {
       const mesh = o as Mesh;
-      if (!mesh.isMesh) return;
+      if (mesh.isMesh) meshes.push(mesh);
+    });
+    for (const mesh of meshes) {
       mesh.castShadow = true;
       mesh.frustumCulled = false; // bounds do not follow the bones
       const old = mesh.material as MeshStandardMaterial;
-      mesh.material = old.map ? texturedMaterial(old.map) : solidMaterial(`#${(old.color ?? WHITE).getHexString()}`);
-    });
+      mesh.material = old.map ? texturedMaterial(old.map) : toyMaterial(`#${(old.color ?? WHITE).getHexString()}`);
+      // A drawn outline, like a picture-book animal: the same skinned mesh again, back faces only.
+      const line = mesh.clone();
+      line.material = outlineMaterial();
+      line.castShadow = false;
+      mesh.parent?.add(line);
+    }
     return copy;
   }, [scene]);
   const { actions } = useAnimations(animations, group);
@@ -80,6 +88,19 @@ export function RiggedAnimal({ url, motion, head = 1 }: { url: string; motion: R
     clips.sit?.setEffectiveWeight(still * sitting);
     clips.eat?.setEffectiveWeight(still * eating);
     clips.idle?.setEffectiveWeight(still * (1 - sitting) * (1 - eating));
+    // Steps follow the ground covered, so feet do not slide; the jump follows the tap from start to landing.
+    /* eslint-disable react-hooks/immutability */
+    const cycle = (((m.phase / (Math.PI * 2)) % 1) + 1) % 1;
+    for (const gait of [clips.walk, clips.run]) {
+      if (!gait) continue;
+      gait.timeScale = 0;
+      gait.time = cycle * gait.getClip().duration;
+    }
+    if (clips.clicked) {
+      clips.clicked.timeScale = 0;
+      clips.clicked.time = Math.min(0.999, 1 - m.hop) * clips.clicked.getClip().duration;
+    }
+    /* eslint-enable react-hooks/immutability */
     // The clips never scale the head, so its size is ours to set (after the mixer has run this frame).
     headBone?.scale.setScalar(head);
   });

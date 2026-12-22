@@ -31,7 +31,10 @@ export function Kaleb({ pen, working }: { pen: Rect; working: boolean }) {
     m.walk += (go - m.walk) * Math.min(1, dt * 4);
     m.run += (go * 0.6 - m.run) * Math.min(1, dt * 4);
     m.rest += ((working ? 0 : 1) - m.rest) * Math.min(1, dt * 3);
-    if (working) lap.current = (lap.current + dt * SPEED) % round;
+    if (working) {
+      lap.current = (lap.current + dt * SPEED) % round;
+      m.phase += ((dt * SPEED) / (HEIGHT * 0.9)) * Math.PI * 2; // his steps keep pace with the ground
+    }
     // Where he is on the round, and which way he faces (the model looks along +z).
     let s = working ? lap.current : 0;
     let x: number, z: number, face: number;
