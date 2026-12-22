@@ -1,10 +1,8 @@
 import { maturity } from './animalAge';
 import { floatUp, flyToPurse } from './fly';
 import { useMemo } from 'react';
-import { Html } from '@react-three/drei';
 import { useGame } from '../state/GameContext';
 import { ANIMALS } from '../constants/animals';
-import { MAX_ANIMALS } from '../constants/game';
 import { getItemEmoji } from '../utils/items';
 import { showToast } from '../components/Toast';
 import { animalClickAction, animalStatus } from './animalStatus';
@@ -86,7 +84,7 @@ function Yard({ rect, snow, ground }: { rect: Rect; snow: boolean; ground: strin
   );
 }
 
-export function AnimalPen({ zones, pond, now, snow, onAnimalClick, onOpenShop }: {
+export function AnimalPen({ zones, pond, now, snow, onAnimalClick }: {
   /** Where each kind of animal lives; different animals are kept apart. */
   zones: Record<Zone, Rect>;
   /** Centre of the pond. */
@@ -94,12 +92,9 @@ export function AnimalPen({ zones, pond, now, snow, onAnimalClick, onOpenShop }:
   snow: boolean;
   now: number;
   onAnimalClick: (animalIndex: number) => void;
-  onOpenShop?: () => void;
 }) {
   const { state, dispatch } = useGame();
   const animals = state.animals;
-  const maxAnimals = state.maxAnimals ?? MAX_ANIMALS;
-  const hasHungry = animals.some((s) => (s.feedsLeft ?? 0) <= 0);
 
   const handleClick = (index: number) => {
     const slot = animals[index];
@@ -128,17 +123,6 @@ export function AnimalPen({ zones, pond, now, snow, onAnimalClick, onOpenShop }:
     }
   };
 
-  const feedAll = () => {
-    if (!hasHungry) {
-      showToast('Всі тварини ситі! 😊', 'info');
-      return;
-    }
-    sfx.feed();
-    dispatch({ type: 'FEED_ALL_ANIMALS' });
-    showToast('🌾 Нагодовано тварин!', 'earn');
-  };
-
-  const pen = zones.pasture;
   // Each animal's place among its own kind, for a starting spot in its zone.
   const placed = useMemo(() => {
     const counts: Partial<Record<Zone, number>> = {};
@@ -187,19 +171,6 @@ export function AnimalPen({ zones, pond, now, snow, onAnimalClick, onOpenShop }:
         );
       })}
 
-      <Html position={[pen.cx + pen.w / 2, 0.2, pen.cz + pen.d / 2 + 0.5]} center zIndexRange={[6, 0]}>
-        {/* Stop these from reaching the canvas, which would raycast them onto some plot. */}
-        <div className="f3d-buttons" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
-          {hasHungry && (
-            <button type="button" className="f3d-btn" onClick={feedAll}>🌾 Годувати всіх</button>
-          )}
-          {animals.length < maxAnimals && (
-            <button type="button" className="f3d-btn f3d-btn-plain" onClick={onOpenShop} aria-label="Купити тварину">
-              + Тварина
-            </button>
-          )}
-        </div>
-      </Html>
     </>
   );
 }

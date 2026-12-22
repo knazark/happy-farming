@@ -1,3 +1,4 @@
+import { ItemIcon } from './ItemIcon';
 import { useState } from 'react';
 import { useGame } from '../state/GameContext';
 import { RECIPES } from '../constants/recipes';
@@ -131,7 +132,7 @@ export function CraftingPanel() {
                       const enough = !lockLevel && have >= need;
                       return (
                         <span key={itemId} className={`recipe-card__ing ${lockLevel ? 'ingredient-locked' : enough ? 'ingredient-ok' : 'ingredient-missing'}`}>
-                          {lockLevel ? `🔒 Рів.${lockLevel}` : `${getItemEmoji(itemId)}${have}/${need}`}
+                          {lockLevel ? `🔒 Рів.${lockLevel}` : <><ItemIcon id={itemId} fallback={getItemEmoji(itemId)} />{have}/{need}</>}
                         </span>
                       );
                     })}

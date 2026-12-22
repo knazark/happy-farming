@@ -1,3 +1,4 @@
+import { ItemIcon } from './ItemIcon';
 import { useGame } from '../state/GameContext';
 import { ANIMAL_LIST } from '../constants/animals';
 import { MAX_ANIMALS, penUpgradeCost, PEN_UPGRADE_AMOUNT, TRACTOR_PRICE, TRACTOR_REQUIRED_CRAFTS, AUTO_COLLECTOR_PRICE, AUTO_COLLECTOR_REQUIRED_CRAFTS, AUTO_PLANTER_PRICE, AUTO_PLANTER_REQUIRED_CRAFTS, AUTO_PLANTER_MAX_PLOTS, TRACTOR_FUEL_PRICE, TRACTOR_FUEL_AMOUNT, TRACTOR_FUEL_PREMIUM_AMOUNT, KALEB_FOOD_PRICE, KALEB_FOOD_AMOUNT, KALEB_FOOD_PREMIUM_AMOUNT } from '../constants/game';
@@ -59,7 +60,7 @@ export function ShopPanel() {
                 showToast(`${animal.emoji} ${animal.name} куплено! −${price}💰`, 'spend');
               }}
             >
-              <div className="shop-item__emoji">{animal.emoji}</div>
+              <div className="shop-item__emoji"><ItemIcon id={animal.id} fallback={animal.emoji} size="1.5em" /></div>
               {owned > 0 && <span className="shop-item__owned">×{owned}</span>}
               <span className="shop-item__name">{animal.name}</span>
               {locked ? (

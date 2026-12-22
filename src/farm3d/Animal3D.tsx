@@ -1,3 +1,4 @@
+import { ItemIcon } from '../components/ItemIcon';
 import { babyLook } from './animalAge';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
@@ -233,13 +234,13 @@ export function Animal3D({ slot, status, grown = 1, pen, swim, start, rigged = t
       )}
       {status.kind === 'hungry' && (
         <Label position={[0, scale + 0.6, 0]} tone="alert" onClick={onClick}>
-          <span className="f3d-dot">{getItemEmoji(animal.feedCrop)}</span>
+          <span className="f3d-dot"><ItemIcon id={animal.feedCrop} fallback={getItemEmoji(animal.feedCrop)} /></span>
         </Label>
       )}
       {status.kind === 'producing' && tip && (
         <Label position={[0, scale + 0.55, 0]}>
           <span>{animal.productEmoji} {formatTime(status.remaining)}</span>
-          <small>{getItemEmoji(animal.feedCrop)} ×{slot.feedsLeft ?? 0}</small>
+          <small><ItemIcon id={animal.feedCrop} fallback={getItemEmoji(animal.feedCrop)} /> ×{slot.feedsLeft ?? 0}</small>
         </Label>
       )}
     </group>

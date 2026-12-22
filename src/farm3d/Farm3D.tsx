@@ -1,3 +1,5 @@
+import { ItemIcon } from '../components/ItemIcon';
+import { CROPS } from '../constants/crops';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { PointerWatch } from './PointerWatch';
@@ -28,7 +30,9 @@ export interface Farm3DProps {
   onUnavailable?: () => void;
 }
 
-export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnavailable }: Farm3DProps) {
+const CROP_BY_EMOJI: Record<string, string> = Object.fromEntries(Object.values(CROPS).map((c) => [c.emoji, c.id]));
+
+export default function Farm3D({ onPlotClick, onAnimalClick, onUnavailable }: Farm3DProps) {
   const { state } = useGame();
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -174,7 +178,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
             <>
               <span className="f3d-ready-title">Готово!</span>
               {ready.items.map((item) => (
-                <span key={item.emoji} className="f3d-ready-item">{item.emoji}<b>{item.count}</b></span>
+                <span key={item.emoji} className="f3d-ready-item"><ItemIcon id={CROP_BY_EMOJI[item.emoji] ?? ''} fallback={item.emoji} size="1.4em" /><b>{item.count}</b></span>
               ))}
             </>
           ) : (
@@ -223,7 +227,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onOpenShop, onUnava
             )}
             {state.hasTractor && <Tractor lane={lane} working={(state.tractorFuel ?? 0) > 0} />}
             {state.hasAutoCollector && <Kaleb pen={layout.pen} working={(state.kalebFood ?? 0) > 0} />}
-            <AnimalPen zones={zones} pond={pond} now={now} snow={palette.snow} onAnimalClick={onAnimalClick} onOpenShop={onOpenShop} />
+            <AnimalPen zones={zones} pond={pond} now={now} snow={palette.snow} onAnimalClick={onAnimalClick} />
           </Scene>
         </Canvas>
       )}

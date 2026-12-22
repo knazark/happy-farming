@@ -1,3 +1,4 @@
+import { ItemIcon } from './components/ItemIcon';
 import { useState, useCallback, useEffect, useRef, lazy, Suspense } from 'react';
 import { Routes, Route, Outlet, useSearchParams, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -277,7 +278,7 @@ export function GameContent() {
           aria-label="Тварини"
           aria-current={activePanel === 'animals' ? 'page' : undefined}
         >
-          <span className="bar-btn-icon" aria-hidden="true">🐮</span>
+          <span className="bar-btn-icon" aria-hidden="true"><ItemIcon id="cow" fallback="🐮" size="1.25em" /></span>
           <span className="bar-btn-label">Тварини</span>
           {animalsWaiting > 0 && <span className="bar-badge">{animalsWaiting}</span>}
         </button>

@@ -1,3 +1,4 @@
+import { ItemIcon } from './ItemIcon';
 import { useGame } from '../state/GameContext';
 import { CROPS } from '../constants/crops';
 import { ANIMALS } from '../constants/animals';
@@ -103,7 +104,7 @@ export function Inventory({ onClose }: { onClose?: () => void }) {
                     return (
                       <li key={id} className="inventory-item">
                         <span className="inventory-item-info">
-                          {info.emoji} {info.name} × {qty}
+                          <ItemIcon id={id} fallback={info.emoji} size="1.5em" /> {info.name} × {qty}
                         </span>
                         <div className="inventory-buttons">
                           <button

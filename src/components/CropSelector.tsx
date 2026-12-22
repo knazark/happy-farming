@@ -1,3 +1,4 @@
+import { ItemIcon } from './ItemIcon';
 import { useState } from 'react';
 import { CROPS } from '../constants/crops';
 import { cropChoices } from './cropChoices';
@@ -124,7 +125,7 @@ export function CropSelector({ plotIndex, onClose }: CropSelectorProps) {
         )}
         {last && !autoMode && (
           <button className="cs-again" onClick={() => handleSelect(last.crop.id)}>
-            <span className="cs-again-emoji">{last.crop.emoji}</span>
+            <span className="cs-again-emoji"><ItemIcon id={last.crop.id} fallback={last.crop.emoji} size="1.35em" /></span>
             <span>Як минулого разу: <b>{last.crop.name}</b></span>
             <span className="cs-price">{last.crop.seedPrice}💰</span>
           </button>
@@ -145,7 +146,7 @@ export function CropSelector({ plotIndex, onClose }: CropSelectorProps) {
                   {seasonBonus && <span className="cs-badge cs-badge-season">{SEASON_INFO[state.season].emoji} сезон</span>}
                 </span>
               )}
-              <span className="cs-emoji">{crop.emoji}</span>
+              <span className="cs-emoji"><ItemIcon id={crop.id} fallback={crop.emoji} size="1.5em" /></span>
               <span className="cs-name">{crop.name}</span>
               <span className="cs-facts">
                 <span>⏱ {formatGrowth(crop.growthTime)}</span>
@@ -164,7 +165,7 @@ export function CropSelector({ plotIndex, onClose }: CropSelectorProps) {
             <div className="cs-later-list">
               {unavailable.map(({ crop, reason }) => (
                 <span key={crop.id} className="cs-chip">
-                  {reason === 'level' ? '🔒' : crop.emoji} {crop.name}
+                  {reason === 'level' ? '🔒' : <ItemIcon id={crop.id} fallback={crop.emoji} />} {crop.name}
                   <small>
                     {reason === 'level'
                       ? `рівень ${crop.unlockLevel}`

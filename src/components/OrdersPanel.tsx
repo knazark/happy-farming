@@ -1,3 +1,4 @@
+import { ItemIcon } from './ItemIcon';
 import { useGame } from '../state/GameContext';
 import { showToast } from './Toast';
 import { getItemEmoji, getItemName } from '../utils/items';
@@ -81,7 +82,7 @@ export function OrdersPanel() {
               <div className="order-items">
                 {Object.entries(order.items).map(([itemId, qty]) => (
                   <span key={itemId} className="order-item-req">
-                    {getItemEmoji(itemId)} {getItemName(itemId)} ×{qty}
+                    <ItemIcon id={itemId} fallback={getItemEmoji(itemId)} /> {getItemName(itemId)} ×{qty}
                     {' '}
                     <span className={(state.inventory[itemId as ItemId] ?? 0) >= (qty ?? 0) ? 'ingredient-ok' : 'ingredient-missing'}>
                       ({state.inventory[itemId as ItemId] ?? 0})

@@ -1,3 +1,4 @@
+import { ItemIcon } from './ItemIcon';
 import { memo, useMemo } from 'react';
 import type { AnimalSlot } from '../types';
 import { ANIMALS } from '../constants/animals';
@@ -102,7 +103,7 @@ export const AnimalCard = memo(function AnimalCard({
       <div className="animal-left">
         <div className={`animal-emoji-disc ${isReady ? 'disc-ready' : ''} ${allHungry ? 'disc-hungry' : ''}`}>
           <span className={`animal-emoji ${isReady ? 'animal-bounce' : ''}`}>
-            {animal.emoji}
+            <ItemIcon id={group.animalId} fallback={animal.emoji} size="1.5em" />
           </span>
         </div>
         {group.count > 1 && (
@@ -112,11 +113,11 @@ export const AnimalCard = memo(function AnimalCard({
       <div className="animal-right">
         {allHungry ? (
           <div className="animal-hungry-pill">
-            {feedEmoji} Голодні!
+            <ItemIcon id={animal.feedCrop} fallback={feedEmoji} /> Голодні!
           </div>
         ) : hasHungry && !isReady ? (
           <div className="animal-hungry-pill" style={{ opacity: 0.8 }}>
-            {feedEmoji} {group.hungryCount}/{group.count} голодні
+            <ItemIcon id={animal.feedCrop} fallback={feedEmoji} /> {group.hungryCount}/{group.count} голодні
           </div>
         ) : isReady ? (
           <div className="animal-collect-pill">
@@ -137,7 +138,7 @@ export const AnimalCard = memo(function AnimalCard({
         )}
         {/* Feed indicator */}
         <span className={`animal-feed-indicator ${group.totalFeedsLeft <= group.count ? 'feed-low' : ''}`}>
-          {feedEmoji}{group.totalFeedsLeft}
+          <ItemIcon id={animal.feedCrop} fallback={feedEmoji} />{group.totalFeedsLeft}
         </span>
       </div>
     </button>
