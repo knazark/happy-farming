@@ -30,10 +30,13 @@ import './App.css';
 import './styles/farm.css';
 
 const Spike3D = lazy(() => import('./spike/Spike3D'));
+const OfflineGame = lazy(() => import('./dev/OfflineGame'));
+const Farm3D = lazy(() => import('./farm3d/Farm3D'));
 
 type PanelId = 'shop' | 'crafting' | 'orders' | 'inventory' | 'friends' | null;
 
-function GameContent() {
+// eslint-disable-next-line react-refresh/only-export-components
+export function GameContent() {
   const { state, dispatch } = useGame();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -210,7 +213,9 @@ function GameContent() {
       <HUD />
 
       <div className="game-center">
-        <FarmView onPlotClick={handlePlotClick} onAnimalClick={handleAnimalClick} onOpenShop={() => setActivePanel('shop')} />
+        <Suspense fallback={<FarmView onPlotClick={handlePlotClick} onAnimalClick={handleAnimalClick} onOpenShop={() => setActivePanel('shop')} />}>
+          <Farm3D onPlotClick={handlePlotClick} onAnimalClick={handleAnimalClick} onOpenShop={() => setActivePanel('shop')} />
+        </Suspense>
       </div>
 
       {/* Bottom bar */}
@@ -355,6 +360,9 @@ function AuthenticatedLayout() {
 export default function App() {
   return (
     <Routes>
+      {import.meta.env.DEV && (
+        <Route path="/dev" element={<Suspense fallback={null}><OfflineGame /></Suspense>} />
+      )}
       <Route path="/spike3d" element={<Suspense fallback={null}><Spike3D /></Suspense>} />
       <Route path="/" element={<GuestOnly><LoginScreen /></GuestOnly>} />
       <Route element={<RequireAuth />}>

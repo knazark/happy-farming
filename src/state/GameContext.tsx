@@ -6,12 +6,13 @@ import { tick } from '../engine/gameLoop';
 import { getFarmerIdIfExists } from '../firebase/rtdb';
 import { saveGameState, loadGameState, subscribeGameState, setupPresence, ensureProfileRTDB } from '../firebase/rtdb';
 
-interface GameContextValue {
+export interface GameContextValue {
   state: GameState;
   dispatch: Dispatch<GameAction>;
 }
 
-const GameContext = createContext<GameContextValue | null>(null);
+// eslint-disable-next-line react-refresh/only-export-components
+export const GameContext = createContext<GameContextValue | null>(null);
 
 // Debounce interval for RTDB writes (5 seconds)
 const RTDB_DEBOUNCE_MS = 5000;
