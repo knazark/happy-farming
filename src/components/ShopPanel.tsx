@@ -7,7 +7,7 @@ import { MAX_ANIMALS, penUpgradeCost, PEN_UPGRADE_AMOUNT, TRACTOR_PRICE, TRACTOR
 import { RECIPES } from '../constants/recipes';
 import { getAnimalPrice } from '../engine/economy';
 import { showToast } from './Toast';
-import { playAnimalSound } from '../utils/sounds';
+import { sfx, voice } from '../utils/farmSounds';
 
 export function ShopPanel() {
   const { state, dispatch } = useGame();
@@ -110,7 +110,8 @@ export function ShopPanel() {
                   onClick={() => {
                     if (!canBuy) return;
                     dispatch({ type: 'BUY_ANIMAL', animalId: animal.id });
-                    playAnimalSound(animal.id);
+                    sfx.collect();
+                    voice(animal.id);
                     showToast(`${animal.emoji} ${animal.name} куплено! −${price}💰`, 'spend');
                   }}
                 >

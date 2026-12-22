@@ -1,7 +1,6 @@
 // Sounds of the farm: mostly synthesised with Web Audio, with recordings (public/sounds) replacing them one by one.
 // Everything is gentle and in one pentatonic scale, so any combination sounds friendly.
 import type { Season } from '../types';
-import { playAnimalSound } from './sounds';
 import { isSoundOn, noteHz, SOUND_CHANGE_EVENT } from './soundSettings';
 
 let ctx: AudioContext | null = null;
@@ -81,7 +80,7 @@ function puff(at: number, length: number, volume: number, hz: number, into?: Aud
 
 // ---- recorded sounds (public/sounds): decoded once, then played through the same master volume
 const samples = new Map<string, AudioBuffer | 'loading'>();
-let lastSample = 0;
+const lastPlayed = new Map<string, number>();
 
 /**
  * Plays a recording. `rate` shifts its pitch a little so repeats do not sound stamped out, and
@@ -91,7 +90,7 @@ function sample(name: string, volume = 1, gapMs = 110) {
   const a = audio();
   if (!a || !on) return;
   const now = performance.now();
-  if (now - lastSample < gapMs) return;
+  if (now - (lastPlayed.get(name) ?? 0) < gapMs) return;
   const got = samples.get(name);
   if (got === 'loading') return;
   if (!got) {
@@ -106,7 +105,7 @@ function sample(name: string, volume = 1, gapMs = 110) {
       .catch(() => samples.delete(name));
     return;
   }
-  lastSample = now;
+  lastPlayed.set(name, now);
   const src = a.ctx.createBufferSource();
   src.buffer = got;
   src.playbackRate.value = 0.94 + Math.random() * 0.16;
@@ -156,16 +155,13 @@ export const sfx = {
   },
 };
 
-let lastVoice = 0;
+
+/** Animals with a recorded voice (public/sounds/voice-<id>.mp3). The rest stay quiet: silence beats a fake moo. */
+const VOICES = new Set(['chicken', 'sheep', 'goat', 'horse', 'duck', 'goose', 'cat', 'dog']);
 
 /** The animal's own voice, at most one every 0.6 s so tapping the pen does not turn into a din. */
 export function voice(animalId: string): void {
-  const a = audio();
-  if (!a || !on) return;
-  const now = a.ctx.currentTime;
-  if (now - lastVoice < 0.6) return;
-  lastVoice = now;
-  playAnimalSound(animalId);
+  if (VOICES.has(animalId)) sample(`voice-${animalId}`, 0.85, 600);
 }
 
 let ambienceTimer: ReturnType<typeof setInterval> | null = null;

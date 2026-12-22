@@ -12,7 +12,7 @@ import { ProfilePage } from './pages/ProfilePage';
 import { FriendFarmPage } from './pages/FriendFarmPage';
 import { useFriends } from './hooks/useFriends';
 import { useFocusTrap } from './hooks/useFocusTrap';
-import { sfx, voice } from './utils/farmSounds';
+import { sfx } from './utils/farmSounds';
 import { FarmErrorBoundary } from './farm3d/FarmErrorBoundary';
 import { ToastContainer, showToast } from './components/Toast';
 import { getUnlockCost, getUnlockLevel } from './engine/economy';
@@ -197,7 +197,6 @@ export function GameContent() {
       const animal = ANIMALS[slot.animalId];
       spawnEffect(animal.productEmoji, lastClickRef.current);
       sfx.collect();
-      voice(slot.animalId);
       showToast(`${animal.productEmoji} ${animal.productName} зібрано! +${animal.productSellPrice}💰`, 'earn');
       dispatch({ type: 'COLLECT_PRODUCT', animalIndex });
     },
