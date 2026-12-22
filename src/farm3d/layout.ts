@@ -25,6 +25,7 @@ export type DecorSpots = {
   haystack: [x: number, z: number];
   /** Viburnum bush by the pond. */
   kalyna: [x: number, z: number];
+  windmill: [x: number, z: number];
   trees: [x: number, z: number][];
   /** Where the cat and the dog roam, by the doghouse. */
   petArea: Rect;
@@ -46,6 +47,8 @@ function spotsFor(field: Rect): DecorSpots {
     barrel: at(left - 1.6, -0.5),
     haystack: at(8, back - 2.6),
     kalyna: at(left - 3.4, back - 2.6),
+    // On the far side, behind the pen, where its sails show against open meadow.
+    windmill: at(-left + 4.5, back - 5.8),
     trees: [at(left - 6.9, back - 4.1), at(left - 2.4, back - 6.1), at(4, back - 6.1), at(9, back - 4.1), at(left - 6.4, 3), at(left - 4.4, 6.5)],
     // The strip of yard in front of the doghouse, clear of the house and of everything else.
     petArea: { cx: field.cx + left - 0.3, cz: field.cz + back - 1.3, w: 5, d: 1.4 },
@@ -69,7 +72,7 @@ export function farmLayout(maxAnimals: number, portrait: boolean): FarmLayout {
     : { cx: field.w / 2 + GAP + side / 2, cz: -field.d / 2 + side / 2, w: side, d: side };
   // Bounds cover everything that should be visible: field, pen and the farmstead around them.
   const d = spotsFor(field);
-  const points: [number, number][] = [d.house, d.doghouse, d.pond, d.well, d.scarecrow, d.flowerbed, d.barrel, d.haystack, d.kalyna, ...d.trees];
+  const points: [number, number][] = [d.house, d.doghouse, d.pond, d.well, d.scarecrow, d.flowerbed, d.barrel, d.haystack, d.kalyna, d.windmill, ...d.trees];
   let minX = Math.min(field.cx - field.w / 2, pen.cx - pen.w / 2) - MARGIN;
   let maxX = Math.max(field.cx + field.w / 2, pen.cx + pen.w / 2) + MARGIN;
   let minZ = Math.min(field.cz - field.d / 2, pen.cz - pen.d / 2) - MARGIN;

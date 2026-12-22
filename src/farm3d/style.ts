@@ -1,4 +1,4 @@
-import { Color, MeshLambertMaterial, ShaderChunk, type ColorRepresentation, type Side } from 'three';
+import { Color, DoubleSide, MeshLambertMaterial, ShaderChunk, type ColorRepresentation, type Side } from 'three';
 
 /**
  * The look of every lit surface. There are no light bands and no grey ambient: a surface is a
@@ -111,6 +111,18 @@ export function solidMaterial(color: string): MeshLambertMaterial {
   if (!m) {
     m = styled(new MeshLambertMaterial({ color }));
     solids.set(color, m);
+  }
+  return m;
+}
+
+const doubles = new Map<string, MeshLambertMaterial>();
+
+/** Like `solidMaterial`, but visible from both sides: for thin shells such as a roof. */
+export function shellMaterial(color: string): MeshLambertMaterial {
+  let m = doubles.get(color);
+  if (!m) {
+    m = styled(new MeshLambertMaterial({ color, side: DoubleSide }));
+    doubles.set(color, m);
   }
   return m;
 }

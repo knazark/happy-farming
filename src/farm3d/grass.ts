@@ -47,6 +47,7 @@ export function grassBlades(layout: FarmLayout): Blade[] {
     [d.barrel[0], d.barrel[1], 0.8],
     [d.haystack[0], d.haystack[1], 1.5],
     [d.kalyna[0], d.kalyna[1], 1.0],
+    [d.windmill[0], d.windmill[1], 2.4],
     ...d.trees.map(([x, z]): [number, number, number] => [x, z, 0.5]),
   ];
   // The yard between the house and the field stays trodden bare.

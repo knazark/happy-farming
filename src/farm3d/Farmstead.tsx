@@ -7,6 +7,7 @@ import type { ScenePalette } from './palette';
 import type { Season } from '../types';
 import { Mat } from './Mat';
 import { Crown } from './Crown';
+import { Doghouse, Khata, Well, Windmill } from './Buildings';
 
 type P2 = [x: number, z: number];
 const SNOW = '#ffffff';
@@ -46,8 +47,6 @@ function Tree({ at, colors, fruit, seed }: { at: P2; colors: [string, string]; f
 const THATCH = '#d8b15a';
 const THATCH_DARK = '#c29a45';
 const WHITEWASH = '#fbf7ee';
-const BLUE = '#3b78c4';
-const CLAY = '#c9713c';
 
 /** Sways whatever it holds from its base, each one on its own beat. */
 function Swaying({ at, amount = 0.06, children }: { at: [number, number, number]; amount?: number; children: ReactNode }) {
@@ -158,99 +157,6 @@ function Stork() {
   );
 }
 
-/** A whitewashed khata under a thatched hip roof, with blue shutters and a clay-coloured plinth. */
-function House({ at, snow, season }: { at: P2; snow: boolean; season: Season }) {
-  const roof = snow ? SNOW : THATCH;
-  return (
-    <group position={[at[0], 0, at[1]]}>
-      {/* pryzba: the clay bench around the base */}
-      <mesh castShadow receiveShadow position={[0, 0.18, 0]}>
-        <boxGeometry args={[3.7, 0.36, 2.9]} />
-        <Mat color={CLAY} />
-      </mesh>
-      {/* walls take no cast shadow: under deep eaves they would lose the whitewash that makes a khata */}
-      <mesh castShadow position={[0, 1.05, 0]}>
-        <boxGeometry args={[3.4, 1.7, 2.6]} />
-        <Mat color={WHITEWASH} />
-      </mesh>
-      {/* thatch: a tall hip roof with deep eaves, in two tiers */}
-      <mesh castShadow position={[0, 2.2, 0]} rotation={[0, Math.PI / 4, 0]} scale={[1.3, 1, 1]}>
-        <cylinderGeometry args={[1.5, 2.75, 0.7, 4]} />
-        <Mat color={snow ? SNOW : THATCH_DARK} />
-      </mesh>
-      <mesh castShadow position={[0, 3.2, 0]} rotation={[0, Math.PI / 4, 0]} scale={[1.3, 1, 1]}>
-        <coneGeometry args={[1.62, 1.5, 4]} />
-        <Mat color={roof} />
-      </mesh>
-      <mesh castShadow position={[1.0, 3.1, -0.4]}>
-        <boxGeometry args={[0.4, 1.1, 0.4]} />
-        <Mat color={WHITEWASH} />
-      </mesh>
-      <group position={[-1.1, 3.55, 0.1]}>
-        <Stork />
-      </group>
-
-      {/* door and windows face the camera, trimmed in blue */}
-      <mesh position={[-0.7, 0.95, 1.31]}>
-        <boxGeometry args={[0.72, 1.3, 0.06]} />
-        <Mat color={BLUE} />
-      </mesh>
-      {[[0.75, 1.31, 0], [1.71, 0, Math.PI / 2]].map(([px, pz, rot], i) => (
-        <group key={i} position={[i === 0 ? px : 1.71, 1.2, i === 0 ? pz : 0]} rotation={[0, rot, 0]}>
-          <mesh>
-            <boxGeometry args={[0.78, 0.7, 0.05]} />
-            <Mat color={BLUE} />
-          </mesh>
-          <mesh position={[0, 0, 0.02]}>
-            <boxGeometry args={[0.56, 0.48, 0.05]} />
-            <Mat color="#cfe8f7" />
-          </mesh>
-          {/* embroidered-looking band under the window */}
-          <mesh position={[0, -0.47, 0.01]}>
-            <boxGeometry args={[0.78, 0.07, 0.04]} />
-            <Mat color="#c62828" />
-          </mesh>
-        </group>
-      ))}
-
-      {!snow && (
-        <>
-          <Malva x={0.25} z={1.6} color="#e91e63" />
-          <Malva x={1.3} z={1.62} color="#f8bbd0" />
-          <Malva x={1.62} z={1.55} color="#d81b60" />
-          {season !== 'spring' && [2.3, 2.85, 3.4].map((x, i) => (
-            <Sunflower key={x} x={x} z={0.9 - i * 0.5} h={1.45 + (i % 2) * 0.25} />
-          ))}
-        </>
-      )}
-    </group>
-  );
-}
-
-function Doghouse({ at, snow }: { at: P2; snow: boolean }) {
-  return (
-    <group position={[at[0], 0, at[1]]} rotation={[0, 0.3, 0]}>
-      <mesh castShadow position={[0, 0.4, 0]}>
-        <boxGeometry args={[1, 0.8, 1.1]} />
-        <Mat color={WHITEWASH} />
-      </mesh>
-      <mesh castShadow position={[0, 1.08, 0]} rotation={[0, Math.PI / 4, 0]}>
-        <coneGeometry args={[1, 0.7, 4]} />
-        <Mat color={snow ? SNOW : THATCH} />
-      </mesh>
-      <mesh position={[0, 0.32, 0.56]}>
-        <boxGeometry args={[0.45, 0.6, 0.04]} />
-        <Mat color="#3e2723" />
-      </mesh>
-      {/* bowl */}
-      <mesh castShadow position={[0.9, 0.07, 0.7]}>
-        <cylinderGeometry args={[0.2, 0.15, 0.14, 8]} />
-        <Mat color={CLAY} />
-      </mesh>
-    </group>
-  );
-}
-
 function Pond({ at, snow, foliage, water }: { at: P2; snow: boolean; foliage: string; water: string }) {
   return (
     <group position={[at[0], 0, at[1]]}>
@@ -285,53 +191,6 @@ function Pond({ at, snow, foliage, water }: { at: P2; snow: boolean; foliage: st
           <Mat color={foliage} />
         </mesh>
       ))}
-    </group>
-  );
-}
-
-/** Krynytsia-zhuravel: a log well with a tall counterweighted sweep. */
-function Well({ at, snow }: { at: P2; snow: boolean }) {
-  return (
-    <group position={[at[0], 0, at[1]]}>
-      <mesh castShadow position={[0, 0.35, 0]}>
-        <boxGeometry args={[1.1, 0.7, 1.1]} />
-        <Mat color="#a1774f" />
-      </mesh>
-      <mesh position={[0, 0.71, 0]}>
-        <boxGeometry args={[0.8, 0.02, 0.8]} />
-        <Mat color="#263238" />
-      </mesh>
-      {snow && (
-        <mesh position={[0, 0.74, 0.46]}>
-          <boxGeometry args={[1.1, 0.06, 0.18]} />
-          <Mat color={SNOW} />
-        </mesh>
-      )}
-      {/* forked post */}
-      <mesh castShadow position={[-1.0, 1.25, 0]}>
-        <cylinderGeometry args={[0.07, 0.1, 2.5, 5]} />
-        <Mat color="#8d6748" />
-      </mesh>
-      {/* the sweep: long arm over the well, short weighted end behind */}
-      <group position={[-1.0, 2.5, 0]} rotation={[0, 0, -0.42]}>
-        <mesh castShadow position={[0.35, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.045, 0.06, 3.1, 5]} />
-          <Mat color="#8d6748" />
-        </mesh>
-        <mesh castShadow position={[-1.1, 0, 0]}>
-          <boxGeometry args={[0.3, 0.26, 0.26]} />
-          <Mat color="#6d4c41" />
-        </mesh>
-      </group>
-      {/* rope and bucket */}
-      <mesh position={[0.72, 1.45, 0]}>
-        <cylinderGeometry args={[0.012, 0.012, 0.95, 3]} />
-        <Mat color="#5d4037" />
-      </mesh>
-      <mesh castShadow position={[0.72, 0.92, 0]}>
-        <cylinderGeometry args={[0.17, 0.13, 0.26, 7]} />
-        <Mat color="#a1774f" />
-      </mesh>
     </group>
   );
 }
@@ -531,14 +390,14 @@ function scatterOver(layout: FarmLayout, keepOut: P2[]) {
 
 export function Farmstead({ layout, palette, season, night }: { layout: FarmLayout; palette: ScenePalette; season: Season; night: boolean }) {
   const d = useMemo(() => decorSpots(layout), [layout]);
-  const keepOut = useMemo<P2[]>(() => [d.house, d.doghouse, d.pond, d.well, d.scarecrow, d.flowerbed, d.barrel, d.haystack, d.kalyna], [d]);
+  const keepOut = useMemo<P2[]>(() => [d.house, d.doghouse, d.pond, d.well, d.scarecrow, d.flowerbed, d.barrel, d.haystack, d.kalyna, d.windmill], [d]);
   const scatter = useMemo(() => scatterOver(layout, keepOut), [layout, keepOut]);
   const { field } = layout;
   const snow = palette.snow;
 
   // Stepping stones from the door to the back edge of the field.
-  const doorX = d.house[0] - 0.6;
-  const doorZ = d.house[1] + 2.3;
+  const doorX = d.house[0] - 1.1;
+  const doorZ = d.house[1] + 3.2;
   const fieldEdgeZ = field.cz - field.d / 2 - 0.5;
   const steps = Math.max(1, Math.round((fieldEdgeZ - doorZ) / 0.75));
 
@@ -555,7 +414,22 @@ export function Farmstead({ layout, palette, season, night }: { layout: FarmLayo
         <Mat color={snow ? '#b9aca0' : '#7b5a3c'} />
       </mesh>
 
-      <House at={d.house} snow={snow} season={season} />
+      <Khata at={d.house} snow={snow}>
+        <group position={[-1.3, 4.25, 0.1]}>
+          <Stork />
+        </group>
+        {!snow && (
+          <>
+            <Malva x={0.9} z={2.45} color="#e91e63" />
+            <Malva x={1.85} z={2.5} color="#f8bbd0" />
+            <Malva x={2.35} z={2.2} color="#d81b60" />
+            {season !== 'spring' && [2.75, 3.3, 3.85].map((x, i) => (
+              <Sunflower key={x} x={x} z={0.9 - i * 0.5} h={1.45 + (i % 2) * 0.25} />
+            ))}
+          </>
+        )}
+      </Khata>
+      <Windmill at={d.windmill} snow={snow} />
       <Doghouse at={d.doghouse} snow={snow} />
       <Pond at={d.pond} snow={snow} foliage={palette.foliage} water={palette.water} />
       <Well at={d.well} snow={snow} />

@@ -58,7 +58,8 @@ describe('decorSpots', () => {
       it(`keeps decor off the field and pen (${maxAnimals} animals, ${portrait ? 'portrait' : 'landscape'})`, () => {
         const L = farmLayout(maxAnimals, portrait);
         const d = decorSpots(L);
-        const points: [number, number][] = [d.house, d.doghouse, d.pond, d.well, d.scarecrow, d.flowerbed, d.barrel, d.haystack, d.kalyna, ...d.trees];
+        const points: [number, number][] = [d.house, d.doghouse, d.pond, d.well, d.scarecrow, d.flowerbed, d.barrel, d.haystack, d.kalyna, d.windmill, ...d.trees];
+        expect(d.windmill).toBeDefined();
         expect(d.haystack).toBeDefined();
         expect(d.kalyna).toBeDefined();
         expect(d.trees.length).toBeGreaterThanOrEqual(4);

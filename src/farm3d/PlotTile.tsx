@@ -1,5 +1,6 @@
 import { memo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { RoundedBox } from '@react-three/drei';
 import { AdditiveBlending, type Group, type Mesh, type MeshBasicMaterial } from 'three';
 import { haloTexture } from './glow';
 import { damp, growthScale, springStep, type Spring } from './motion';
@@ -135,7 +136,10 @@ export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock,
   return (
     <group position={[x, 0, z]}>
       <group ref={root}>
-      <mesh
+      <RoundedBox
+        args={[TILE, locked ? 0.08 : 0.24, TILE]}
+        radius={locked ? 0.03 : 0.09}
+        smoothness={3}
         receiveShadow
         castShadow={!locked}
         position={[0, locked ? 0.03 : 0.1, 0]}
@@ -153,9 +157,8 @@ export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock,
           document.body.style.cursor = 'auto';
         }}
       >
-        <boxGeometry args={[TILE, locked ? 0.06 : 0.2, TILE]} />
         <Mat color={soil} />
-      </mesh>
+      </RoundedBox>
 
       {bouncing && <ReadyGlow />}
 

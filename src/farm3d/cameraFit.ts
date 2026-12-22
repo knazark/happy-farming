@@ -64,7 +64,7 @@ export function viewModel(layout: FarmLayout, viewportW: number, viewportH: numb
   const w = Math.max(1, viewportW);
   const h = Math.max(1, viewportH);
   const d = decorSpots(layout);
-  const decor: Rect[] = [d.house, d.doghouse, d.pond, d.well, d.scarecrow, d.flowerbed, d.barrel, d.haystack, d.kalyna, ...d.trees]
+  const decor: Rect[] = [d.house, d.doghouse, d.pond, d.well, d.scarecrow, d.flowerbed, d.barrel, d.haystack, d.kalyna, d.windmill, ...d.trees]
     .map(([x, z]) => ({ cx: x, cz: z, w: DECOR_SIZE, d: DECOR_SIZE }));
   const all = extentsOf([layout.field, layout.pen, ...decor]);
   const extents: Extents = { minX: all.minX - SIDE, maxX: all.maxX + SIDE, minY: all.minY - FOOT, maxY: all.maxY + HEAD };
