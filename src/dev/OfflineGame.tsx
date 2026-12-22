@@ -50,6 +50,10 @@ function initialState(): GameState {
       // ?baby=0 makes them all newborn, ?baby=0.5 half grown; without it they are grown-ups.
       ...(params.has('baby') ? { bornAt: now - Number(params.get('baby')) * 60 * 60 * 1000 } : {}),
     })),
+    // ?weather=rainy|stormy|snowy sets the weather, held for an hour.
+    ...(['rainy', 'stormy', 'snowy', 'sunny'].includes(params.get('weather') ?? '')
+      ? { weather: { type: params.get('weather') as GameState['weather']['type'], changesAt: now + 3_600_000 } }
+      : {}),
     ...(season && (SEASON_ORDER as string[]).includes(season)
       ? { season: season as Season, seasonStartedAt: now }
       : {}),

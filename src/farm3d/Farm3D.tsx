@@ -3,6 +3,7 @@ import { CROPS } from '../constants/crops';
 import { ANIMALS } from '../constants/animals';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Canvas } from '@react-three/fiber';
+import { Color } from 'three';
 import { PointerWatch } from './PointerWatch';
 import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { useGame } from '../state/GameContext';
@@ -19,6 +20,7 @@ import { dragMove, dragStart, type Drag } from './dragPan';
 import { scenePalette } from './palette';
 import { useNightMode } from './useNightMode';
 import { PlotTile } from './PlotTile';
+import { Weather3D } from './Weather3D';
 import { AnimalPen } from './AnimalPen';
 import { Scene } from './Scene';
 import { setAmbience, sfx, stopAmbience, unlockAudio } from '../utils/farmSounds';
@@ -91,6 +93,13 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onUnavailable, farm
   const maxAnimals = state.maxAnimals ?? MAX_ANIMALS;
   const layout = useMemo(() => farmLayout(maxAnimals, portrait), [maxAnimals, portrait]);
   const zones = useMemo(() => zoneRects(layout), [layout]);
+  // Plots not bought yet are rough meadow: the season's grass, a shade off, so the lot still reads.
+  const wild = useMemo(() => {
+    const shade = (k: number) => `#${new Color(palette.grass).multiplyScalar(k).getHexString()}`;
+    return palette.snow
+      ? { ground: '#e3eaf2', hover: '#f2f6fb', weed: '#b9c7d6' }
+      : { ground: shade(0.9), hover: shade(1.04), weed: shade(0.62) };
+  }, [palette]);
   const pond = useMemo(() => decorSpots(layout).pond, [layout]);
   const lane = useMemo(() => tractorLane(layout), [layout]);
   const unlockMap = useMemo(
@@ -200,6 +209,8 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onUnavailable, farm
           )}
         </button>
       )}
+      {/* the sky's mood over the whole picture: overcast for rain, dark with lightning for a storm */}
+      {state.weather.type !== 'sunny' && <div className={`f3d-sky f3d-sky-${state.weather.type}`} aria-hidden="true" />}
       <div className="f3d-zoom">
         <button type="button" aria-label="Наблизити" onClick={() => setRawView(zoomBy(view, 1.3, model, size.w, size.h))}>+</button>
         <button type="button" aria-label="Віддалити" onClick={() => setRawView(zoomBy(view, 1 / 1.3, model, size.w, size.h))}>−</button>
@@ -229,6 +240,9 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onUnavailable, farm
                   unlock={unlockMap.get(i)}
                   bare={visiting}
                   soil={palette.soil}
+                  wild={wild.ground}
+                  wildHover={wild.hover}
+                  weed={wild.weed}
                   onPlotClick={onPlotClick}
                 />
               );
@@ -242,6 +256,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onUnavailable, farm
             )}
             {state.hasTractor && <Tractor lane={lane} working={(state.tractorFuel ?? 0) > 0} />}
             {state.hasAutoCollector && <Kaleb pen={layout.pen} working={(state.kalebFood ?? 0) > 0} />}
+            <Weather3D layout={layout} weather={state.weather.type} />
             <AnimalPen zones={zones} pond={pond} now={now} snow={palette.snow} onAnimalClick={onAnimalClick} farm={farm} visiting={visiting} />
           </Scene>
         </Canvas>

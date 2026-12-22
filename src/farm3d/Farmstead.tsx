@@ -404,7 +404,7 @@ export function Farmstead({ layout, palette, season, night }: { layout: FarmLayo
       {/* tilled bed under the plots */}
       <mesh receiveShadow position={[field.cx, 0.02, field.cz]}>
         <boxGeometry args={[field.w + 0.5, 0.04, field.d + 0.5]} />
-        <Mat color={snow ? '#b9aca0' : '#7b5a3c'} />
+        <Mat color={snow ? '#dcd6cc' : '#c8a46c'} />
       </mesh>
 
       <Khata at={d.house} snow={snow}>

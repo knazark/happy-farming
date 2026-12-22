@@ -18,6 +18,9 @@ import { Mat } from './Mat';
 export type UnlockInfo = { cost: number; level: number; playerLevel: number; playerCoins: number };
 
 const FURROW_COUNT = 5;
+/** Weeds on a wild plot: [x, z, height]; the last is a stone. */
+const WEEDS: [number, number, number][] = [[0.7, 0.5, 0.34], [-0.8, 0.2, 0.26], [0.2, -0.85, 0.3], [-0.45, -0.6, 0.22], [0.85, -0.3, 0.24], [-0.3, 0.9, 0]];
+
 const FURROWS = Array.from({ length: FURROW_COUNT }, (_, i) => ((i + 0.5) / FURROW_COUNT - 0.5) * (TILE - 0.3));
 
 /** A ripe plot glows: a bright rim around the tile and a pulsing pool of light under it. */
@@ -85,7 +88,7 @@ function Badges({ plot }: { plot: PlotState }) {
   );
 }
 
-export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock, bare = false, soil: soilColor, onPlotClick }: {
+export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock, bare = false, wild = '#8fb04a', wildHover = '#a3c45c', weed = '#5f9a2c', soil: soilColor, onPlotClick }: {
   index: number;
   x: number;
   z: number;
@@ -93,6 +96,10 @@ export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock,
   /** Clock for plots with a running timer; pass 0 for the rest so they skip re-rendering. */
   now: number;
   unlock?: UnlockInfo;
+  /** Ground of a plot that is not bought yet, its lighter shade under the pointer, and its weeds. */
+  wild?: string;
+  wildHover?: string;
+  weed?: string;
   /** No sign on a locked plot: someone else's land is not for sale. */
   bare?: boolean;
   /** Base soil colour for the season. */
@@ -149,7 +156,8 @@ export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock,
     () => signFace(price === undefined ? undefined : { cost: price, level: needLevel ?? 0, playerLevel: haveLevel ?? 0, playerCoins: enough ? price : -1 }),
     [price, needLevel, haveLevel, enough],
   );
-  const soil = locked ? (hover ? '#a9b8a0' : '#9aa892') : hover ? '#8d6748' : bouncing ? '#7a5638' : soilColor;
+  const soil = hover ? '#8d6748' : bouncing ? '#7a5638' : soilColor;
+  const ridge = hover ? '#9c7654' : '#845c3c';
 
   return (
     <group
@@ -166,29 +174,66 @@ export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock,
       }}
     >
       <group ref={root}>
-      <RoundedBox
-        args={[TILE, locked ? 0.08 : 0.24, TILE]}
-        radius={locked ? 0.03 : 0.09}
-        smoothness={3}
-        receiveShadow
-        castShadow={!locked}
-        position={[0, locked ? 0.03 : 0.1, 0]}
-        onClick={(e) => {
-          e.stopPropagation();
-          onClick();
-        }}
-      >
-        <Mat color={soil} />
-      </RoundedBox>
+      {locked ? (
+        // Not yours yet: a patch of rough meadow, with weeds and a stone or two.
+        <>
+          <RoundedBox
+            args={[TILE, 0.06, TILE]}
+            radius={0.025}
+            smoothness={2}
+            receiveShadow
+            position={[0, 0.055, 0]}
+            onClick={(e) => {
+              e.stopPropagation();
+              onClick();
+            }}
+          >
+            <Mat color={hover ? wildHover : wild} />
+          </RoundedBox>
+          {WEEDS.map(([wx, wz, h], i) => {
+            // every plot grows its weeds in its own places
+            const turn = index * 2.399 + i * 1.7;
+            const px = Math.cos(turn) * wx - Math.sin(turn) * wz;
+            const pz = Math.sin(turn) * wx + Math.cos(turn) * wz;
+            return i === WEEDS.length - 1 ? (
+              <mesh key={i} castShadow position={[px, 0.13, pz]} scale={[1.2, 0.7, 1]}>
+                <icosahedronGeometry args={[0.13, 1]} />
+                <Mat color="#a8a6a0" />
+              </mesh>
+            ) : (
+              <mesh key={i} castShadow position={[px, 0.08 + h / 2, pz]} rotation={[0, turn, (i % 2 ? 1 : -1) * 0.18]}>
+                <coneGeometry args={[0.07, h, 4]} />
+                <Mat color={weed} />
+              </mesh>
+            );
+          })}
+        </>
+      ) : (
+        // A bed as in a village garden: a low mound of dark earth, ridged for planting.
+        <>
+          <RoundedBox
+            args={[TILE - 0.08, 0.22, TILE - 0.08]}
+            radius={0.1}
+            smoothness={3}
+            receiveShadow
+            position={[0, 0.11, 0]}
+            onClick={(e) => {
+              e.stopPropagation();
+              onClick();
+            }}
+          >
+            <Mat color={soil} />
+          </RoundedBox>
+          {FURROWS.map((fz) => (
+            <mesh key={fz} position={[0, 0.205, fz]} rotation={[0, 0, Math.PI / 2]} scale={[0.55, 1, 1]} receiveShadow>
+              <cylinderGeometry args={[0.16, 0.16, TILE - 0.34, 8]} />
+              <Mat color={ridge} />
+            </mesh>
+          ))}
+        </>
+      )}
 
       {bouncing && <ReadyGlow />}
-
-      {!locked && FURROWS.map((fz) => (
-        <mesh key={fz} position={[0, 0.215, fz]} receiveShadow>
-          <boxGeometry args={[TILE - 0.25, 0.04, 0.2]} />
-          <Mat color="#5a3d28" />
-        </mesh>
-      ))}
 
       <group ref={content} position={[0, 0.2, 0]}>
         {(visual.kind === 'growing' || visual.kind === 'ready') && (

@@ -101,3 +101,15 @@
 
 /* Rewards flying over the page (see fly.ts). */
 .f3d-fly { position: fixed; left: 0; top: 0; z-index: 60; font-size: 28px; line-height: 1; pointer-events: none; will-change: transform, opacity; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25)); }
+
+/* Weather over the scene: a tint for the light, and lightning in a storm */
+.f3d-sky { position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity 0.8s; }
+.f3d-sky-rainy { background: linear-gradient(180deg, rgba(52, 74, 104, 0.34), rgba(52, 74, 104, 0.14)); }
+.f3d-sky-stormy { background: linear-gradient(180deg, rgba(28, 36, 62, 0.52), rgba(28, 36, 62, 0.3)); animation: f3d-lightning 9s linear infinite; }
+.f3d-sky-snowy { background: linear-gradient(180deg, rgba(214, 228, 245, 0.3), rgba(214, 228, 245, 0.1)); }
+@keyframes f3d-lightning {
+  0%, 61%, 63.5%, 66%, 100% { background-color: transparent; }
+  62% { background-color: rgba(255, 255, 255, 0.75); }
+  64.5% { background-color: rgba(255, 255, 255, 0.5); }
+}
+@media (prefers-reduced-motion: reduce) { .f3d-sky-stormy { animation: none; } }
