@@ -1,0 +1,130 @@
+[
+ {
+  "file": "chicken-1.mp3",
+  "kind": "chicken",
+  "title": "File:Hen announcing shes lain an egg.ogg",
+  "licence": "Public domain",
+  "author": "alys",
+  "source": "https://commons.wikimedia.org/wiki/File:Hen_announcing_shes_lain_an_egg.ogg"
+ },
+ {
+  "file": "chicken-2.mp3",
+  "kind": "chicken",
+  "title": "File:Hens leaving coop.ogg",
+  "licence": "Public domain",
+  "author": "alys",
+  "source": "https://commons.wikimedia.org/wiki/File:Hens_leaving_coop.ogg"
+ },
+ {
+  "file": "rooster-1.mp3",
+  "kind": "rooster",
+  "title": "File:Medium rooster crowing.ogg",
+  "licence": "Public domain",
+  "author": "alys",
+  "source": "https://commons.wikimedia.org/wiki/File:Medium_rooster_crowing.ogg"
+ },
+ {
+  "file": "rooster-2.mp3",
+  "kind": "rooster",
+  "title": "File:Small rooster crowing.ogg",
+  "licence": "Public domain",
+  "author": "alys",
+  "source": "https://commons.wikimedia.org/wiki/File:Small_rooster_crowing.ogg"
+ },
+ {
+  "file": "sheep-1.mp3",
+  "kind": "sheep",
+  "title": "File:Sheep bleating.ogg",
+  "licence": "Public domain",
+  "author": "earthcalling",
+  "source": "https://commons.wikimedia.org/wiki/File:Sheep_bleating.ogg"
+ },
+ {
+  "file": "sheep-2.mp3",
+  "kind": "sheep",
+  "title": "File:Sheep bleat.ogg",
+  "licence": "CC0",
+  "author": "Eviatar Bach",
+  "source": "https://commons.wikimedia.org/wiki/File:Sheep_bleat.ogg"
+ },
+ {
+  "file": "goat-1.mp3",
+  "kind": "goat",
+  "title": "File:Herd of goats bleating.ogg",
+  "licence": "Public domain",
+  "author": "stephan",
+  "source": "https://commons.wikimedia.org/wiki/File:Herd_of_goats_bleating.ogg"
+ },
+ {
+  "file": "horse-1.mp3",
+  "kind": "horse",
+  "title": "File:Wiehern.ogg",
+  "licence": "Public domain",
+  "author": "Hü.",
+  "source": "https://commons.wikimedia.org/wiki/File:Wiehern.ogg"
+ },
+ {
+  "file": "thunder-1.mp3",
+  "kind": "thunder",
+  "title": "File:Thunder and rain on a v.ogg",
+  "licence": "Public domain",
+  "author": "ezwa",
+  "source": "https://commons.wikimedia.org/wiki/File:Thunder_and_rain_on_a_v.ogg"
+ },
+ {
+  "file": "thunder-2.mp3",
+  "kind": "thunder",
+  "title": "File:Rain and thunder (1).ogg",
+  "licence": "Public domain",
+  "author": "ezwa",
+  "source": "https://commons.wikimedia.org/wiki/File:Rain_and_thunder_(1).ogg"
+ },
+ {
+  "file": "frog-1.mp3",
+  "kind": "frog",
+  "title": "File:Edible frogs, sounds. May. The Village of Krzemienica, Łódź Voivodeship, Poland.ogg",
+  "licence": "Public domain",
+  "author": "WrS.tm.pl",
+  "source": "https://commons.wikimedia.org/wiki/File:Edible_frogs,_sounds._May._The_Village_of_Krzemienica,_Łódź_Voivodeship,_Poland.ogg"
+ },
+ {
+  "file": "rain-1.mp3",
+  "kind": "rain",
+  "title": "File:Rain.ogg",
+  "licence": "Public domain",
+  "author": "ジダネ",
+  "source": "https://commons.wikimedia.org/wiki/File:Rain.ogg"
+ },
+ {
+  "file": "rain-2.mp3",
+  "kind": "rain",
+  "title": "File:Rain on a veranda and t.ogg",
+  "licence": "Public domain",
+  "author": "ezwa",
+  "source": "https://commons.wikimedia.org/wiki/File:Rain_on_a_veranda_and_t.ogg"
+ },
+ {
+  "file": "birds-1.mp3",
+  "kind": "birds",
+  "title": "File:En-us-dawn chorus.oga",
+  "licence": "CC0",
+  "author": "Paul2520",
+  "source": "https://commons.wikimedia.org/wiki/File:En-us-dawn_chorus.oga"
+ },
+ {
+  "file": "birds-2.mp3",
+  "kind": "birds",
+  "title": "File:Reggelirigók.ogg",
+  "licence": "Public domain",
+  "author": "Ödönke",
+  "source": "https://commons.wikimedia.org/wiki/File:Reggelirigók.ogg"
+ },
+ {
+  "file": "whoosh-1.mp3",
+  "kind": "whoosh",
+  "title": "File:Alien technology scanning device.ogg",
+  "licence": "Public domain",
+  "author": "stephan",
+  "source": "https://commons.wikimedia.org/wiki/File:Alien_technology_scanning_device.ogg"
+ }
+]
