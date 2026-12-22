@@ -6,6 +6,7 @@ import { Canvas } from '@react-three/fiber';
 import { PointerWatch } from './PointerWatch';
 import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import { useGame } from '../state/GameContext';
+import type { AnimalSlot, GameState } from '../types';
 import { getPerPlotUnlockInfo } from '../engine/economy';
 import { MAX_ANIMALS } from '../constants/game';
 import { animalZone, decorSpots, farmLayout, plotPosition, zoneRects, tractorLane } from './layout';
@@ -29,7 +30,14 @@ export interface Farm3DProps {
   onOpenShop?: () => void;
   /** Called when the WebGL context is lost, so the caller can say the farm is unavailable. */
   onUnavailable?: () => void;
+  /** Show this farm instead of the player's own (a friend's). */
+  farm?: GameState;
+  /** Visiting: no prices on locked plots, animals only to pet, and only crops count as ready. */
+  visiting?: boolean;
 }
+
+const NO_ANIMALS: AnimalSlot[] = [];
+const NO_PRICES: ReturnType<typeof getPerPlotUnlockInfo> = new Map();
 
 const CROP_BY_EMOJI: Record<string, string> = {
   '🪵': 'firewood',
@@ -37,8 +45,9 @@ const CROP_BY_EMOJI: Record<string, string> = {
   ...Object.fromEntries(Object.values(CROPS).map((c) => [c.emoji, c.id])),
 };
 
-export default function Farm3D({ onPlotClick, onAnimalClick, onUnavailable }: Farm3DProps) {
-  const { state } = useGame();
+export default function Farm3D({ onPlotClick, onAnimalClick, onUnavailable, farm, visiting = false }: Farm3DProps) {
+  const own = useGame().state;
+  const state = farm ?? own;
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [now, setNow] = useState(() => Date.now());
@@ -68,8 +77,8 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onUnavailable }: Fa
 
   // What is waiting for the player: shown as one big button, and announced with a chime when it grows.
   const ready = useMemo(
-    () => readySummary(state.plots, state.animals, now, state.feedActiveUntil),
-    [state.plots, state.animals, now, state.feedActiveUntil],
+    () => readySummary(state.plots, visiting ? NO_ANIMALS : state.animals, now, state.feedActiveUntil),
+    [state.plots, state.animals, now, state.feedActiveUntil, visiting],
   );
   const lastReady = useRef(0);
   useEffect(() => {
@@ -85,8 +94,8 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onUnavailable }: Fa
   const pond = useMemo(() => decorSpots(layout).pond, [layout]);
   const lane = useMemo(() => tractorLane(layout), [layout]);
   const unlockMap = useMemo(
-    () => getPerPlotUnlockInfo(state.plots, state.level, state.coins),
-    [state.plots, state.level, state.coins],
+    () => (visiting ? NO_PRICES : getPerPlotUnlockInfo(state.plots, state.level, state.coins)),
+    [state.plots, state.level, state.coins, visiting],
   );
 
   const model = useMemo(() => viewModel(layout, size.w, size.h, portrait), [layout, size.w, size.h, portrait]);
@@ -218,6 +227,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onUnavailable }: Fa
                   plot={plot}
                   now={needsClock(plot) ? now : 0}
                   unlock={unlockMap.get(i)}
+                  bare={visiting}
                   soil={palette.soil}
                   onPlotClick={onPlotClick}
                 />
@@ -232,7 +242,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onUnavailable }: Fa
             )}
             {state.hasTractor && <Tractor lane={lane} working={(state.tractorFuel ?? 0) > 0} />}
             {state.hasAutoCollector && <Kaleb pen={layout.pen} working={(state.kalebFood ?? 0) > 0} />}
-            <AnimalPen zones={zones} pond={pond} now={now} snow={palette.snow} onAnimalClick={onAnimalClick} />
+            <AnimalPen zones={zones} pond={pond} now={now} snow={palette.snow} onAnimalClick={onAnimalClick} farm={farm} visiting={visiting} />
           </Scene>
         </Canvas>
       )}

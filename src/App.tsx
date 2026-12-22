@@ -1,4 +1,5 @@
 import { ItemIcon } from './components/ItemIcon';
+import { useHudHeight } from './utils/useHudHeight';
 import { useState, useCallback, useEffect, useRef, lazy, Suspense } from 'react';
 import { Routes, Route, Outlet, useSearchParams, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -222,15 +223,7 @@ export function GameContent() {
     (slot) => animalStatus(slot, Date.now(), state.feedActiveUntil).kind !== 'producing',
   ).length;
 
-  // The scene's own buttons sit just under the floating header, however tall it wraps.
-  useEffect(() => {
-    const hud = document.querySelector<HTMLElement>('.hud');
-    const root = hud?.parentElement;
-    if (!hud || !root || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => root.style.setProperty('--hud-h', `${hud.offsetHeight}px`));
-    ro.observe(hud);
-    return () => ro.disconnect();
-  }, []);
+  useHudHeight();
 
   const farmDown = (
     <div className="farm-down" role="alert">

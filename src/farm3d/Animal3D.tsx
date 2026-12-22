@@ -23,7 +23,7 @@ import { attention, cheerDelay, lookYaw, petted } from './attention';
 const WALK_SPEED = 0.55;
 const TIP_MS = 3000;
 
-export function Animal3D({ slot, status, grown = 1, pen, swim, start, rigged = true, onClick }: {
+export function Animal3D({ slot, status, grown = 1, pen, swim, start, rigged = true, quiet = false, onClick }: {
   slot: AnimalSlot;
   status: AnimalStatus;
   /** 0 newborn .. 1 grown-up. */
@@ -34,6 +34,8 @@ export function Animal3D({ slot, status, grown = 1, pen, swim, start, rigged = t
   start: [number, number];
   /** Use the skinned Blender model when this species has one. */
   rigged?: boolean;
+  /** Someone else's animal: it can be petted, but shows no timers. */
+  quiet?: boolean;
   onClick: () => void;
 }) {
   const animal = ANIMALS[slot.animalId];
@@ -199,7 +201,7 @@ export function Animal3D({ slot, status, grown = 1, pen, swim, start, rigged = t
           petted(root.current.position.x, root.current.position.z, performance.now());
           seenTap.current = attention.tapAt; // its own jump is already under way
         }
-        if (status.kind === 'producing') setTip(true);
+        if (status.kind === 'producing' && !quiet) setTip(true);
         onClick();
       }}
       onPointerOver={(e) => {

@@ -4,6 +4,8 @@ import { useEffect, useReducer } from 'react';
 import { GameContext } from '../state/GameContext';
 import { gameReducer, createInitialState } from '../state/gameReducer';
 import { GameContent } from '../App';
+import { HUD } from '../components/HUD';
+import { FriendFarmScene } from '../components/FriendFarmView';
 import { ANIMALS } from '../constants/animals';
 import { SEASON_ORDER } from '../constants/seasons';
 import { CROPS } from '../constants/crops';
@@ -60,6 +62,26 @@ export default function OfflineGame() {
     const id = setInterval(() => dispatch({ type: 'TICK', now: Date.now() }), 1000);
     return () => clearInterval(id);
   }, []);
+  // ?visit=1 shows this same farm the way a visiting friend would see it.
+  if (new URLSearchParams(window.location.search).has('visit')) {
+    return (
+      <GameContext.Provider value={{ state, dispatch }}>
+        <div className={`game-layout-v2 season-${state.season} view-3d`}>
+          <HUD />
+          <div className="game-center">
+            <FriendFarmScene
+              state={state}
+              profile={{ name: 'Марічка', avatar: '👩‍🌾', level: 7 }}
+              online
+              helpedToday={false}
+              onPlotClick={(i) => dispatch({ type: 'HARVEST', plotIndex: i })}
+              onBack={() => window.history.back()}
+            />
+          </div>
+        </div>
+      </GameContext.Provider>
+    );
+  }
   return (
     <GameContext.Provider value={{ state, dispatch }}>
       <GameContent />

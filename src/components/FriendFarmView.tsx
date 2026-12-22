@@ -1,11 +1,12 @@
-import { useEffect, useState, useCallback } from 'react';
+import { lazy, Suspense, useEffect, useState, useCallback } from 'react';
 import { loadGameState, harvestFriendPlot, getFarmerProfile, getFarmerId, getInteraction, recordHelp, type FarmerProfile } from '../firebase/rtdb';
 import { useGame } from '../state/GameContext';
-import { PlotCell } from './PlotCell';
-import { AnimalCard, groupAnimals } from './AnimalCard';
+import { FarmErrorBoundary } from '../farm3d/FarmErrorBoundary';
 import { showToast } from './Toast';
 import { CROPS } from '../constants/crops';
 import type { GameState } from '../types';
+
+const Farm3D = lazy(() => import('../farm3d/Farm3D'));
 
 const HARVEST_REWARD_PERCENT = 0.15; // 15% of crop sellPrice
 
@@ -19,7 +20,6 @@ export function FriendFarmView({ friendId, onBack }: FriendFarmViewProps) {
   const [state, setState] = useState<GameState | null>(null);
   const [profile, setProfile] = useState<FarmerProfile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [now, setNow] = useState(Date.now());
   const [helpedToday, setHelpedToday] = useState(false);
   const [helpRecorded, setHelpRecorded] = useState(false);
   const [harvesting, setHarvesting] = useState(false);
@@ -58,11 +58,6 @@ export function FriendFarmView({ friendId, onBack }: FriendFarmViewProps) {
     load();
     return () => { cancelled = true; };
   }, [friendId]);
-
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 250);
-    return () => clearInterval(id);
-  }, []);
 
   const handlePlotClick = useCallback(async (plotIndex: number) => {
     if (!state || harvesting || helpedToday) return;
@@ -129,144 +124,92 @@ export function FriendFarmView({ friendId, onBack }: FriendFarmViewProps) {
     }
   }, [state, harvesting, helpedToday, helpRecorded, friendId, myState.profile.name, profile?.name, dispatch]);
 
-  if (loading) {
-    return (
-      <div className="friend-farm" style={{ textAlign: 'center', padding: '48px 16px' }}>
-        <div style={{ fontSize: '24px' }}>🌾 Завантаження ферми...</div>
+  // A message in the farm's own frame, with the way home.
+  const notice = (title: string, text?: string) => (
+    <div className="farm-down">
+      <div className="farm-down-card">
+        <div className="farm-down-icon">{profile?.avatar ?? '🌾'}</div>
+        <h2>{title}</h2>
+        {text && <p>{text}</p>}
+        <button type="button" className="btn btn-buy" onClick={onBack}>← Додому</button>
       </div>
-    );
-  }
-
-  if (!profile) {
-    return (
-      <div className="friend-farm" style={{ textAlign: 'center', padding: '48px 16px' }}>
-        <div style={{ fontSize: '18px', marginBottom: '16px' }}>Не вдалося знайти фермера</div>
-        <button onClick={onBack} style={{
-          background: 'none', border: '1px solid #999', borderRadius: '8px',
-          padding: '8px 16px', fontSize: '16px', cursor: 'pointer',
-        }}>← Назад</button>
-      </div>
-    );
-  }
-
-  const noop = () => {};
-
-  // Count ready plots (crops + wood)
-  const readyCount = state ? state.plots.filter(p => p.status === 'ready' || p.status === 'wood_ready').length : 0;
-
-  const header = (
-    <div style={{
-      display: 'flex', alignItems: 'center', gap: '12px',
-      padding: '12px 16px', background: 'rgba(255,255,255,0.9)',
-      borderRadius: '12px', marginBottom: '12px', backdropFilter: 'blur(8px)',
-    }}>
-      <button onClick={onBack} style={{
-        background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', padding: '4px 8px',
-      }}>← Назад</button>
-      <span style={{ fontSize: '28px' }}>{profile.avatar}</span>
-      <div style={{ flex: 1 }}>
-        <div style={{ fontWeight: 700, fontSize: '16px' }}>{profile.name}</div>
-        <div style={{ fontSize: '13px', color: '#666' }}>
-          {profile.level}⭐
-          {friendOnline && <span style={{ marginLeft: '6px', color: '#4CAF50' }}>🟢 онлайн</span>}
-        </div>
-      </div>
-      {state && !helpedToday && readyCount > 0 && (
-        <div style={{
-          background: '#4CAF50', color: '#fff', padding: '4px 10px',
-          borderRadius: '10px', fontSize: '12px', fontWeight: 700,
-        }}>
-          🌾 {readyCount} готово
-        </div>
-      )}
-      {helpedToday && (
-        <div style={{
-          background: '#F5F5F5', color: '#999', padding: '4px 10px',
-          borderRadius: '10px', fontSize: '12px',
-        }}>
-          ✅ Допомога надана
-        </div>
-      )}
     </div>
   );
 
-  // Profile exists but no gameState saved yet
+  if (loading) return notice('Завантаження ферми…');
+  if (!profile) return notice('Не вдалося знайти фермера');
+  // Profile exists but no farm saved yet
   if (!state) {
-    return (
-      <div className="friend-farm">
-        {header}
-        <div style={{
-          textAlign: 'center', padding: '32px 16px',
-          background: 'rgba(255,255,255,0.8)', borderRadius: '12px',
-        }}>
-          <div style={{ fontSize: '48px', marginBottom: '12px' }}>{profile.avatar}</div>
-          <div style={{ fontSize: '16px', fontWeight: 700, marginBottom: '4px' }}>{profile.name}</div>
-          <div style={{ color: '#666', fontSize: '14px', marginBottom: '8px' }}>
-            🏆 Рахунок: {profile.score} · 🐾 Тварин: {profile.animalCount} · 🌱 Ділянок: {profile.unlockedPlots}
-          </div>
-          <div style={{ color: '#999', fontSize: '13px', marginBottom: '12px' }}>
-            Ферма ще зберігається — спробуйте пізніше
-          </div>
-          <button onClick={onBack} style={{
-            background: '#C7762B', color: '#fff', border: 'none', borderRadius: '10px',
-            padding: '8px 20px', fontSize: '14px', cursor: 'pointer',
-          }}>← Назад</button>
-        </div>
-      </div>
+    return notice(
+      profile.name,
+      `Рахунок: ${profile.score} · тварин: ${profile.animalCount} · ділянок: ${profile.unlockedPlots}. Ферма ще зберігається — спробуйте пізніше.`,
     );
   }
 
-  const groups = groupAnimals(state.animals, now, state.feedActiveUntil);
-  const canHarvest = !helpedToday && !harvesting;
-
   return (
-    <div className={`friend-farm ${canHarvest ? 'friend-farm-harvest' : ''}`}>
-      {header}
+    <FriendFarmScene
+      state={state}
+      profile={profile}
+      online={friendOnline}
+      helpedToday={helpedToday}
+      onPlotClick={!helpedToday && !harvesting ? handlePlotClick : undefined}
+      onBack={onBack}
+    />
+  );
+}
 
-      {!helpedToday && readyCount > 0 && (
-        <div style={{
-          textAlign: 'center', padding: '8px', marginBottom: '8px',
-          background: 'rgba(76, 175, 80, 0.15)', borderRadius: '10px',
-          fontSize: '13px', color: '#2E7D32',
-        }}>
-          Натисніть на готову ділянку, щоб зібрати врожай для друга! 🌾
-        </div>
-      )}
-
-      <div className="farm-view">
-        <div className="farm-grid">
-          {state.plots.map((plot, i) => (
-            <PlotCell
-              key={i}
-              plot={plot}
-              index={i}
-              now={now}
-              isHovered={false}
-              onClick={canHarvest && (plot.status === 'ready' || plot.status === 'wood_ready') ? () => handlePlotClick(i) : noop}
-              onMouseEnter={noop}
-              onMouseLeave={noop}
-            />
-          ))}
-        </div>
-        <div className="animal-pen">
-          <div className="animal-pen-label">🐾 Тварини</div>
-          {state.animals.length === 0 ? (
-            <div className="animal-pen-empty">У фермера немає тварин</div>
-          ) : (
-            <div className="animal-grid">
-              {groups.map((group) => (
-                <AnimalCard
-                  key={group.animalId}
-                  group={group}
-                  now={now}
-                  feedActiveUntil={state.feedActiveUntil}
-                  onClick={noop}
-                />
-              ))}
-            </div>
-          )}
-        </div>
+/** A friend's farm as you see it when visiting: their 3D farm, and a plate saying whose it is. */
+export function FriendFarmScene({ state, profile, online, helpedToday, onPlotClick, onBack }: {
+  state: GameState;
+  profile: Pick<FarmerProfile, 'name' | 'avatar' | 'level'>;
+  online: boolean;
+  helpedToday: boolean;
+  /** Absent when nothing can be harvested right now. */
+  onPlotClick?: (plotIndex: number) => void;
+  onBack: () => void;
+}) {
+  const readyCount = state.plots.filter((p) => p.status === 'ready' || p.status === 'wood_ready').length;
+  const noop = () => {};
+  const failed = (
+    <div className="farm-down">
+      <div className="farm-down-card">
+        <div className="farm-down-icon">🚜</div>
+        <h2>Ферма не завантажилась</h2>
+        <p>Цьому пристрою не вдалося показати 3D-графіку.</p>
+        <button type="button" className="btn btn-buy" onClick={onBack}>← Додому</button>
       </div>
     </div>
+  );
+
+  return (
+    <>
+      <FarmErrorBoundary fallback={failed}>
+        <Suspense fallback={null}>
+          <Farm3D farm={state} visiting onPlotClick={onPlotClick ?? noop} onAnimalClick={noop} />
+        </Suspense>
+      </FarmErrorBoundary>
+
+      {/* whose farm this is, what you can do here, and the way home */}
+      <div className="visit-bar">
+        <button type="button" className="visit-home" onClick={onBack} aria-label="Повернутись на свою ферму">← Додому</button>
+        <div className="visit-who">
+          <span className="visit-avatar">{profile.avatar}</span>
+          <div>
+            <div className="visit-name">{profile.name}</div>
+            <div className="visit-meta">
+              ⭐ {profile.level}
+              {online && <span className="visit-online">● онлайн</span>}
+            </div>
+          </div>
+        </div>
+        <div className={`visit-status ${helpedToday ? 'visit-status-done' : readyCount > 0 ? 'visit-status-go' : ''}`}>
+          {helpedToday
+            ? '✅ Допомогу надано'
+            : readyCount > 0
+              ? `Зберіть стиглі грядки: ${readyCount}`
+              : 'Поки нічого не достигло'}
+        </div>
+      </div>
+    </>
   );
 }

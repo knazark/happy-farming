@@ -2843,3 +2843,58 @@ body {
   .game-layout-v2 .hud-right { gap: 6px; }
 }
 .night-mode .game-layout-v2 .hud-title { background: none !important; }
+
+/* Visiting a friend's farm: a wooden plate at the bottom says whose it is and leads home */
+.visit-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  margin: 0 auto;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px 8px 8px;
+  background: linear-gradient(180deg, #fffaf0, #fbe6b8);
+  border: 3px solid #8a5a2b;
+  border-radius: 999px;
+  box-shadow: 0 5px 0 #6b4226, 0 12px 24px rgba(50, 28, 8, 0.35);
+  color: #4a2c12;
+}
+.visit-home {
+  border: 3px solid #3b7a1a;
+  border-radius: 999px;
+  padding: 8px 16px;
+  background: linear-gradient(180deg, #7cc242, #4f9a26);
+  color: #fff;
+  font: 900 14px inherit;
+  font-family: inherit;
+  box-shadow: 0 3px 0 #2f6314;
+  cursor: pointer;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+  transition: transform 0.12s;
+}
+.visit-home:hover { transform: translateY(-2px); }
+.visit-home:active { transform: translateY(2px); box-shadow: 0 1px 0 #2f6314; }
+.visit-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.visit-avatar {
+  width: 44px; height: 44px; font-size: 26px; display: grid; place-items: center; border-radius: 50%; flex: none;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #ffc23d 70%); border: 3px solid #8a5a2b;
+}
+.visit-name { font-weight: 900; font-size: 15px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+.visit-meta { font-size: 12px; font-weight: 700; color: #8a6a44; }
+.visit-online { margin-left: 6px; color: #3b9a1a; }
+.visit-status { font-size: 13px; font-weight: 800; padding: 6px 12px; border-radius: 999px; background: #f1dfb6; color: #8a6a44; white-space: nowrap; }
+.visit-status-go { background: linear-gradient(180deg, #ffe58a, #ffc93a); color: #5a3200; border: 2px solid #b8791a; }
+.visit-status-done { background: #dff0cf; color: #2f6314; }
+@media (max-width: 500px) {
+  .visit-bar { gap: 6px; padding: 6px 8px 6px 6px; border-radius: 22px; flex-wrap: wrap; justify-content: center; }
+  .visit-home { padding: 6px 12px; font-size: 13px; }
+  .visit-avatar { width: 34px; height: 34px; font-size: 20px; }
+  .visit-name { font-size: 13px; max-width: 110px; }
+  .visit-status { font-size: 12px; padding: 4px 10px; }
+}

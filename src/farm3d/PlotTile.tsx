@@ -85,7 +85,7 @@ function Badges({ plot }: { plot: PlotState }) {
   );
 }
 
-export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock, soil: soilColor, onPlotClick }: {
+export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock, bare = false, soil: soilColor, onPlotClick }: {
   index: number;
   x: number;
   z: number;
@@ -93,6 +93,8 @@ export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock,
   /** Clock for plots with a running timer; pass 0 for the rest so they skip re-rendering. */
   now: number;
   unlock?: UnlockInfo;
+  /** No sign on a locked plot: someone else's land is not for sale. */
+  bare?: boolean;
   /** Base soil colour for the season. */
   soil: string;
   onPlotClick: (index: number) => void;
@@ -198,7 +200,7 @@ export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock,
 
       </group>
 
-      {locked && (
+      {locked && !bare && (
         // a sign standing on the plot itself, in place of a floating price tag
         <group
           onClick={(e) => {

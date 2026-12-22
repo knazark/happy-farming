@@ -5,6 +5,7 @@ import { HUD } from '../components/HUD';
 import { SeasonalBackground } from '../components/SeasonalBackground';
 import { WeatherEffects } from '../components/WeatherEffects';
 import { ToastContainer } from '../components/Toast';
+import { useHudHeight } from '../utils/useHudHeight';
 import { FriendFarmView } from '../components/FriendFarmView';
 import { useHarvestEffect, HarvestEffectLayer } from '../components/HarvestEffect';
 
@@ -13,11 +14,12 @@ export function FriendFarmPage() {
   const { state } = useGame();
   const navigate = useNavigate();
   const { effects } = useHarvestEffect();
+  useHudHeight();
 
   if (!id) return <Navigate to="/game" replace />;
 
   return (
-    <div className={`game-layout-v2 season-${state.season}`}>
+    <div className={`game-layout-v2 season-${state.season} view-3d`}>
       <SeasonalBackground />
       <WeatherEffects />
       <ToastContainer />

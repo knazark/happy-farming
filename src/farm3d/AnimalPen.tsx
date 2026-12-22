@@ -2,6 +2,7 @@ import { maturity } from './animalAge';
 import { floatUp, flyToPurse } from './fly';
 import { useMemo } from 'react';
 import { useGame } from '../state/GameContext';
+import type { GameState } from '../types';
 import { ANIMALS } from '../constants/animals';
 import { getItemEmoji } from '../utils/items';
 import { showToast } from '../components/Toast';
@@ -84,7 +85,10 @@ function Yard({ rect, snow, ground }: { rect: Rect; snow: boolean; ground: strin
   );
 }
 
-export function AnimalPen({ zones, pond, now, snow, onAnimalClick }: {
+// On a friend's farm the animals just live their lives: no bubbles asking for anything.
+const VISITING = { kind: 'producing', remaining: 0, progress: 0 } as const;
+
+export function AnimalPen({ zones, pond, now, snow, onAnimalClick, farm, visiting = false }: {
   /** Where each kind of animal lives; different animals are kept apart. */
   zones: Record<Zone, Rect>;
   /** Centre of the pond. */
@@ -92,14 +96,25 @@ export function AnimalPen({ zones, pond, now, snow, onAnimalClick }: {
   snow: boolean;
   now: number;
   onAnimalClick: (animalIndex: number) => void;
+  /** Show this farm instead of the player's own. */
+  farm?: GameState;
+  /** A friend's farm: the animals can be petted, nothing more. */
+  visiting?: boolean;
 }) {
-  const { state, dispatch } = useGame();
+  const game = useGame();
+  const state = farm ?? game.state;
+  const dispatch = game.dispatch;
   const animals = state.animals;
 
   const handleClick = (index: number) => {
     const slot = animals[index];
     if (!slot) return;
     const animal = ANIMALS[slot.animalId];
+    if (visiting) {
+      voice(slot.animalId);
+      floatUp('❤️');
+      return;
+    }
     const action = animalClickAction(
       animalStatus(slot, now, state.feedActiveUntil),
       state.inventory[animal.feedCrop] ?? 0,
@@ -161,7 +176,8 @@ export function AnimalPen({ zones, pond, now, snow, onAnimalClick }: {
           <Animal3D
             key={i}
             slot={slot}
-            status={animalStatus(slot, now, state.feedActiveUntil)}
+            status={visiting ? VISITING : animalStatus(slot, now, state.feedActiveUntil)}
+            quiet={visiting}
             grown={maturity(slot, now)}
             pen={area}
             swim={zone === 'water' && !snow ? pond : undefined}
