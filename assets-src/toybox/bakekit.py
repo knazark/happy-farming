@@ -34,6 +34,7 @@ def mat(name, hexc):
 WALL = ("wall", "#fbf6ea"); CLAY = ("clay", "#c8693e"); STONE = ("stone", "#a39c92"); STONE_D = ("stone_dark", "#8b8279")
 BLUE = ("blue", "#2f6fd0"); DEEP = ("deepblue", "#1f4fa3"); WOOD = ("wood", "#9a6a3c"); DARK = ("darkwood", "#5e3d22")
 PLANK = ("plank", "#b07d48"); THATCH = ("thatch", "#e2b354"); THATCH_L = ("thatch_light", "#f0cd78"); HOLE = ("hole", "#33211a")
+LEAF = ("leaf", "#ffffff"); BARK = ("bark", "#6b4a35"); STRAW = ("thatch_stack", "#e2b354"); STRAW_D = ("thatch_stack_dark", "#c99a3f")
 WATER = ("water", "#1d2a33"); SAIL = ("sail", "#f3e7c9"); MOUND = ("mound", "#8fbf4a"); GLASS = ("glass", "#cfe9f8")
 
 
@@ -129,6 +130,54 @@ def thatch(centre, half, ridge, z0, height, m, thick=0.3, tiers=5, nx=30, ny=24,
     bpy.context.view_layer.objects.active = o
     s = o.modifiers.new("solid", "SOLIDIFY"); s.thickness = thick; s.offset = -1
     bpy.ops.object.modifier_apply(modifier="solid")
+    return keep(o, m)
+
+
+def blob(balls, m, voxel=0.09):
+    """Several balls melted into one soft lump (a tree crown, a bush)."""
+    made = []
+    for at, r in balls:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, location=at)
+        o = bpy.context.object
+        o.scale = (r, r, r * 0.92)
+        made.append(o)
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in made:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = made[0]
+    bpy.ops.object.join()
+    o = bpy.context.object
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    r = o.modifiers.new("remesh", "REMESH"); r.mode = "VOXEL"; r.voxel_size = voxel
+    bpy.ops.object.modifier_apply(modifier="remesh")
+    sm = o.modifiers.new("smooth", "SMOOTH"); sm.iterations = 6; sm.factor = 0.6
+    bpy.ops.object.modifier_apply(modifier="smooth")
+    d = o.modifiers.new("dec", "DECIMATE"); d.ratio = 0.35
+    bpy.ops.object.modifier_apply(modifier="dec")
+    return keep(o, m)
+
+
+def lathe(profile, m, seg=28, wobble=0.04, seed=0.0):
+    """A shape turned about Z from (radius, height) pairs, bottom to top, a little uneven."""
+    bm = bmesh.new()
+    rows = []
+    for k, (r, z) in enumerate(profile):
+        row = []
+        for i in range(seg):
+            a = i / seg * math.tau
+            n = noise.noise(Vector((math.cos(a) * 2.2 + seed, math.sin(a) * 2.2, z * 2.0))) * wobble
+            row.append(bm.verts.new((math.cos(a) * (r + n), math.sin(a) * (r + n), z + n * 0.5)))
+        rows.append(row)
+    for k in range(len(rows) - 1):
+        for i in range(seg):
+            j = (i + 1) % seg
+            bm.faces.new((rows[k][i], rows[k][j], rows[k + 1][j], rows[k + 1][i]))
+    bm.faces.new(rows[-1])
+    me = bpy.data.meshes.new("lathe")
+    bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new("lathe", me)
+    bpy.context.scene.collection.objects.link(o)
+    bpy.context.view_layer.objects.active = o
     return keep(o, m)
 
 

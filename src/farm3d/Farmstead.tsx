@@ -63,6 +63,33 @@ function Tree({ at, colors, fruit, seed }: { at: P2; colors: [string, string]; f
   );
 }
 
+/** A tree with a soft, lumpy crown modelled in Blender; the leaf-card tree stands in while it loads. */
+function SoftTree({ at, colors, fruit, seed, snow }: { at: P2; colors: [string, string]; fruit?: string; seed: number; snow: boolean }) {
+  const tint = useMemo(() => ({ leaf: colors[0] }), [colors]);
+  const size = 0.95 + ((seed * 37) % 10) / 40;
+  return (
+    <Baked
+      url={seed % 2 ? '/models/tree-a.glb' : '/models/tree-b.glb'}
+      at={at}
+      turn={seed * 1.9}
+      scale={size}
+      snow={snow}
+      pool={[4.2, 4.2]}
+      tint={tint}
+      sway="crown"
+      seed={seed}
+      fallback={<Tree at={at} colors={colors} fruit={fruit} seed={seed} />}
+    >
+      {fruit && [[0.85, 1.9, 0.5], [-0.75, 2.2, 0.45], [0.2, 2.9, 0.7], [0.75, 2.75, -0.3], [-0.2, 1.75, 0.9], [-0.6, 2.7, -0.4]].map(([x, y, z], i) => (
+        <mesh key={i} castShadow position={[x, y, z]}>
+          <icosahedronGeometry args={[0.12, 1]} />
+          <Mat color={fruit} />
+        </mesh>
+      ))}
+    </Baked>
+  );
+}
+
 const THATCH = '#d8b15a';
 const THATCH_DARK = '#c29a45';
 const WHITEWASH = '#fbf7ee';
@@ -447,7 +474,7 @@ export function Farmstead({ layout, palette, season, night }: { layout: FarmLayo
       <Scarecrow at={d.scarecrow} />
       <Flowerbed at={d.flowerbed} snow={snow} />
       <Barrel at={d.barrel} />
-      <Haystack at={d.haystack} snow={snow} />
+      <Baked url="/models/haystack.glb" at={d.haystack} snow={snow} pool={[4, 4]} fallback={<Haystack at={d.haystack} snow={snow} />} />
       <Lantern at={[d.house[0] - 2.6, d.house[1] + 2.1]} night={night} />
       {/* by the pen's side, clear of the haystack behind its corner */}
       <Lantern at={[layout.pen.cx - layout.pen.w / 2 - 0.5, layout.pen.cz - layout.pen.d / 2 + 2.6]} night={night} />
@@ -456,10 +483,11 @@ export function Farmstead({ layout, palette, season, night }: { layout: FarmLayo
       {d.trees.map((t, i) => {
         const cherry = i === 1 || i === 2;
         return (
-          <Tree
+          <SoftTree
             key={i}
             seed={i + 1}
             at={t}
+            snow={snow}
             colors={cherry && season === 'spring' ? ['#f29cc0', '#ffe3ee'] : [palette.foliage, palette.foliage2]}
             fruit={cherry && season === 'summer' ? '#c62828' : undefined}
           />

@@ -100,7 +100,57 @@ def windmill():
     bake_and_export([body, sails], "windmill.glb", straw_above=4.1)
 
 
+def tree(name, crown, lean=0.0):
+    """A fruit tree: a bent trunk with a branch, and a crown of soft lumps. The crown is its own
+    piece (white, tinted by the game to the season) so it can sway."""
+    start()
+    rod((0, 0, 0), (lean * 0.5, 0, 0.75), 0.24, BARK, r2=0.17, seg=9, rings=4)
+    rod((lean * 0.5, 0, 0.7), (lean, 0.05, 1.45), 0.175, BARK, r2=0.12, seg=9, rings=4)
+    rod((lean * 0.6, 0, 0.9), (lean + 0.55, -0.2, 1.5), 0.09, BARK, r2=0.06, seg=7, rings=2)
+    rod((lean * 0.7, 0, 1.0), (lean - 0.5, 0.25, 1.55), 0.08, BARK, r2=0.05, seg=7, rings=2)
+    for a in range(5):
+        t = a / 5 * math.tau
+        ball((math.cos(t) * 0.26, math.sin(t) * 0.26, 0.04), (0.14, 0.14, 0.08), BARK, 8)
+    trunk = join("trunk")
+    blob([((x + lean, y, z), r) for (x, y, z), r in crown], LEAF)
+    top = join("crown", origin=(lean, 0, 1.3))
+    bake_and_export([trunk, top], f"{name}.glb")
+
+
+def haystack():
+    start()
+    # a round stook: each tier of straw overhangs the one below
+    prof = []
+    tiers = 5
+    for k in range(tiers):
+        z0 = 0.05 + k * 0.46
+        r0 = 1.16 * (1 - (k / tiers) ** 1.35) + 0.12
+        r1 = 1.16 * (1 - ((k + 1) / tiers) ** 1.35) + 0.02
+        prof += [(r0 + 0.07, z0), (r0, z0 + 0.1), ((r0 + r1) / 2 + 0.04, z0 + 0.3), (r1, z0 + 0.5)]
+    prof.append((0.03, 2.55))
+    lathe(prof, STRAW, seg=30, wobble=0.07)
+    lathe([(1.2, 0.0), (1.23, 0.1), (1.12, 0.16)], STRAW_D, seg=30, wobble=0.05, seed=3.0)
+    rod((0, 0, 2.3), (0, 0, 2.9), 0.035, DARK, seg=6)
+    # loose straws, and a pitchfork leaning on it
+    for i, a in enumerate((0.3, 1.5, 2.6, 3.9, 5.1, 0.9, 4.4)):
+        r = 1.05 - (i % 3) * 0.22
+        z = 0.5 + (i % 3) * 0.55
+        rod((math.cos(a) * r, math.sin(a) * r, z), (math.cos(a) * (r + 0.32), math.sin(a) * (r + 0.32), z - 0.16), 0.02, THATCH_L, seg=4)
+    rod((1.15, -0.9, 0.0), (0.55, -0.45, 1.9), 0.035, WOOD, seg=6, rings=3)
+    for dx in (-0.09, 0, 0.09):
+        rod((0.55 + dx, -0.45, 1.9), (0.42 + dx * 1.6, -0.36, 2.32), 0.015, DARK, seg=4)
+    box((0.55, -0.45, 1.9), (0.24, 0.04, 0.04), DARK, 0.0, 0)
+    obj = join("haystack")
+    bake_and_export([obj], "haystack.glb", straw_above=0.0)
+
+
+CROWN_A = [((0, 0, 2.0), 0.95), ((0.6, 0.15, 2.55), 0.62), ((-0.65, -0.1, 2.35), 0.6), ((0.1, -0.55, 2.35), 0.58), ((0.05, 0.6, 2.2), 0.6), ((-0.1, 0.05, 2.85), 0.55)]
+CROWN_B = [((0, 0, 1.95), 0.85), ((0.55, -0.25, 2.3), 0.66), ((-0.5, 0.3, 2.45), 0.68), ((0.15, 0.45, 2.75), 0.5), ((-0.55, -0.4, 2.05), 0.5)]
+
 BUILD = dict(
+    tree_a=lambda: tree("tree-a", CROWN_A, 0.12),
+    tree_b=lambda: tree("tree-b", CROWN_B, -0.18),
+    haystack=haystack,
     well=well,
     doghouse=doghouse,
     windmill=windmill,
