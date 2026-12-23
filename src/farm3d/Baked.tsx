@@ -16,9 +16,11 @@ type Look = {
   /** Name of a part that sways in the breeze, and a number that sets its own beat. */
   sway?: string;
   seed?: number;
+  /** Materials (by the start of their name) whose parts are left out: blossom out of season, flowers under snow. */
+  hide?: string[];
 };
 
-function Model({ url, snow, pool, spin, tint, sway, seed = 0 }: { url: string; snow: boolean; pool: [number, number]; spin?: string } & Look) {
+function Model({ url, snow, pool, spin, tint, sway, seed = 0, hide }: { url: string; snow: boolean; pool: [number, number]; spin?: string } & Look) {
   const { scene } = useGLTF(url);
   const model = useMemo(() => {
     const copy = scene.clone(true);
@@ -26,11 +28,15 @@ function Model({ url, snow, pool, spin, tint, sway, seed = 0 }: { url: string; s
       const mesh = o as Mesh;
       if (!mesh.isMesh) return;
       const old = mesh.material as MeshStandardMaterial;
+      if (hide?.some((name) => old.name.startsWith(name))) {
+        mesh.visible = false;
+        return;
+      }
       mesh.material = bakedMaterial(tint?.[old.name] ?? (snow && SNOWED.test(old.name) ? '#f4f7fb' : `#${(old.color ?? WHITE).getHexString()}`));
       mesh.castShadow = true;
     });
     return copy;
-  }, [scene, snow, tint]);
+  }, [scene, snow, tint, hide]);
   const swaying = useMemo<Object3D | null>(() => (sway ? model.getObjectByName(sway) ?? null : null), [model, sway]);
   const turning = useMemo<Object3D | null>(() => (spin ? model.getObjectByName(spin) ?? null : null), [model, spin]);
   useFrame(({ clock }) => {
@@ -60,7 +66,7 @@ function Model({ url, snow, pool, spin, tint, sway, seed = 0 }: { url: string; s
  * A building modelled and baked in Blender (assets-src/toybox/farmstead.blender.py), standing at
  * `at`. `fallback` (the same building made in code) shows while it loads, or if it cannot.
  */
-export function Baked({ url, at, lift = 0, turn = 0, scale = 1, snow, pool, spin, tint, sway, seed, fallback, children }: {
+export function Baked({ url, at, lift = 0, turn = 0, scale = 1, snow, pool, spin, tint, sway, seed, hide, fallback, children }: {
   url: string;
   at: [number, number];
   turn?: number;
@@ -80,7 +86,7 @@ export function Baked({ url, at, lift = 0, turn = 0, scale = 1, snow, pool, spin
     <Boundary fallback={fallback}>
       <Suspense fallback={fallback}>
         <group position={[at[0], lift, at[1]]} rotation={[0, turn, 0]} scale={scale}>
-          <Model url={url} snow={snow} pool={pool} spin={spin} tint={tint} sway={sway} seed={seed} />
+          <Model url={url} snow={snow} pool={pool} spin={spin} tint={tint} sway={sway} seed={seed} hide={hide} />
           {children}
         </group>
       </Suspense>

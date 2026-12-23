@@ -35,6 +35,7 @@ WALL = ("wall", "#fbf6ea"); CLAY = ("clay", "#c8693e"); STONE = ("stone", "#a39c
 BLUE = ("blue", "#2f6fd0"); DEEP = ("deepblue", "#1f4fa3"); WOOD = ("wood", "#9a6a3c"); DARK = ("darkwood", "#5e3d22")
 PLANK = ("plank", "#b07d48"); THATCH = ("thatch", "#e2b354"); THATCH_L = ("thatch_light", "#f0cd78"); HOLE = ("hole", "#33211a")
 LEAF = ("leaf", "#ffffff"); BARK = ("bark", "#6b4a35"); STRAW = ("thatch_stack", "#e2b354"); STRAW_D = ("thatch_stack_dark", "#c99a3f")
+BERRY = ("berry", "#d50000"); BLOSSOM = ("blossom", "#ffffff"); BURLAP = ("burlap", "#e8cf9c"); RED = ("red", "#c62828"); BLACK = ("black", "#2a2320"); BEDSOIL = ("bedsoil", "#5a3d28"); STEM = ("stem", "#4caf50")
 WATER = ("water", "#1d2a33"); SAIL = ("sail", "#f3e7c9"); MOUND = ("mound", "#8fbf4a"); GLASS = ("glass", "#cfe9f8")
 
 

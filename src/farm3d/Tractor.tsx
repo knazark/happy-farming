@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
 import type { Group, Mesh } from 'three';
-import type { Rect } from './layout';
+import { routePoint, type Path } from './groundShape';
 import { Mat } from './Mat';
 
 const RED = '#e53935';
@@ -31,29 +31,28 @@ function Wheel({ at, r, spin }: { at: [number, number, number]; r: number; spin:
 }
 
 /**
- * The farm's tractor. With fuel it drives up and down its lane by the field, wheels turning and
- * the exhaust puffing; out of fuel it stands parked at the end of the lane.
+ * The farm's tractor. With fuel it drives round the garden on the ring road, wheels turning and
+ * the exhaust puffing; out of fuel it stands parked where the road begins.
  */
-export function Tractor({ lane, working }: { lane: Rect; working: boolean }) {
+export function Tractor({ route, working }: { route: Path; working: boolean }) {
   const root = useRef<Group>(null);
   const body = useRef<Group>(null);
   const wheels = useRef<(Group | null)[]>([]);
   const puff = useRef<Mesh>(null);
-  const travel = useRef(0);
-  const half = lane.w / 2 - 1.2;
+  const travel = useRef(2);
+  const SPEED = 1.5;
 
   useFrame(({ clock }, dt) => {
     const t = clock.elapsedTime;
     if (!root.current || !body.current) return;
-    if (working) travel.current += dt * 0.22;
-    // There and back along the lane, easing into each turn.
-    const along = working ? Math.sin(travel.current) : -1;
-    const heading = working ? Math.cos(travel.current) : 1;
-    root.current.position.set(lane.cx + along * half, 0, lane.cz);
-    // Turn round at each end rather than reverse.
-    const target = heading >= 0 ? 0 : Math.PI;
-    root.current.rotation.y += (target - root.current.rotation.y) * Math.min(1, dt * 4);
-    const speed = working ? Math.abs(heading) * 0.22 * half : 0;
+    if (working) travel.current += dt * SPEED;
+    const at = routePoint(route, travel.current);
+    root.current.position.set(at.x, 0, at.z);
+    // Swing the nose round the bends rather than snapping to each new stretch.
+    let turn = at.yaw - root.current.rotation.y;
+    turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+    root.current.rotation.y += turn * Math.min(1, dt * 5);
+    const speed = working ? SPEED : 0;
     for (const [i, w] of wheels.current.entries()) if (w) w.rotation.z -= (speed * dt) / (i < 2 ? 0.52 : 0.3);
     // The engine shakes the whole machine a little.
     body.current.position.y = working ? Math.sin(t * 26) * 0.012 : 0;

@@ -17,6 +17,12 @@ import { Doghouse, Khata, Well, Windmill } from './Buildings';
 
 type P2 = [x: number, z: number];
 
+// What a baked model leaves out or recolours with the season: stable objects, so models are not rebuilt every frame.
+const SNOWY_BED = { bedsoil: '#ffffff' };
+const NO_FLOWERS = ['petal', 'stem'];
+const SPRING_KALYNA = ['berry'];
+const OTHER_KALYNA = ['blossom'];
+
 // The house is a Blender model; ?khata=old brings back the one built in code, to compare.
 const OLD_KHATA = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('khata') === 'old';
 
@@ -432,6 +438,7 @@ export function Farmstead({ layout, palette, season, night }: { layout: FarmLayo
   const d = useMemo(() => decorSpots(layout), [layout]);
   const keepOut = useMemo<P2[]>(() => [d.house, d.doghouse, d.pond, d.well, d.scarecrow, d.flowerbed, d.barrel, d.haystack, d.kalyna, d.windmill], [d]);
   const scatter = useMemo(() => scatterOver(layout, keepOut), [layout, keepOut]);
+  const kalynaTint = useMemo(() => ({ leaf: palette.foliage }), [palette.foliage]);
   // Trees out on the hills, all round except the side the camera looks in from.
   const hillTrees = useMemo(() => {
     const b = layout.bounds;
@@ -483,14 +490,14 @@ export function Farmstead({ layout, palette, season, night }: { layout: FarmLayo
       <Baked url="/models/doghouse.glb" at={d.doghouse} turn={0.3} snow={snow} pool={[3.4, 3.4]} fallback={<Doghouse at={d.doghouse} snow={snow} />} />
       <Pond at={d.pond} snow={snow} night={night} foliage={palette.foliage} water={palette.water} />
       <Baked url="/models/well.glb" at={d.well} snow={snow} pool={[4, 4]} fallback={<Well at={d.well} snow={snow} />} />
-      <Scarecrow at={d.scarecrow} />
-      <Flowerbed at={d.flowerbed} snow={snow} />
-      <Barrel at={d.barrel} />
+      <Baked url="/models/scarecrow.glb" at={d.scarecrow} turn={Math.PI / 4} snow={snow} pool={[2.4, 2.4]} fallback={<Scarecrow at={d.scarecrow} />} />
+      <Baked url="/models/flowerbed.glb" at={d.flowerbed} snow={snow} pool={[3.2, 2]} tint={snow ? SNOWY_BED : undefined} hide={snow ? NO_FLOWERS : undefined} fallback={<Flowerbed at={d.flowerbed} snow={snow} />} />
+      <Baked url="/models/barrel.glb" at={d.barrel} snow={snow} pool={[1.8, 1.8]} fallback={<Barrel at={d.barrel} />} />
       <Baked url="/models/haystack.glb" at={d.haystack} snow={snow} pool={[4, 4]} fallback={<Haystack at={d.haystack} snow={snow} />} />
       <Lantern at={[d.house[0] - 2.6, d.house[1] + 2.1]} night={night} />
       {/* by the pen's side, clear of the haystack behind its corner */}
       <Lantern at={[layout.pen.cx - layout.pen.w / 2 - 0.5, layout.pen.cz - layout.pen.d / 2 + 2.6]} night={night} />
-      <Kalyna at={d.kalyna} foliage={palette.foliage} season={season} />
+      <Baked url="/models/kalyna.glb" at={d.kalyna} snow={snow} pool={[2.6, 2.6]} tint={kalynaTint} hide={season === 'spring' ? SPRING_KALYNA : OTHER_KALYNA} sway="kalyna" seed={4} fallback={<Kalyna at={d.kalyna} foliage={palette.foliage} season={season} />} />
       {/* The two trees nearest the house are the cherry orchard: blossom in spring, cherries in summer. */}
       {d.trees.map((t, i) => {
         const cherry = i === 1 || i === 2;

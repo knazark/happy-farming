@@ -10,7 +10,8 @@ import { useGame } from '../state/GameContext';
 import type { AnimalSlot, GameState } from '../types';
 import { getPerPlotUnlockInfo } from '../engine/economy';
 import { MAX_ANIMALS } from '../constants/game';
-import { animalZone, decorSpots, farmLayout, plotPosition, zoneRects, tractorLane } from './layout';
+import { animalZone, decorSpots, farmLayout, plotPosition, zoneRects } from './layout';
+import { tractorRoute } from './groundShape';
 import { Tractor } from './Tractor';
 import { Kaleb } from './Kaleb';
 import { readySummary } from './ready';
@@ -103,7 +104,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onUnavailable, farm
       : { ground: shade(0.9), hover: shade(1.04), weed: shade(0.62) };
   }, [palette]);
   const pond = useMemo(() => decorSpots(layout).pond, [layout]);
-  const lane = useMemo(() => tractorLane(layout), [layout]);
+  const road = useMemo(() => tractorRoute(layout), [layout]);
   const unlockMap = useMemo(
     () => (visiting ? NO_PRICES : getPerPlotUnlockInfo(state.plots, state.level, state.coins)),
     [state.plots, state.level, state.coins, visiting],
@@ -256,7 +257,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onUnavailable, farm
                 <Bloom mipmapBlur luminanceThreshold={1.25} intensity={0.7} radius={0.55} />
               </EffectComposer>
             )}
-            {state.hasTractor && <Tractor lane={lane} working={(state.tractorFuel ?? 0) > 0} />}
+            {state.hasTractor && <Tractor route={road} working={(state.tractorFuel ?? 0) > 0} />}
             {state.hasAutoCollector && <Kaleb pen={layout.pen} working={(state.kalebFood ?? 0) > 0} />}
             <Weather3D layout={layout} weather={sky} />
             <AnimalPen zones={zones} pond={pond} now={now} snow={palette.snow} onAnimalClick={onAnimalClick} farm={farm} visiting={visiting} />

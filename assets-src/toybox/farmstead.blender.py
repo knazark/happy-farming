@@ -144,6 +144,113 @@ def haystack():
     bake_and_export([obj], "haystack.glb", straw_above=0.0)
 
 
+def scarecrow():
+    """Опудало: a straw man in an embroidered shirt and a bryl, with a crow that is not afraid of him."""
+    start()
+    rod((0, 0, 0), (0, 0, 1.9), 0.05, WOOD, r2=0.04, seg=7, rings=5)
+    rod((-0.8, 0, 1.3), (0.8, 0, 1.3), 0.035, WOOD, seg=6)
+    # shirt: body and sleeves
+    box((0, 0, 1.12), (0.62, 0.34, 0.8), WALL, 0.12, 4)
+    for sx in (-1, 1):
+        rod((sx * 0.22, 0, 1.33), (sx * 0.7, 0, 1.27), 0.14, WALL, r2=0.11, seg=10, rings=3)
+        rod((sx * 0.66, 0, 1.275), (sx * 0.74, 0, 1.265), 0.125, RED, seg=10)
+        for k in range(5):
+            a = k / 5 * math.tau
+            rod((sx * 0.74, 0, 1.265), (sx * 0.95, math.cos(a) * 0.08, 1.24 + math.sin(a) * 0.08), 0.02, THATCH_L, seg=4)
+    # embroidery down the chest, a red sash, straw at the hem
+    box((0, -0.175, 1.24), (0.13, 0.03, 0.5), RED, 0.01, 0)
+    for z in (1.08, 1.2, 1.32, 1.44):
+        box((0, -0.19, z), (0.05, 0.02, 0.05), BLACK, 0.0, 0)
+    box((0, 0, 0.8), (0.66, 0.38, 0.1), RED, 0.04, 1)
+    box((0.26, -0.2, 0.66), (0.1, 0.04, 0.24), RED, 0.02, 0)
+    for k in range(9):
+        a = k / 9 * math.tau
+        rod((math.cos(a) * 0.22, math.sin(a) * 0.12, 0.76), (math.cos(a) * 0.3, math.sin(a) * 0.17, 0.52), 0.022, THATCH_L, seg=4)
+    # head of sackcloth, button eyes, a stitched smile
+    ball((0, 0, 1.78), 0.28, BURLAP, 16)
+    for sx in (-1, 1):
+        ball((sx * 0.1, -0.25, 1.83), 0.045, BLACK, 8)
+    for i in range(5):
+        x = (i - 2) * 0.05
+        box((x, -0.265 + abs(x) * 0.25, 1.7 + (x * x) * 6), (0.035, 0.02, 0.02), BLACK, 0.0, 0)
+    ball((0, -0.28, 1.76), 0.04, RED, 8)
+    # bryl
+    rod((0, 0, 1.97), (0, 0, 2.01), 0.56, THATCH, r2=0.5, seg=18, rings=1)
+    rod((0, 0, 2.0), (0, 0, 2.22), 0.27, THATCH, r2=0.21, seg=14, rings=2, bevel=0.03)
+    torus((0, 0, 2.04), 0.265, 0.025, RED)
+    for k in range(7):
+        a = k / 7 * math.tau + 0.3
+        rod((math.cos(a) * 0.2, math.sin(a) * 0.2, 1.96), (math.cos(a) * 0.36, math.sin(a) * 0.36, 1.84), 0.018, THATCH_L, seg=4)
+    # the crow
+    ball((0.56, 0, 1.47), (0.1, 0.14, 0.1), BLACK, 10)
+    ball((0.56, -0.12, 1.56), 0.07, BLACK, 8)
+    rod((0.56, -0.17, 1.55), (0.56, -0.27, 1.53), 0.03, ("beak", "#f2a020"), r2=0.004, seg=6)
+    rod((0.56, 0.1, 1.46), (0.56, 0.28, 1.4), 0.06, BLACK, r2=0.02, seg=6)
+    obj = join("scarecrow")
+    bake_and_export([obj], "scarecrow.glb")
+
+
+def barrel():
+    start()
+    lathe([(0.3, 0.0), (0.345, 0.12), (0.385, 0.4), (0.345, 0.68), (0.31, 0.8), (0.28, 0.8), (0.27, 0.75), (0.0, 0.75)][:-1], WOOD, seg=18, wobble=0.0)
+    for z, r in ((0.12, 0.35), (0.4, 0.39), (0.68, 0.35)):
+        torus((0, 0, z), r, 0.022, DARK)
+    for k in range(9):
+        a = k / 9 * math.tau
+        rod((math.cos(a) * 0.3, math.sin(a) * 0.3, 0.02), (math.cos(a) * 0.31, math.sin(a) * 0.31, 0.8), 0.006, DARK, seg=3)
+    # a wooden dipper hung on the rim
+    rod((0.3, 0, 0.82), (0.5, 0, 0.6), 0.02, PLANK, seg=5)
+    ball((0.52, 0, 0.55), (0.09, 0.09, 0.07), PLANK, 8)
+    obj = join("barrel")
+    bake_and_export([obj], "barrel.glb")
+
+
+PETAL_COLOURS = ["#ff8f00", "#fdd835", "#ff6f00", "#ffee58", "#ff5722"]
+
+
+def flowerbed():
+    start()
+    for sy in (-1, 1):
+        box((0, sy * 0.38, 0.16), (2.0, 0.07, 0.32), PLANK, 0.02, 3)
+    for sx in (-1, 1):
+        box((sx * 0.97, 0, 0.16), (0.07, 0.7, 0.32), PLANK, 0.02, 2)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            box((sx * 0.97, sy * 0.38, 0.19), (0.11, 0.11, 0.4), DARK, 0.025, 0)
+    box((0, 0, 0.22), (1.86, 0.7, 0.16), BEDSOIL, 0.04, 3)
+    # чорнобривці
+    for i, colour in enumerate(PETAL_COLOURS * 2):
+        x = -0.78 + i * 0.173
+        y = 0.16 if i % 2 else -0.14
+        h = 0.26 + (i * 7 % 5) * 0.03
+        rod((x, y, 0.28), (x, y, 0.28 + h), 0.018, STEM, seg=5)
+        ball((x - 0.06, y, 0.28 + h * 0.45), (0.07, 0.03, 0.03), STEM, 6)
+        petal = (f"petal_{i % 5}", colour)
+        ball((x, y, 0.3 + h), (0.1, 0.1, 0.07), petal, 10)
+        for k in range(6):
+            a = k / 6 * math.tau
+            ball((x + math.cos(a) * 0.08, y + math.sin(a) * 0.08, 0.29 + h), (0.055, 0.055, 0.04), petal, 6)
+    obj = join("flowerbed")
+    bake_and_export([obj], "flowerbed.glb")
+
+
+def kalyna():
+    """A viburnum bush: white blossom and red berries are both on it; the game shows what the season has."""
+    start()
+    for a in range(4):
+        t = a / 4 * math.tau + 0.4
+        rod((math.cos(t) * 0.08, math.sin(t) * 0.08, 0), (math.cos(t) * 0.3, math.sin(t) * 0.3, 0.55), 0.04, BARK, r2=0.025, seg=6)
+    blob([((0, 0, 0.72), 0.58), ((0.42, -0.2, 0.6), 0.42), ((-0.4, 0.15, 0.58), 0.42), ((0.05, 0.35, 0.78), 0.4), ((-0.1, -0.3, 0.95), 0.36)], LEAF, voxel=0.07)
+    spots = [(0.2, -0.45, 1.12), (-0.42, -0.25, 0.86), (0.62, -0.3, 0.8), (0.05, -0.62, 0.66), (-0.62, 0.1, 0.62), (0.3, 0.25, 1.2), (-0.15, 0.2, 1.3)]
+    for i, (x, y, z) in enumerate(spots):
+        for k in range(6):
+            a = k / 6 * math.tau + i
+            ball((x + math.cos(a) * 0.07, y + math.sin(a) * 0.05, z - 0.03 - (k % 2) * 0.06), 0.055, BERRY, 7)
+        ball((x, y, z + 0.03), (0.15, 0.15, 0.07), BLOSSOM, 9)
+    obj = join("kalyna")
+    bake_and_export([obj], "kalyna.glb")
+
+
 CROWN_A = [((0, 0, 2.0), 0.95), ((0.6, 0.15, 2.55), 0.62), ((-0.65, -0.1, 2.35), 0.6), ((0.1, -0.55, 2.35), 0.58), ((0.05, 0.6, 2.2), 0.6), ((-0.1, 0.05, 2.85), 0.55)]
 CROWN_B = [((0, 0, 1.95), 0.85), ((0.55, -0.25, 2.3), 0.66), ((-0.5, 0.3, 2.45), 0.68), ((0.15, 0.45, 2.75), 0.5), ((-0.55, -0.4, 2.05), 0.5)]
 
@@ -151,6 +258,10 @@ BUILD = dict(
     tree_a=lambda: tree("tree-a", CROWN_A, 0.12),
     tree_b=lambda: tree("tree-b", CROWN_B, -0.18),
     haystack=haystack,
+    scarecrow=scarecrow,
+    barrel=barrel,
+    flowerbed=flowerbed,
+    kalyna=kalyna,
     well=well,
     doghouse=doghouse,
     windmill=windmill,

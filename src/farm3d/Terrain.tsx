@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { BufferGeometry, CatmullRomCurve3, Color, Float32BufferAttribute, MeshLambertMaterial, PlaneGeometry, Vector3 } from 'three';
+import { BufferGeometry, Color, Float32BufferAttribute, MeshLambertMaterial, PlaneGeometry } from 'three';
 import type { FarmLayout } from './layout';
 import type { ScenePalette } from './palette';
 import { earthMaterial, styled } from './style';
-import { farmPaths, groundHeight, type Path } from './groundShape';
+import { PATH_HALF, farmPaths, groundHeight, smoothPath, type Path } from './groundShape';
 
 const SIZE = 320;
 const CELLS = 160;
@@ -34,22 +34,30 @@ function groundMaterial(color: string): MeshLambertMaterial {
 
 /** A flat ribbon along a path, rounded at the corners and a little uneven, like a track worn by feet. */
 function ribbon(path: Path, width: number, y: number): BufferGeometry {
-  const curve = new CatmullRomCurve3(path.map(([x, z]) => new Vector3(x, 0, z)), false, 'centripetal', 0.5);
-  const steps = Math.max(8, Math.round(curve.getLength() * 2.2));
+  // The same rounded line the tests check against fences and yards, resampled a little finer.
+  const coarse = smoothPath(path);
+  const line: Path = [];
+  for (let i = 0; i < coarse.length - 1; i++) {
+    const [ax, az] = coarse[i];
+    const [bx, bz] = coarse[i + 1];
+    const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 0.45));
+    for (let k = 0; k < n; k++) line.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]);
+  }
+  line.push(coarse[coarse.length - 1]);
   const pos: number[] = [];
   const idx: number[] = [];
-  const p = new Vector3();
-  const t = new Vector3();
-  for (let i = 0; i <= steps; i++) {
-    const u = i / steps;
-    curve.getPointAt(u, p);
-    curve.getTangentAt(u, t);
-    // taper to a point at both ends, wobble along the way
-    const end = Math.min(1, Math.min(u, 1 - u) * steps * 0.5);
-    const w = (width / 2) * (0.85 + 0.3 * patch(p.x * 0.9, p.z * 0.9)) * (0.35 + 0.65 * end);
-    const nx = -t.z, nz = t.x;
-    pos.push(p.x + nx * w, y, p.z + nz * w, p.x - nx * w, y, p.z - nz * w);
-    if (i < steps) idx.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3);
+  const last = line.length - 1;
+  for (let i = 0; i <= last; i++) {
+    const [x, z] = line[i];
+    const [px, pz] = line[Math.max(0, i - 1)];
+    const [qx, qz] = line[Math.min(last, i + 1)];
+    const len = Math.hypot(qx - px, qz - pz) || 1;
+    const tx = (qx - px) / len, tz = (qz - pz) / len;
+    // taper to a point at both ends; never wider than planned, only narrower here and there
+    const end = Math.min(1, Math.min(i, last - i) * 0.5);
+    const w = (width / 2) * (0.72 + 0.28 * patch(x * 0.9, z * 0.9)) * (0.35 + 0.65 * end);
+    pos.push(x - tz * w, y, z + tx * w, x + tz * w, y, z - tx * w);
+    if (i < last) idx.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3);
   }
   const g = new BufferGeometry();
   g.setAttribute('position', new Float32BufferAttribute(pos, 3));
@@ -83,7 +91,7 @@ export function Terrain({ layout, palette }: { layout: FarmLayout; palette: Scen
   }, [layout]);
 
   const paths = useMemo(() => farmPaths(layout), [layout]);
-  const tracks = useMemo(() => paths.map((path) => ({ soft: ribbon(path, 1.7, 0.012), worn: ribbon(path, 1.0, 0.02) })), [paths]);
+  const tracks = useMemo(() => paths.map((path) => ({ soft: ribbon(path, PATH_HALF * 2, 0.012), worn: ribbon(path, 1.0, 0.02) })), [paths]);
   // Where grass thins into the track: halfway between the two colours.
   const [worn, soft] = useMemo(() => {
     const earth = palette.snow ? '#ece8e0' : '#d8c08c';

@@ -6,7 +6,8 @@ export const CELL = 3.0;
 /** Side of one soil tile. */
 export const TILE = 2.7;
 
-const GAP = 1.2;
+/** Room between the garden and the pasture: wide enough for the path that rings the garden. */
+const GAP = 3.2;
 const MARGIN = 1.5;
 const PEN_INSET = 0.5;
 
@@ -83,13 +84,14 @@ function zonesFor(field: Rect, pen: Rect): Record<Zone, Rect> {
     // Grazing animals: the big fenced pasture.
     pasture: pen,
     // Small yards in a row along the front of the field.
-    poultry: { cx: field.cx - 5.3, cz: front + 4.2, w: 6, d: 5 },
-    pigsty: { cx: field.cx + 1.7, cz: front + 3.9, w: 5, d: 4.4 },
-    hutch: { cx: left - 2.6, cz: front + 4.4, w: 3.6, d: 3.4 },
+    // Set back from the garden's front edge, leaving room for the path round it.
+    poultry: { cx: field.cx - 5.3, cz: front + 5.7, w: 6, d: 5 },
+    pigsty: { cx: field.cx + 1.7, cz: front + 5.4, w: 5, d: 4.4 },
+    hutch: { cx: left - 2.6, cz: front + 5.2, w: 3.6, d: 3.4 },
     // Ducks and geese keep to the pond and its near bank.
     water: { cx: d.pond[0], cz: d.pond[1] + 1.7, w: 5.6, d: 6 },
     // Hives stand in a row behind the pasture, by the orchard and the mill.
-    apiary: { cx: right + 4.2, cz: back - 1.7, w: 6.4, d: 1.4 },
+    apiary: { cx: right + 4.2, cz: back - 2.6, w: 6.4, d: 1.4 },
     pets: d.petArea,
   };
 }
