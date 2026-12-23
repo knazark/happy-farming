@@ -1,5 +1,6 @@
 import { Suspense, useMemo, useRef, type ReactNode } from 'react';
 import { KhataModel } from './KhataModel';
+import { Baked } from './Baked';
 import { Boundary } from './ModelOrFallback';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, type Group } from 'three';
@@ -439,10 +440,10 @@ export function Farmstead({ layout, palette, season, night }: { layout: FarmLayo
           </>
         )}
       </House>
-      <Windmill at={d.windmill} snow={snow} />
-      <Doghouse at={d.doghouse} snow={snow} />
+      <Baked url="/models/windmill.glb" at={d.windmill} turn={Math.PI / 4} snow={snow} pool={[8, 8]} spin="sails" fallback={<Windmill at={d.windmill} snow={snow} />} />
+      <Baked url="/models/doghouse.glb" at={d.doghouse} turn={0.3} snow={snow} pool={[3.4, 3.4]} fallback={<Doghouse at={d.doghouse} snow={snow} />} />
       <Pond at={d.pond} snow={snow} night={night} foliage={palette.foliage} water={palette.water} />
-      <Well at={d.well} snow={snow} />
+      <Baked url="/models/well.glb" at={d.well} snow={snow} pool={[4, 4]} fallback={<Well at={d.well} snow={snow} />} />
       <Scarecrow at={d.scarecrow} />
       <Flowerbed at={d.flowerbed} snow={snow} />
       <Barrel at={d.barrel} />

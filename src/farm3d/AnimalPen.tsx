@@ -9,6 +9,7 @@ import { showToast } from '../components/Toast';
 import { animalClickAction, animalStatus } from './animalStatus';
 import { animalZone, penSpot, type Rect, type Zone } from './layout';
 import { Shed } from './Buildings';
+import { Baked } from './Baked';
 import { Animal3D } from './Animal3D';
 import { Mat } from './Mat';
 import { earthMaterial } from './style';
@@ -154,16 +155,16 @@ export function AnimalPen({ zones, pond, now, snow, onAnimalClick, farm, visitin
     <>
       <Yard rect={zones.pasture} snow={snow} ground="#d7c79a" />
       <Yard rect={zones.poultry} snow={snow} ground="#dccfa6" />
-      <Shed at={[zones.poultry.cx - zones.poultry.w / 2 + 1.3, zones.poultry.cz - zones.poultry.d / 2 + 1.1]} size={[1.7, 1.1, 1.3]} wall="#fbf7ee" snow={snow} />
+      <Baked url="/models/henhouse.glb" at={[zones.poultry.cx - zones.poultry.w / 2 + 1.3, zones.poultry.cz - zones.poultry.d / 2 + 1.1]} snow={snow} pool={[3.2, 3]} fallback={<Shed at={[zones.poultry.cx - zones.poultry.w / 2 + 1.3, zones.poultry.cz - zones.poultry.d / 2 + 1.1]} size={[1.7, 1.1, 1.3]} wall="#fbf7ee" snow={snow} />} />
       <Yard rect={zones.pigsty} snow={snow} ground="#8a6a4a" />
-      <Shed at={[zones.pigsty.cx + zones.pigsty.w / 2 - 1.3, zones.pigsty.cz - zones.pigsty.d / 2 + 1.0]} size={[1.8, 1.0, 1.2]} wall="#9a7650" snow={snow} />
+      <Baked url="/models/pigsty.glb" at={[zones.pigsty.cx + zones.pigsty.w / 2 - 1.3, zones.pigsty.cz - zones.pigsty.d / 2 + 1.0]} snow={snow} pool={[3.2, 3]} fallback={<Shed at={[zones.pigsty.cx + zones.pigsty.w / 2 - 1.3, zones.pigsty.cz - zones.pigsty.d / 2 + 1.0]} size={[1.8, 1.0, 1.2]} wall="#9a7650" snow={snow} />} />
       {/* trough */}
       <mesh castShadow position={[zones.pigsty.cx - 1.2, 0.14, zones.pigsty.cz + 1.2]}>
         <boxGeometry args={[1.3, 0.28, 0.5]} />
         <Mat color="#6d4c35" />
       </mesh>
       <Yard rect={zones.hutch} snow={snow} ground="#cfd6a0" />
-      <Shed at={[zones.hutch.cx, zones.hutch.cz - zones.hutch.d / 2 + 0.8]} size={[1.6, 0.8, 0.9]} wall="#9a7650" snow={snow} />
+      <Baked url="/models/hutch.glb" at={[zones.hutch.cx, zones.hutch.cz - zones.hutch.d / 2 + 0.8]} snow={snow} pool={[3.2, 3]} fallback={<Shed at={[zones.hutch.cx, zones.hutch.cz - zones.hutch.d / 2 + 0.8]} size={[1.6, 0.8, 0.9]} wall="#9a7650" snow={snow} />} />
 
       {animals.map((slot, i) => {
         const { zone, seat, of } = placed[i] ?? { zone: 'pasture' as Zone, seat: 0, of: 1 };
