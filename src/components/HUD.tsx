@@ -1,5 +1,4 @@
 import { ItemIcon } from './ItemIcon';
-import { Radio } from './Radio';
 import { Coin } from './Coin';
 import { isSoundOn, setSoundOn } from '../utils/soundSettings';
 import { useState, useEffect, useCallback } from 'react';
@@ -134,7 +133,7 @@ export function HUD() {
         >
           <ItemIcon id={soundOn ? 'ui-sound-on' : 'ui-sound-off'} fallback={soundOn ? '🔊' : '🔇'} size="1.5em" />
         </button>
-        <Radio />
+        {/* The radio is switched off for now: its stations carry too many adverts. <Radio /> brings it back. */}
         <span className="hud-coins"><Coin /> {state.coins}</span>
       </div>
     </div>

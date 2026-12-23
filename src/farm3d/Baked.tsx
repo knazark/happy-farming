@@ -1,3 +1,4 @@
+import './gltfSetup';
 import { Suspense, useMemo, type ReactNode } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';

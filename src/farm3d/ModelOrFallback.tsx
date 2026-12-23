@@ -1,3 +1,4 @@
+import './gltfSetup';
 import { Component, Suspense, useMemo, type ReactNode } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { Color, type Mesh, type MeshStandardMaterial } from 'three';

@@ -1,3 +1,4 @@
+import './gltfSetup';
 import { useMemo, type ReactNode } from 'react';
 import { useGLTF } from '@react-three/drei';
 import { Color, MeshBasicMaterial, type Mesh, type MeshStandardMaterial } from 'three';
