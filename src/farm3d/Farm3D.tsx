@@ -69,6 +69,8 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onUnavailable, farm
     return () => observer.disconnect();
   }, []);
 
+  // Snow only ever falls in winter, whatever an old save says: out of season it shows as rain.
+  const sky = state.weather.type === 'snowy' && state.season !== 'winter' ? 'rainy' : state.weather.type;
   const night = useNightMode();
   const palette = useMemo(() => scenePalette(state.season, night), [state.season, night]);
   // Birdsong by day, crickets at night; it stops with the 3D view.
@@ -210,7 +212,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onUnavailable, farm
         </button>
       )}
       {/* the sky's mood over the whole picture: overcast for rain, dark with lightning for a storm */}
-      {state.weather.type !== 'sunny' && <div className={`f3d-sky f3d-sky-${state.weather.type}`} aria-hidden="true" />}
+      {sky !== 'sunny' && <div className={`f3d-sky f3d-sky-${sky}`} aria-hidden="true" />}
       <div className="f3d-zoom">
         <button type="button" aria-label="Наблизити" onClick={() => setRawView(zoomBy(view, 1.3, model, size.w, size.h))}>+</button>
         <button type="button" aria-label="Віддалити" onClick={() => setRawView(zoomBy(view, 1 / 1.3, model, size.w, size.h))}>−</button>
@@ -256,7 +258,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onUnavailable, farm
             )}
             {state.hasTractor && <Tractor lane={lane} working={(state.tractorFuel ?? 0) > 0} />}
             {state.hasAutoCollector && <Kaleb pen={layout.pen} working={(state.kalebFood ?? 0) > 0} />}
-            <Weather3D layout={layout} weather={state.weather.type} />
+            <Weather3D layout={layout} weather={sky} />
             <AnimalPen zones={zones} pond={pond} now={now} snow={palette.snow} onAnimalClick={onAnimalClick} farm={farm} visiting={visiting} />
           </Scene>
         </Canvas>

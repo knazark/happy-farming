@@ -261,6 +261,10 @@ export function tick(state: GameState, now: number): GameState {
     const currentIdx = SEASON_ORDER.indexOf(newState.season);
     const nextSeason = SEASON_ORDER[(currentIdx + 1) % SEASON_ORDER.length];
     newState = { ...newState, season: nextSeason, seasonStartedAt: now };
+    // Weather that does not belong to the new season ends with the old one: no snow in spring.
+    if (!WEATHER_BY_SEASON[nextSeason].types.includes(newState.weather.type)) {
+      newState = { ...newState, weather: { ...newState.weather, changesAt: now } };
+    }
   }
 
   // Weather changes

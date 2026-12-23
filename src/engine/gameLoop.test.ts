@@ -656,3 +656,30 @@ describe('tick — lastTickAt update', () => {
     expect(result.lastTickAt).toBe(NOW);
   });
 });
+
+describe('tick — weather follows the season', () => {
+  it('snow does not linger into spring: a new season picks weather that belongs to it', () => {
+    for (let i = 0; i < 20; i++) {
+      const state = makeState({
+        lastTickAt: NOW - 1000,
+        season: 'winter',
+        seasonStartedAt: NOW - (SEASON_DURATION + 1) * 1000,
+        weather: { type: 'snowy', changesAt: NOW + 120_000 },
+      });
+      const result = tick(state, NOW);
+      expect(result.season).toBe('spring');
+      expect(result.weather.type).not.toBe('snowy');
+    }
+  });
+  it('weather that suits the new season carries on undisturbed', () => {
+    const state = makeState({
+      lastTickAt: NOW - 1000,
+      season: 'spring',
+      seasonStartedAt: NOW - (SEASON_DURATION + 1) * 1000,
+      weather: { type: 'sunny', changesAt: NOW + 120_000 },
+    });
+    const result = tick(state, NOW);
+    expect(result.season).toBe('summer');
+    expect(result.weather).toEqual({ type: 'sunny', changesAt: NOW + 120_000 });
+  });
+});

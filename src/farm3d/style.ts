@@ -26,6 +26,8 @@ export const farmUniforms = {
   uFarmLit: { value: new Color('#ffffff') },
   uFarmShade: { value: new Color('#6d3fff') },
   uFarmTime: { value: 0 },
+  /** 1 by day, 0 at night: lets a material keep a warm shadow only while the sun is up. */
+  uFarmDay: { value: 1 },
   /** How dark drifting cloud shadows get, 0..1. */
   uFarmClouds: { value: 0.6 },
   /** Smooth tiling noise, sampled instead of computed. */
@@ -235,9 +237,11 @@ export function earthMaterial(color: string): MeshLambertMaterial {
   let m = earths.get(color);
   if (!m) {
     m = styled(new MeshLambertMaterial({ color }), 'solid', (shader) => {
-      shader.fragmentShader = shader.fragmentShader.replace('base * uFarmShade, shade', 'base * mix( uFarmShade, uFarmLit * vec3( 0.68, 0.58, 0.6 ), 0.7 ), shade');
+      shader.uniforms.uFarmDay = farmUniforms.uFarmDay;
+      // by day shadows on bare earth are warm; at night the yard goes as dark as the meadow
+      shader.fragmentShader = `uniform float uFarmDay;\n${shader.fragmentShader.replace('base * uFarmShade, shade', 'base * mix( uFarmShade, uFarmLit * vec3( 0.68, 0.58, 0.6 ), 0.7 * uFarmDay ), shade').replace('base * uFarmLit,', 'base * uFarmLit * mix( vec3( 0.3, 0.31, 0.5 ), vec3( 1.0 ), uFarmDay ),')}`;
     });
-    m.customProgramCacheKey = () => 'farm-earth';
+    m.customProgramCacheKey = () => 'farm-earth-3';
     earths.set(color, m);
   }
   return m;

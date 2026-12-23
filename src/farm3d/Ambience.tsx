@@ -13,7 +13,8 @@ type Drift = { colors: string[]; fall: number; sway: number; spin: number; size:
 
 // What hangs in the air: petals, butterflies, falling leaves, snow; fireflies after dark.
 const BY_SEASON: Record<Season, Drift> = {
-  spring: { colors: ['#ffd1e3', '#ffffff', '#f8a9c7'], fall: 0.5, sway: 0.9, spin: 1.5, size: 0.11 },
+  // pink only: white petals read as snowflakes
+  spring: { colors: ['#ffb3cf', '#ff9fc2', '#f8a9c7'], fall: 0.5, sway: 0.9, spin: 1.5, size: 0.11 },
   summer: { colors: ['#fff59d', '#ffffff', '#ffcc80'], fall: 0.0, sway: 1.6, spin: 6, size: 0.1 },
   autumn: { colors: ['#e0341f', '#f2b21d', '#f08a24'], fall: 0.8, sway: 1.2, spin: 2.2, size: 0.15 },
   winter: { colors: ['#ffffff'], fall: 1.1, sway: 0.5, spin: 0.6, size: 0.07 },

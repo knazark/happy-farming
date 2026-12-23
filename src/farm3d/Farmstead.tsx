@@ -20,7 +20,7 @@ type P2 = [x: number, z: number];
 // The house is a Blender model; ?khata=old brings back the one built in code, to compare.
 const OLD_KHATA = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('khata') === 'old';
 
-function House(props: { at: P2; snow: boolean; children?: ReactNode }) {
+function House(props: { at: P2; snow: boolean; night: boolean; children?: ReactNode }) {
   if (OLD_KHATA) return <Khata {...props} />;
   return (
     // the code-built house stands in while the model loads, or if it fails to
@@ -464,7 +464,7 @@ export function Farmstead({ layout, palette, season, night }: { layout: FarmLayo
         <Mat color={snow ? '#dcd6cc' : '#c8a46c'} />
       </mesh>
 
-      <House at={d.house} snow={snow}>
+      <House at={d.house} snow={snow} night={night}>
         <group position={[-1.3, 4.25, 0.1]}>
           <Stork />
         </group>

@@ -60,6 +60,7 @@ export function Scene({ layout, zoom, target, palette, season, night, children }
     farmUniforms.uFarmLit.value.set(palette.sun).multiplyScalar(palette.sunIntensity);
     farmUniforms.uFarmShade.value.set(palette.shade).multiplyScalar(palette.shadeIntensity);
     farmUniforms.uFarmClouds.value = night ? 0.25 : 0.6;
+    farmUniforms.uFarmDay.value = night ? 0 : 1;
   }, [palette, night]);
 
   const half = Math.max(bounds.w, bounds.d) / 2 + 2;

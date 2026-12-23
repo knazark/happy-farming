@@ -160,19 +160,28 @@ export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock,
   const ridge = hover ? '#9c7654' : '#845c3c';
 
   return (
-    <group
-      position={[x, 0, z]}
-      // On the whole plot, sign included: passing from one to the other must not blink the hover.
-      onPointerOver={(e) => {
-        e.stopPropagation();
-        setHover(true);
-        document.body.style.cursor = 'pointer';
-      }}
-      onPointerOut={() => {
-        setHover(false);
-        document.body.style.cursor = 'auto';
-      }}
-    >
+    <group position={[x, 0, z]}>
+      {/* What the pointer touches: a still, unseen block. The bed itself lifts under the pointer, and if it
+          were its own target its edge would slip out from under the pointer and blink. */}
+      <mesh
+        position={[0, 0.2, 0]}
+        onClick={(e) => {
+          e.stopPropagation();
+          onClick();
+        }}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHover(true);
+          document.body.style.cursor = 'pointer';
+        }}
+        onPointerOut={() => {
+          setHover(false);
+          document.body.style.cursor = 'auto';
+        }}
+      >
+        <boxGeometry args={[TILE, 0.4, TILE]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
       <group ref={root}>
       {locked ? (
         // Not yours yet: a patch of rough meadow, with weeds and a stone or two.
@@ -183,10 +192,6 @@ export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock,
             smoothness={2}
             receiveShadow
             position={[0, 0.055, 0]}
-            onClick={(e) => {
-              e.stopPropagation();
-              onClick();
-            }}
           >
             <Mat color={hover ? wildHover : wild} />
           </RoundedBox>
@@ -217,10 +222,6 @@ export const PlotTile = memo(function PlotTile({ index, x, z, plot, now, unlock,
             smoothness={3}
             receiveShadow
             position={[0, 0.11, 0]}
-            onClick={(e) => {
-              e.stopPropagation();
-              onClick();
-            }}
           >
             <Mat color={soil} />
           </RoundedBox>
