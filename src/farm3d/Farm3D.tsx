@@ -14,6 +14,7 @@ import { animalZone, decorSpots, farmLayout, plotPosition, zoneRects } from './l
 import { tractorRoute } from './groundShape';
 import { Tractor } from './Tractor';
 import { Kaleb } from './Kaleb';
+import { Farmer } from './Farmer';
 import { readySummary } from './ready';
 import { clampView, groundToScreen, viewModel, viewTarget, zoomBy, type View } from './cameraFit';
 import { needsClock } from './plotVisual';
@@ -259,6 +260,8 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onUnavailable, farm
                 <Bloom mipmapBlur luminanceThreshold={1.25} intensity={0.7} radius={0.55} />
               </EffectComposer>
             )}
+            {/* The farmer is out in the yard by day; at night and in a storm he is indoors, behind the lit windows. */}
+            {!night && sky !== 'stormy' && <Farmer layout={layout} />}
             {state.hasTractor && <Tractor route={road} working={(state.tractorFuel ?? 0) > 0} />}
             {state.hasAutoCollector && <Kaleb pen={layout.pen} working={(state.kalebFood ?? 0) > 0} />}
             <Weather3D layout={layout} weather={sky} />
