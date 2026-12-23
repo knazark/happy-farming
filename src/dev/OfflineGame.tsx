@@ -6,6 +6,7 @@ import { gameReducer, createInitialState } from '../state/gameReducer';
 import { GameContent } from '../App';
 import { HUD } from '../components/HUD';
 import { LoginScreen } from '../components/LoginScreen';
+import { ProfilePage } from '../pages/ProfilePage';
 import { FriendFarmScene } from '../components/FriendFarmView';
 import { ANIMALS } from '../constants/animals';
 import { SEASON_ORDER } from '../constants/seasons';
@@ -86,6 +87,14 @@ export default function OfflineGame() {
             />
           </div>
         </div>
+      </GameContext.Provider>
+    );
+  }
+  // ?profile=1 shows the profile screen a new player fills in (saving is not pressed by the tests).
+  if (new URLSearchParams(window.location.search).has('profile')) {
+    return (
+      <GameContext.Provider value={{ state, dispatch }}>
+        <ProfilePage />
       </GameContext.Provider>
     );
   }

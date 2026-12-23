@@ -3151,3 +3151,47 @@ body { background: radial-gradient(circle at 50% 38%, #d8f0a0 0%, #a9d86e 45%, #
 .login-input { background: #fffdf6; border: 3px solid #e0b56d; border-radius: 14px; color: #4a2c12; font-weight: 700; }
 .login-input:focus { border-color: #58a52c; outline: none; box-shadow: 0 0 0 3px rgba(88, 165, 44, 0.25); }
 @media (prefers-reduced-motion: reduce) { .login-logo img[src*="season"] { animation: none; } }
+
+/* ===== Messages that pop up: little wooden plaques under the header ===== */
+.toast-container { top: calc(var(--hud-h, 64px) + 26px); gap: 8px; }
+.toast {
+  padding: 9px 22px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 900;
+  border: 3px solid #8a5a2b;
+  background: linear-gradient(180deg, #fffaf0, #fbe6b8);
+  color: #4a2c12;
+  box-shadow: 0 4px 0 #6b4226, 0 12px 22px rgba(50, 28, 8, 0.3);
+}
+.toast-earn { background: linear-gradient(180deg, #ffe58a, #ffc93a); border-color: #b8791a; color: #5a3200; box-shadow: 0 4px 0 #8f5c10, 0 12px 22px rgba(50, 28, 8, 0.3); }
+.toast-spend { background: linear-gradient(180deg, #f8ffec, #dff0cf); border-color: #58a52c; color: #2f6314; box-shadow: 0 4px 0 #3b7a1a, 0 12px 22px rgba(50, 28, 8, 0.3); }
+.toast-info { background: linear-gradient(180deg, #fffaf0, #fbe6b8); border-color: #8a5a2b; color: #4a2c12; }
+@media (max-width: 500px) { .toast { font-size: 13px; padding: 7px 16px; white-space: normal; text-align: center; max-width: 86vw; } }
+
+/* ===== Zoom buttons: round wooden tokens like the rest of the header ===== */
+.f3d-zoom { gap: 8px; }
+.f3d-zoom button {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: linear-gradient(180deg, #fffaf0, #fbe6b8);
+  border: 3px solid #8a5a2b;
+  color: #5b3a1e;
+  font: 900 22px/1 system-ui, sans-serif;
+  box-shadow: 0 3px 0 #6b4226, 0 6px 12px rgba(50, 28, 8, 0.25);
+}
+.f3d-zoom button:hover { transform: translateY(-2px); }
+.f3d-zoom button:active { transform: translateY(2px); box-shadow: 0 1px 0 #6b4226; }
+.night-mode .f3d-zoom button { background: linear-gradient(180deg, #334155, #1e293b); border-color: #64748b; color: #e2e8f0; box-shadow: 0 3px 0 #0b1220; }
+/* the "Ready!" plaque gets the same chunky edge */
+.f3d-ready { border: 3px solid #b85a0c; box-shadow: 0 4px 0 #8f4406, 0 10px 18px rgba(50, 28, 8, 0.3); }
+
+/* ===== Profile: avatars as round portraits to pick from ===== */
+.panel-popup .profile-input { background: #fffdf6; border: 3px solid #e0b56d; border-radius: 14px; color: #4a2c12; font-weight: 700; }
+.panel-popup .profile-input:focus { border-color: #58a52c; outline: none; box-shadow: 0 0 0 3px rgba(88, 165, 44, 0.25); }
+.panel-popup .profile-label { color: #6b4a2a; font-weight: 800; }
+.panel-popup .crop-option { background: radial-gradient(circle at 35% 28%, #fffdf3, #fbe2a8 78%); border: 3px solid #e0b56d; border-radius: 50%; aspect-ratio: 1; box-shadow: 0 3px 0 #d2a155; }
+.panel-popup .crop-option-selected { background: radial-gradient(circle at 35% 28%, #fff6b8, #ffc23d 78%); border-color: #8a5a2b; box-shadow: 0 3px 0 #6b4226, 0 0 0 4px rgba(255, 210, 63, 0.5); transform: scale(1.08); }
+/* profile: room for the title above its embroidered line; the way out as a quiet wooden button */
+.panel-popup > .crop-selector-title,
+.panel-popup .crop-selector-title { line-height: 1.3; padding: 16px 56px 14px; margin-top: 0; }
+.panel-popup .profile-logout { background: linear-gradient(180deg, #fff3ee, #fde3d6); border: 3px solid #e5462f; border-radius: 16px; color: #b8301f; font-weight: 900; box-shadow: 0 3px 0 #b8301f; text-shadow: none; }
