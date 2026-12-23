@@ -56,7 +56,7 @@ export function Inventory({ onClose }: { onClose?: () => void }) {
   return (
     <div className="panel">
       <h2 className="panel-title">
-        🧺 Інвентар ({totalItems}/{state.storageCapacity})
+        <ItemIcon id="menu-inventory" fallback="🧺" size="1.4em" /> Інвентар ({totalItems}/{state.storageCapacity})
         {marketLabel && <span className="market-label"> {marketLabel}</span>}
       </h2>
       {totalItems >= state.storageCapacity && (
@@ -147,7 +147,7 @@ export function Inventory({ onClose }: { onClose?: () => void }) {
             showToast(`🧺 Інвентар збільшено! +${STORAGE_UPGRADE_AMOUNT} місць −${cost}💰`, 'spend');
           }}
         >
-          🧺 Збільшити +{STORAGE_UPGRADE_AMOUNT} ({storageUpgradeCost(state.storageCapacity)}<Coin />)
+          <ItemIcon id="menu-inventory" fallback="🧺" size="1.4em" /> Збільшити +{STORAGE_UPGRADE_AMOUNT} ({storageUpgradeCost(state.storageCapacity)}<Coin />)
         </button>
       ) : (
         <div style={{ textAlign: 'center', color: '#9A7B55', fontSize: '13px', padding: '8px' }}>

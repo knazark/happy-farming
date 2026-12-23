@@ -320,6 +320,359 @@ ITEMS = dict(
 )
 
 
+# ---------------------------------------------------------------- dishes and crafted things
+def wedge(at, r, h, color, turn=0.0):
+    """A triangular block: a slice of cake, a wedge of cheese."""
+    bpy.ops.mesh.primitive_cylinder_add(vertices=3, radius=r, depth=h, location=at)
+    o = done(bpy.context.object, color, (0, 0, turn))
+    for p in o.data.polygons:
+        p.use_smooth = False
+    return o
+
+
+def plate(r=0.62, color="#fff6e6"):
+    cyl((0, 0, 0.03), r, 0.06, color, r2=r * 1.12)
+    cyl((0, 0, 0.065), r * 0.78, 0.02, "#f3e3c4")
+
+
+def bowl(content, r=0.55, clay="#c9643a"):
+    cyl((0, 0, 0.24), r * 0.6, 0.48, clay, r2=r)
+    torus((0, 0, 0.48), r, 0.05, "#a84e2a")
+    cyl((0, 0, 0.46), r * 0.92, 0.04, content)
+    for a in range(8):
+        t = a * math.tau / 8
+        ball((math.cos(t) * r * 0.86, math.sin(t) * r * 0.86, 0.3), (0.05, 0.05, 0.08), CREAM)
+
+
+def jar(content, lid, cloth=None, r=0.4):
+    cyl((0, 0, 0.42), r, 0.84, content)
+    ball((0, 0, 0.42), (r * 1.05, r * 1.05, 0.36), content)
+    cyl((0, 0, 0.9), r * 0.86, 0.14, content)
+    if cloth:
+        cyl((0, 0, 1.0), r * 1.12, 0.1, cloth, r2=r * 0.95)
+        cyl((0, 0, 1.08), r * 0.95, 0.08, cloth)
+        torus((0, 0, 0.98), r * 0.92, 0.03, lid)
+    else:
+        cyl((0, 0, 1.02), r * 1.05, 0.16, lid)
+    box((0, -r - 0.02, 0.42), (r * 0.9, 0.04, 0.3), CREAM)
+
+
+def pie(filling, crust="#dca45c", lattice=False, r=0.6):
+    cyl((0, 0, 0.12), r * 0.8, 0.24, crust, r2=r)
+    cyl((0, 0, 0.25), r * 0.9, 0.05, filling)
+    for a in range(14):
+        t = a * math.tau / 14
+        ball((math.cos(t) * r * 0.95, math.sin(t) * r * 0.95, 0.25), 0.085, crust)
+    if lattice:
+        for k in (-0.3, 0, 0.3):
+            box((k, 0, 0.29), (0.1, r * 1.7, 0.04), crust)
+            box((0, k, 0.31), (r * 1.7, 0.1, 0.04), crust)
+
+
+def bottle(glass, label, cork="#c9a05c"):
+    cyl((0, 0, 0.42), 0.26, 0.84, glass)
+    cyl((0, 0, 0.98), 0.26, 0.3, glass, r2=0.1)
+    cyl((0, 0, 1.25), 0.1, 0.26, glass)
+    cyl((0, 0, 1.42), 0.085, 0.1, cork)
+    cyl((0, 0, 0.45), 0.268, 0.36, label)
+
+
+def glass(drink, straw="#e5462f"):
+    # the drink is what you see; the glass shows as a clear band above it and a rim
+    cyl((0, 0, 0.42), 0.26, 0.84, drink, r2=0.335)
+    cyl((0, 0, 0.92), 0.335, 0.16, "#e8f6ff", r2=0.36)
+    torus((0, 0, 1.0), 0.36, 0.025, "#ffffff")
+    cyl((0, 0, 0.845), 0.33, 0.02, drink)
+    cyl((0.12, 0, 0.95), 0.03, 1.0, straw, rot=(0, 0.25, 0))
+
+
+def d_bread():
+    ball((0, 0, 0.36), (0.8, 0.42, 0.36), "#c98a45")
+    ball((0, 0, 0.42), (0.74, 0.36, 0.33), "#dca45c")
+    for x in (-0.36, 0, 0.36):
+        box((x, 0, 0.72 - abs(x) * 0.12), (0.06, 0.5, 0.05), "#f3d9a4", rot=(0, 0, 0.5))
+
+
+def d_salad():
+    bowl("#7cc242")
+    for x, y, c in ((0.15, -0.1, "#e53935"), (-0.2, 0.12, "#e53935"), (0.05, 0.25, "#ffd23f"), (-0.1, -0.25, "#ffffff"), (0.3, 0.15, "#4caf50"), (-0.32, -0.08, "#4caf50")):
+        ball((x, y, 0.52), (0.13, 0.13, 0.07), c)
+
+
+def d_cake():
+    plate()
+    cyl((0, 0, 0.32), 0.5, 0.5, "#f6dcae")
+    cyl((0, 0, 0.6), 0.52, 0.1, "#ff9fc2")
+    for a in range(8):
+        t = a * math.tau / 8
+        ball((math.cos(t) * 0.5, math.sin(t) * 0.5, 0.52), (0.09, 0.09, 0.13), "#ff9fc2")
+        ball((math.cos(t) * 0.36, math.sin(t) * 0.36, 0.7), 0.07, "#e53935")
+    cyl((0, 0, 0.82), 0.03, 0.3, "#fff0a8")
+    ball((0, 0, 1.02), (0.05, 0.05, 0.09), "#ff9f1c")
+
+
+def d_sweater():
+    box((0, 0, 0.55), (0.8, 0.3, 0.85), "#d94a3a")
+    for sx in (-1, 1):
+        cyl((sx * 0.56, 0, 0.62), 0.17, 0.78, "#d94a3a", rot=(0, sx * 0.5, 0))
+        cyl((sx * 0.74, 0, 0.3), 0.18, 0.14, "#fff6e6", rot=(0, sx * 0.5, 0))
+    torus((0, 0, 0.98), 0.2, 0.07, "#fff6e6")
+    box((0, 0, 0.16), (0.82, 0.32, 0.12), "#fff6e6")
+    for x in (-0.24, 0, 0.24):
+        ball((x, -0.16, 0.62), (0.08, 0.02, 0.08), "#fff6e6")
+
+
+def d_butter():
+    plate(0.7)
+    box((0.05, 0, 0.24), (0.9, 0.5, 0.34), "#ffe27a")
+    box((-0.52, -0.08, 0.13), (0.12, 0.5, 0.12), "#ffe27a", rot=(0, 0.5, 0.25))
+
+
+def d_cheese():
+    wedge((0, 0, 0.3), 0.7, 0.5, "#ffc93a", 0.5)
+    wedge((0, 0, 0.56), 0.7, 0.03, "#ffe27a", 0.5)
+    for x, y, z, r in ((0.2, -0.33, 0.3, 0.09), (-0.1, -0.3, 0.42, 0.06), (0.36, -0.2, 0.18, 0.06), (0.05, 0.1, 0.58, 0.1), (-0.2, -0.05, 0.58, 0.06)):
+        ball((x, y, z), r, "#e0a21a")
+
+
+def d_pickle():
+    jar("#a9d86e", "#8a5a2b", cloth="#e5462f")
+    for x, y in ((-0.14, -0.2), (0.14, -0.22), (0, 0.1)):
+        ball((x, y, 0.42), (0.1, 0.1, 0.3), "#4f9a26")
+
+
+def d_truffle_oil():
+    bottle("#b9c24a", "#fff6e6")
+    ball((0.45, -0.2, 0.14), (0.2, 0.2, 0.14), "#5b3a1e")
+    ball((0.62, 0.05, 0.1), (0.14, 0.14, 0.1), "#6b4a2a")
+
+
+def d_meat_pie():
+    pie("#b8733a", lattice=False)
+    for a in range(3):
+        t = a * math.tau / 3
+        box((math.cos(t) * 0.16, math.sin(t) * 0.16, 0.29), (0.26, 0.05, 0.03), "#8a5a2b", rot=(0, 0, t))
+    for x, z, r in ((0.0, 0.6, 0.1), (0.1, 0.82, 0.08)):
+        ball((x, 0, z), r, WHITE)
+
+
+def d_jam():
+    jar("#c62828", "#8a5a2b", cloth="#fff6e6")
+    ball((0.55, -0.15, 0.12), 0.12, "#c62828")
+    ball((0.72, 0.05, 0.1), 0.1, "#e53935")
+
+
+def d_pizza():
+    cyl((0, 0, 0.05), 0.75, 0.1, "#dca45c")
+    cyl((0, 0, 0.11), 0.66, 0.03, "#e5462f")
+    cyl((0, 0, 0.13), 0.62, 0.02, "#ffd97a")
+    for a in range(6):
+        t = a * math.tau / 6 + 0.3
+        cyl((math.cos(t) * 0.38, math.sin(t) * 0.38, 0.15), 0.11, 0.03, "#c62828")
+    for a in range(5):
+        t = a * math.tau / 5
+        ball((math.cos(t) * 0.18, math.sin(t) * 0.18, 0.15), (0.07, 0.04, 0.02), "#4caf50")
+
+
+def d_borscht():
+    bowl("#b71c1c")
+    ball((0.05, 0.0, 0.5), (0.2, 0.18, 0.07), WHITE)
+    for x, y in ((-0.25, 0.15), (0.28, -0.18), (-0.1, -0.28)):
+        ball((x, y, 0.5), (0.07, 0.03, 0.02), "#4caf50")
+    cyl((0.55, -0.35, 0.3), 0.03, 0.9, "#c9a05c", rot=(0.5, 0.6, 0))
+
+
+def d_juice():
+    glass("#ff9f1c")
+    cyl((-0.3, 0, 1.0), 0.2, 0.05, "#ffd23f", rot=(X, 0, 0.3))
+
+
+def d_pirozhki():
+    plate(0.75)
+    for x, y, t in ((-0.3, -0.1, 0.3), (0.28, -0.05, -0.4), (0, 0.28, 1.2)):
+        ball((x, y, 0.22), (0.34, 0.2, 0.16), "#dca45c", rot=(0, 0, t))
+        ball((x, y, 0.3), (0.26, 0.12, 0.1), "#e9bb78", rot=(0, 0, t))
+
+
+def d_gourmet_dish():
+    plate(0.75)
+    ball((0, 0, 0.1), (0.6, 0.6, 0.55), "#cfd6de")
+    cyl((0, 0, 0.1), 0.64, 0.06, "#aeb7c2")
+    ball((0, 0, 0.7), 0.09, "#aeb7c2")
+
+
+def d_ratatouille():
+    cyl((0, 0, 0.14), 0.62, 0.28, "#3a3a3a", r2=0.7)
+    cyl((0, 0, 0.27), 0.64, 0.04, "#e5462f")
+    cols = ["#6a1b9a", "#ffd23f", "#e53935", "#7cc242"]
+    for a in range(16):
+        t = a * math.tau / 16
+        cyl((math.cos(t) * 0.42, math.sin(t) * 0.42, 0.34), 0.15, 0.05, cols[a % 4], rot=(0.5, 0, t))
+    for a in range(6):
+        t = a * math.tau / 6
+        cyl((math.cos(t) * 0.14, math.sin(t) * 0.14, 0.36), 0.12, 0.05, cols[(a + 1) % 4], rot=(0.5, 0, t))
+    box((0.95, 0, 0.24), (0.6, 0.1, 0.06), "#5b3a1e")
+
+
+def d_smoothie():
+    glass("#ff8fb5", straw="#4a90d9")
+    ball((-0.22, -0.1, 1.02), 0.11, "#d81b60")
+    ball((-0.05, 0.12, 1.0), 0.08, "#3949ab")
+
+
+def d_farmer_pie():
+    pie("#e8c27a", crust="#c98a45", lattice=True, r=0.72)
+
+
+def d_royal_feast():
+    plate(0.8, "#ffd23f")
+    cyl((0, 0, 0.28), 0.42, 0.36, "#ffc93a")
+    for a in range(6):
+        t = a * math.tau / 6
+        cyl((math.cos(t) * 0.4, math.sin(t) * 0.4, 0.58), 0.1, 0.3, "#ffc93a", r2=0.01)
+        ball((math.cos(t) * 0.4, math.sin(t) * 0.4, 0.75), 0.05, "#e53935" if a % 2 else "#4a90d9")
+        ball((math.cos(t + 0.52) * 0.43, math.sin(t + 0.52) * 0.43, 0.26), 0.06, "#e53935" if a % 2 else "#7cc242")
+    ball((0, 0, 0.38), (0.36, 0.36, 0.2), "#b71c1c")
+
+
+def d_golden_honey():
+    jar("#ffc93a", "#e0a21a")
+    for a in range(5):
+        t = math.radians(90 + a * 72)
+        ball((math.cos(t) * 0.13, -0.47, 0.42 + math.sin(t) * 0.13), 0.05, "#fff0a8")
+    ball((0, 0, 1.2), 0.11, "#fff0a8")
+
+
+def d_honey_cake():
+    plate(0.7)
+    for i in range(4):
+        wedge((0, 0, 0.14 + i * 0.16), 0.55, 0.1, "#c98a45", 0.5)
+        wedge((0, 0, 0.22 + i * 0.16), 0.55, 0.06, "#fff0c8", 0.5)
+    wedge((0, 0, 0.77), 0.55, 0.04, "#8a5a2b", 0.5)
+    ball((0, 0.05, 0.85), 0.08, "#ffc93a")
+
+
+def d_roast_turkey():
+    plate(0.85)
+    ball((0, 0, 0.36), (0.58, 0.44, 0.34), "#b8672b")
+    ball((0, 0, 0.44), (0.5, 0.36, 0.28), "#cf8440")
+    for sy in (-1, 1):
+        ball((0.42, sy * 0.3, 0.34), (0.2, 0.16, 0.16), "#b8672b")
+        cyl((0.66, sy * 0.38, 0.42), 0.04, 0.26, WHITE, rot=(0, 1.1, sy * 0.5))
+        ball((0.78, sy * 0.44, 0.48), 0.07, WHITE)
+    for x, y in ((-0.6, -0.3), (-0.62, 0.25), (-0.3, -0.55), (0.1, 0.58)):
+        ball((x, y, 0.12), 0.12, "#7cc242")
+    ball((-0.45, 0.5, 0.12), 0.1, "#e53935")
+
+
+def d_down_pillow():
+    ball((0, 0, 0.26), (0.72, 0.52, 0.26), WHITE)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            ball((sx * 0.62, sy * 0.44, 0.22), 0.12, WHITE)
+    for x in (-0.3, 0, 0.3):
+        box((x, 0, 0.5 - abs(x) * 0.16), (0.07, 0.9, 0.02), "#8fc7ff")
+    ball((0.6, -0.5, 0.08), (0.14, 0.04, 0.06), "#dfe9f3", rot=(0, 0, 0.5))
+
+
+def d_horse_carriage():
+    box((0, 0, 0.55), (1.0, 0.6, 0.3), "#a8743e")
+    box((0, 0, 0.74), (1.06, 0.66, 0.08), "#8a5a2b")
+    box((-0.3, 0, 0.95), (0.4, 0.56, 0.34), "#e5462f")
+    for sy in (-1, 1):
+        cyl((-0.1, sy * 0.36, 0.34), 0.34, 0.07, "#5b3a1e", rot=(X, 0, 0))
+        cyl((-0.1, sy * 0.4, 0.34), 0.1, 0.05, "#ffc23d", rot=(X, 0, 0))
+        cyl((0.95, sy * 0.24, 0.5), 0.03, 0.9, "#8a5a2b", rot=(0, X, 0))
+
+
+def d_campfire():
+    for a in range(5):
+        t = a * math.tau / 5
+        cyl((math.cos(t) * 0.3, math.sin(t) * 0.3, 0.16), 0.11, 0.7, "#8a5a2b", rot=(0.9, 0, t + X))
+    for a in range(7):
+        t = a * math.tau / 7
+        ball((math.cos(t) * 0.62, math.sin(t) * 0.62, 0.08), (0.13, 0.11, 0.09), "#9aa3ad")
+    cyl((0, 0, 0.55), 0.32, 0.8, "#ff7a1c", r2=0.02)
+    cyl((0.08, 0.02, 0.5), 0.2, 0.6, "#ffd23f", r2=0.02)
+    cyl((-0.16, 0.05, 0.42), 0.16, 0.45, "#ff9f1c", r2=0.02)
+
+
+def d_warm_scarf():
+    torus((0, 0, 0.5), 0.36, 0.17, "#d94a3a", rot=(0.25, 0, 0))
+    for x, rz in ((-0.14, 0.12), (0.16, -0.15)):
+        box((x, -0.36, 0.1), (0.26, 0.12, 0.7), "#d94a3a", rot=(0.15, 0, rz))
+        for z in (-0.02, 0.2):
+            box((x, -0.43 + (z * 0.12), z), (0.27, 0.125, 0.08), "#fff6e6", rot=(0.15, 0, rz))
+
+
+def d_wooden_chest():
+    box((0, 0, 0.3), (1.0, 0.6, 0.6), "#a8743e")
+    cyl((0, 0, 0.6), 0.3, 1.0, "#b88a52", rot=(0, X, 0))
+    for x in (-0.36, 0.36):
+        box((x, 0, 0.3), (0.09, 0.63, 0.62), "#5b3a1e")
+        torus((x, 0, 0.6), 0.3, 0.045, "#5b3a1e", rot=(0, X, 0))
+    box((0, -0.31, 0.52), (0.16, 0.05, 0.2), "#ffc23d")
+
+
+def d_pumpkin_soup():
+    bowl("#ff9f1c")
+    torus((0, 0, 0.49), 0.22, 0.03, CREAM)
+    for x, y in ((0.1, 0.05), (-0.08, -0.06), (0.0, 0.12)):
+        ball((x, y, 0.5), (0.05, 0.03, 0.015), "#7cc242")
+
+
+def d_pumpkin_pie():
+    pie("#f57c1f")
+    ball((0, 0, 0.32), (0.16, 0.16, 0.1), WHITE)
+    ball((0, 0, 0.42), 0.07, WHITE)
+
+
+def d_cherry_pie():
+    pie("#b71c1c", lattice=True)
+    for x, y in ((0.15, 0.15), (-0.15, -0.15)):
+        ball((x, y, 0.36), 0.08, "#e53935")
+
+
+def d_wine():
+    bottle("#2f5d3a", "#fff6e6")
+    cyl((0, 0, 0.5), 0.27, 0.12, "#b71c1c")
+    for i, (x, y, z) in enumerate(((0.5, -0.2, 0.12), (0.66, -0.05, 0.12), (0.5, 0.0, 0.12), (0.58, -0.12, 0.28), (0.72, -0.24, 0.12))):
+        ball((x, y, z), 0.11, "#6a1b9a")
+
+
+def d_fruit_basket():
+    basket()
+    ball((-0.05, -0.05, 0.92), 0.17, "#ffab91")
+    ball((0.2, 0.1, 0.9), 0.12, "#6a1b9a")
+
+
+def d_peach_compote():
+    jar("#ffd9a8", "#8a5a2b", cloth="#ffd23f")
+    for x, y, z in ((-0.12, -0.24, 0.3), (0.14, -0.22, 0.52), (-0.05, -0.2, 0.7)):
+        ball((x, y, z), 0.13, "#ff8a5c")
+
+
+def d_grape_juice():
+    glass("#7b1fa2", straw="#ffd23f")
+    for x, y, z in ((0.55, -0.1, 0.1), (0.7, 0.05, 0.1), (0.6, 0.1, 0.24)):
+        ball((x, y, z), 0.1, "#6a1b9a")
+
+
+def d_grand_feast():
+    cyl((0, 0, 0.04), 1.0, 0.08, "#a8743e")
+    cyl((0, 0, 0.09), 0.95, 0.03, "#fff6e6")
+    ball((-0.3, 0.1, 0.36), (0.4, 0.32, 0.26), "#b8672b")
+    cyl((0.42, 0.32, 0.2), 0.3, 0.2, "#dca45c", r2=0.36)
+    cyl((0.42, 0.32, 0.31), 0.32, 0.03, "#b71c1c")
+    cyl((0.5, -0.4, 0.42), 0.1, 0.66, "#2f5d3a")
+    cyl((0.5, -0.4, 0.82), 0.04, 0.2, "#2f5d3a")
+    for x, y, c in ((-0.1, -0.55, "#e53935"), (0.12, -0.6, "#ffd23f"), (-0.6, -0.4, "#7cc242"), (-0.72, 0.3, "#6a1b9a")):
+        ball((x, y, 0.2), 0.12, c)
+
+
+DISHES = {k[2:]: v for k, v in list(globals().items()) if k.startswith("d_") and callable(v)}
+
+
 def render(name, out, yaw=0.5, pitch=0.42, pad=1.1):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     MATS.clear()
@@ -335,7 +688,7 @@ def render(name, out, yaw=0.5, pitch=0.42, pad=1.1):
     sh.show_cavity = True; sh.cavity_type = "WORLD"; sh.cavity_ridge_factor = 0.4; sh.cavity_valley_factor = 0.6
     sh.show_object_outline = True; sh.object_outline_color = (0.29, 0.2, 0.15); sh.show_specular_highlight = False
     sc.display.render_aa = "16"
-    (ITEMS.get(name) or globals()[name])()
+    (ITEMS.get(name) or DISHES.get(name) or globals()[name])()
     bpy.context.view_layer.update()
     lo = Vector((1e9,) * 3); hi = Vector((-1e9,) * 3)
     for o in sc.objects:
@@ -368,6 +721,11 @@ for name in ITEMS:
     if ONLY and name not in ONLY:
         continue
     render(name, os.path.join(OUT, f"item-{name}.png"))
+    made.append(name)
+for name in DISHES:
+    if ONLY and name not in ONLY and "dishes" not in ONLY:
+        continue
+    render(name, os.path.join(OUT, f"dish-{name}.png"))
     made.append(name)
 if not ONLY or "carrot" in ONLY:
     render("carrot", os.path.join(OUT, "crop-carrot.png"))

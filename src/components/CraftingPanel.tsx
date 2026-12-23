@@ -70,7 +70,7 @@ export function CraftingPanel() {
 
   return (
     <div className="panel">
-      <h2 className="panel-title">🧑‍🍳 Крафт ({slotsUsed}/{isWinter ? '∞' : totalSlots}){isWinter ? ' ❄️×2' : ''}</h2>
+      <h2 className="panel-title"><ItemIcon id="menu-craft" fallback="🧑‍🍳" size="1.4em" /> Крафт ({slotsUsed}/{isWinter ? '∞' : totalSlots}){isWinter ? ' ❄️×2' : ''}</h2>
 
       {/* Active crafting slots */}
       {activeSlots.map((slot, idx) => {
@@ -81,7 +81,7 @@ export function CraftingPanel() {
         return (
           <div key={`slot-${idx}`} className="crafting-active">
             <div className="crafting-active-header">
-              <span className="crafting-active-emoji">{recipe.emoji}</span>
+              <span className="crafting-active-emoji"><ItemIcon id={recipe.id} fallback={recipe.emoji} size="1.5em" /></span>
               <span>{recipe.name}{slot.quantity && slot.quantity > 1 ? ` ×${slot.quantity}` : ''}</span>
             </div>
             <div className="crafting-progress-bar">
@@ -119,7 +119,7 @@ export function CraftingPanel() {
           const qty = Math.min(getQty(recipe.id), max || 1);
           return (
             <div key={recipe.id} className={`recipe-card ${locked ? 'recipe-card--locked' : ''} ${max >= 1 ? 'recipe-card--available' : ''}`}>
-              <div className="recipe-card__emoji">{recipe.emoji}</div>
+              <div className="recipe-card__emoji"><ItemIcon id={recipe.id} fallback={recipe.emoji} size="1.7em" /></div>
               <span className="recipe-card__name">{recipe.name}</span>
               {locked ? (
                 <span className="recipe-card__lock">🔒 Рів.{recipe.unlockLevel}</span>

@@ -1,3 +1,4 @@
+import { ItemIcon } from './ItemIcon';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { showToast } from './Toast';
@@ -107,7 +108,7 @@ export function NeighborsPanel() {
 
   return (
     <div className="panel">
-      <h2 className="panel-title">🤝 Друзі та рейтинг</h2>
+      <h2 className="panel-title"><ItemIcon id="menu-friends" fallback="🤝" size="1.4em" /> Друзі та рейтинг</h2>
 
       {/* Tabs */}
       <div className="neighbor-tabs">

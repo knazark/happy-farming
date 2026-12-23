@@ -43,7 +43,7 @@ export function ShopPanel() {
   );
   const craftsNeeded = (ids: readonly string[]) => ids.map((craftId) => {
     const recipe = RECIPES[craftId as keyof typeof RECIPES];
-    return requirement((state.inventory[craftId as keyof typeof state.inventory] ?? 0) >= 1, <>{recipe.emoji} {recipe.name}</>, craftId);
+    return requirement((state.inventory[craftId as keyof typeof state.inventory] ?? 0) >= 1, <><ItemIcon id={craftId} fallback={recipe.emoji} /> {recipe.name}</>, craftId);
   });
 
   return (

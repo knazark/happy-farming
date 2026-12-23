@@ -1,4 +1,5 @@
 import { CROPS } from '../constants/crops';
+import { RECIPES } from '../constants/recipes';
 
 /** Animals that have a toybox model, and so a rendered icon (see assets-src/toybox/icons.blender.py). */
 const ANIMAL_ICONS = new Set(['cow', 'pig', 'chicken', 'sheep', 'goat', 'rabbit', 'cat', 'dog', 'horse', 'duck', 'goose', 'turkey']);
@@ -21,6 +22,7 @@ export function iconUrl(itemId: string): string | null {
   if (itemId in CROPS) return `/icons/crop-${itemId}.png`;
   if (ANIMAL_ICONS.has(itemId)) return `/icons/animal-${itemId}.png`;
   if (itemId in ITEM_ICONS) return `/icons/item-${ITEM_ICONS[itemId]}.png`;
+  if (itemId in RECIPES) return `/icons/dish-${itemId}.png`;
   if (itemId.endsWith('_product')) {
     const product = PRODUCT_ICONS[itemId.slice(0, -'_product'.length)];
     if (product) return `/icons/item-${product}.png`;
