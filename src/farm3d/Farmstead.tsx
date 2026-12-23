@@ -1,6 +1,8 @@
 import { Suspense, useMemo, useRef, type ReactNode } from 'react';
 import { KhataModel } from './KhataModel';
 import { Baked } from './Baked';
+import { Terrain } from './Terrain';
+import { groundHeight } from './groundShape';
 import { Boundary } from './ModelOrFallback';
 import { useFrame } from '@react-three/fiber';
 import { AdditiveBlending, type Group } from 'three';
@@ -64,13 +66,14 @@ function Tree({ at, colors, fruit, seed }: { at: P2; colors: [string, string]; f
 }
 
 /** A tree with a soft, lumpy crown modelled in Blender; the leaf-card tree stands in while it loads. */
-function SoftTree({ at, colors, fruit, seed, snow }: { at: P2; colors: [string, string]; fruit?: string; seed: number; snow: boolean }) {
+function SoftTree({ at, lift = 0, colors, fruit, seed, snow }: { at: P2; lift?: number; colors: [string, string]; fruit?: string; seed: number; snow: boolean }) {
   const tint = useMemo(() => ({ leaf: colors[0] }), [colors]);
   const size = 0.95 + ((seed * 37) % 10) / 40;
   return (
     <Baked
       url={seed % 2 ? '/models/tree-a.glb' : '/models/tree-b.glb'}
       at={at}
+      lift={lift}
       turn={seed * 1.9}
       scale={size}
       snow={snow}
@@ -412,8 +415,8 @@ function scatterOver(layout: FarmLayout, keepOut: P2[]) {
     const out: { x: number; z: number; kind: 'tuft' | 'flower' | 'stone'; size: number; tint: number }[] = [];
     const b = layout.bounds;
     for (let i = 0; i < 260 && out.length < 90; i++) {
-      const x = b.cx + (rnd() - 0.5) * (b.w + 14);
-      const z = b.cz + (rnd() - 0.5) * (b.d + 14);
+      const x = b.cx + (rnd() - 0.5) * (b.w + 4);
+      const z = b.cz + (rnd() - 0.5) * (b.d + 4);
       const roll = rnd();
       const size = 0.6 + rnd() * 0.8;
       const tint = Math.floor(rnd() * PETALS.length);
@@ -429,6 +432,19 @@ export function Farmstead({ layout, palette, season, night }: { layout: FarmLayo
   const d = useMemo(() => decorSpots(layout), [layout]);
   const keepOut = useMemo<P2[]>(() => [d.house, d.doghouse, d.pond, d.well, d.scarecrow, d.flowerbed, d.barrel, d.haystack, d.kalyna, d.windmill], [d]);
   const scatter = useMemo(() => scatterOver(layout, keepOut), [layout, keepOut]);
+  // Trees out on the hills, all round except the side the camera looks in from.
+  const hillTrees = useMemo(() => {
+    const b = layout.bounds;
+    const out: { x: number; z: number; y: number }[] = [];
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2 + 0.2;
+      if (Math.cos(a) + Math.sin(a) > 0.75) continue;
+      const x = b.cx + Math.cos(a) * (b.w / 2 + 7 + ((i * 37) % 7)) * 1.1;
+      const z = b.cz + Math.sin(a) * (b.d / 2 + 7 + ((i * 53) % 7)) * 1.1;
+      out.push({ x, z, y: groundHeight(x, z, b) });
+    }
+    return out;
+  }, [layout]);
   const { field } = layout;
   const snow = palette.snow;
 
@@ -441,11 +457,7 @@ export function Farmstead({ layout, palette, season, night }: { layout: FarmLayo
 
   return (
     <>
-      {/* meadow: reaches past every edge of the screen */}
-      <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]} position={[layout.bounds.cx, 0, layout.bounds.cz]}>
-        <planeGeometry args={[400, 400]} />
-        <Mat color={palette.grass} />
-      </mesh>
+      <Terrain layout={layout} palette={palette} />
       {/* tilled bed under the plots */}
       <mesh receiveShadow position={[field.cx, 0.02, field.cz]}>
         <boxGeometry args={[field.w + 0.5, 0.04, field.d + 0.5]} />
@@ -493,6 +505,10 @@ export function Farmstead({ layout, palette, season, night }: { layout: FarmLayo
           />
         );
       })}
+
+      {hillTrees.map((t, i) => (
+        <SoftTree key={`hill-${i}`} seed={i + 11} at={[t.x, t.z]} lift={t.y} snow={snow} colors={[palette.foliage, palette.foliage2]} />
+      ))}
 
       {Array.from({ length: steps }, (_, i) => (
         <mesh key={i} receiveShadow position={[doorX + (i % 2 ? 0.18 : -0.18), 0.02, doorZ + i * 0.75]}>

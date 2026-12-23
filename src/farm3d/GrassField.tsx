@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Object3D, type InstancedMesh, type MeshLambertMaterial } from 'three';
 import { grassBlades } from './grass';
+import { groundHeight } from './groundShape';
 import type { FarmLayout } from './layout';
 import type { ScenePalette } from './palette';
 import { styledMaterial } from './style';
@@ -59,7 +60,7 @@ export function GrassField({ layout, palette }: { layout: FarmLayout; palette: S
     const width = style === 'dense' ? 0.6 : style === 'tufts' ? 0.85 : 1;
     const colour = new Color();
     blades.forEach((b, i) => {
-      dummy.position.set(b.x, 0, b.z);
+      dummy.position.set(b.x, groundHeight(b.x, b.z, layout.bounds), b.z);
       // Facing the fixed camera (45° yaw), give or take, so every blade shows its full width.
       dummy.rotation.set(0, Math.PI / 4 + (b.rot - Math.PI) * 0.12, 0);
       dummy.scale.set((0.8 + b.tint * 0.6) * width, b.h, 1);
@@ -72,7 +73,7 @@ export function GrassField({ layout, palette }: { layout: FarmLayout; palette: S
     m.count = blades.length;
     m.instanceMatrix.needsUpdate = true;
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
-  }, [blades, style, palette.grass, palette.blade, palette.foliage]);
+  }, [blades, style, layout, palette.grass, palette.blade, palette.foliage]);
 
   useFrame(({ clock }) => {
     const m = mesh.current?.material as MeshLambertMaterial | undefined;

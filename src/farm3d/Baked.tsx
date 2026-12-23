@@ -60,7 +60,7 @@ function Model({ url, snow, pool, spin, tint, sway, seed = 0 }: { url: string; s
  * A building modelled and baked in Blender (assets-src/toybox/farmstead.blender.py), standing at
  * `at`. `fallback` (the same building made in code) shows while it loads, or if it cannot.
  */
-export function Baked({ url, at, turn = 0, scale = 1, snow, pool, spin, tint, sway, seed, fallback, children }: {
+export function Baked({ url, at, lift = 0, turn = 0, scale = 1, snow, pool, spin, tint, sway, seed, fallback, children }: {
   url: string;
   at: [number, number];
   turn?: number;
@@ -70,6 +70,8 @@ export function Baked({ url, at, turn = 0, scale = 1, snow, pool, spin, tint, sw
   /** Name of a part that turns in the wind. */
   spin?: string;
   scale?: number;
+  /** Height of the ground it stands on. */
+  lift?: number;
   fallback: ReactNode;
   /** Extra things standing with it, in its own space. */
   children?: ReactNode;
@@ -77,7 +79,7 @@ export function Baked({ url, at, turn = 0, scale = 1, snow, pool, spin, tint, sw
   return (
     <Boundary fallback={fallback}>
       <Suspense fallback={fallback}>
-        <group position={[at[0], 0, at[1]]} rotation={[0, turn, 0]} scale={scale}>
+        <group position={[at[0], lift, at[1]]} rotation={[0, turn, 0]} scale={scale}>
           <Model url={url} snow={snow} pool={pool} spin={spin} tint={tint} sway={sway} seed={seed} />
           {children}
         </group>
