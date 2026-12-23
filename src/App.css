@@ -3122,3 +3122,32 @@ body {
 .panel-popup .leaderboard-row { margin-bottom: 6px; }
 .panel-popup .leaderboard-me { border-color: #58a52c; box-shadow: 0 3px 0 #3b7a1a; background: linear-gradient(180deg, #f8ffec, #e8f6d2); }
 .panel-popup .invite-url { background: #fff6df; border: 2px dashed #c9a565; color: #6b4226; }
+
+/* ===== The page behind everything, and the way in: never a grey screen ===== */
+body { background: radial-gradient(circle at 50% 38%, #d8f0a0 0%, #a9d86e 45%, #7cc242 100%); }
+.login-screen { background: radial-gradient(circle at 50% 30%, #d8f0a0 0%, #a9d86e 45%, #7cc242 100%); }
+.login-card {
+  background: linear-gradient(180deg, #fffaf0 0%, #fbecc8 100%);
+  border: 4px solid #8a5a2b;
+  border-radius: 28px;
+  box-shadow: 0 6px 0 #6b4226, 0 22px 44px rgba(40, 22, 5, 0.35);
+  color: #4a2c12;
+}
+.login-logo { width: 110px; height: 110px; margin: 0 auto 6px; font-size: 0; }
+.login-logo img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 5px 0 rgba(74, 44, 18, 0.2)); }
+/* only the sunflower turns; a padlock upside down looks broken */
+.login-logo img[src*="season"] { animation: f3d-curtain-turn 14s linear infinite; }
+.login-title { color: #4a2c12; font-weight: 900; }
+.login-subtitle { color: #8a6a44; font-weight: 700; }
+.login-friends { display: flex; justify-content: center; gap: 4px; margin: 6px 0 14px; }
+.login-friends img { width: 52px; height: 52px; object-fit: contain; filter: drop-shadow(0 3px 0 rgba(74, 44, 18, 0.2)); }
+.login-friends img:nth-child(odd) { transform: translateY(4px); }
+.login-btn { border-radius: 18px; font-weight: 900; border: 3px solid; transition: transform 0.12s, box-shadow 0.12s; }
+.login-btn-new { background: linear-gradient(180deg, #7cc242, #4f9a26); border-color: #3b7a1a; color: #fff; box-shadow: 0 4px 0 #2f6314; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); }
+.login-btn-login { background: linear-gradient(180deg, #ffe58a, #ffc93a); border-color: #b8791a; color: #5a3200; box-shadow: 0 4px 0 #8f5c10; }
+.login-btn-back { background: linear-gradient(180deg, #f6e3b4, #e9cf94); border-color: #b98a4a; color: #6b4226; box-shadow: 0 3px 0 #a0763a; }
+.login-btn:hover:not(:disabled) { transform: translateY(-2px); }
+.login-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3); }
+.login-input { background: #fffdf6; border: 3px solid #e0b56d; border-radius: 14px; color: #4a2c12; font-weight: 700; }
+.login-input:focus { border-color: #58a52c; outline: none; box-shadow: 0 0 0 3px rgba(88, 165, 44, 0.25); }
+@media (prefers-reduced-motion: reduce) { .login-logo img[src*="season"] { animation: none; } }

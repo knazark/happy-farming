@@ -44,15 +44,18 @@ export function LoginScreen() {
     return (
       <div className="login-screen">
         <div className="login-card">
-          <div className="login-logo">🌾</div>
-          <h1 className="login-title">Happy Farming</h1>
+          <div className="login-logo"><img src="/icons/season-summer.webp" alt="" /></div>
+          <h1 className="login-title">Щасливий Фермер</h1>
           <p className="login-subtitle">Ваша маленька ферма</p>
+          <div className="login-friends" aria-hidden="true">
+            {['cow', 'chicken', 'pig', 'sheep', 'horse'].map((id) => <img key={id} src={`/icons/animal-${id}.webp`} alt="" />)}
+          </div>
 
           <button className="login-btn login-btn-new" onClick={handleNewGame}>
-            🌱 Нова гра
+            Нова гра
           </button>
           <button className="login-btn login-btn-login" onClick={() => setMode('login')}>
-            🔑 Увійти
+            Увійти
           </button>
         </div>
       </div>
@@ -62,7 +65,7 @@ export function LoginScreen() {
   return (
     <div className="login-screen">
       <div className="login-card">
-        <div className="login-logo">🔑</div>
+        <div className="login-logo"><img src="/icons/ui-lock.webp" alt="" /></div>
         <h2 className="login-title" style={{ fontSize: '22px' }}>Увійти в акаунт</h2>
 
         <div className="login-form">
@@ -92,7 +95,7 @@ export function LoginScreen() {
             onClick={handleLogin}
             disabled={loading}
           >
-            {loading ? '⏳ Вхід...' : '✅ Увійти'}
+            {loading ? 'Вхід…' : 'Увійти'}
           </button>
           <button
             className="login-btn login-btn-back"

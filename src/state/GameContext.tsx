@@ -185,16 +185,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [loading, immediateFlush, flushToRTDB]);
 
   if (loading) {
+    // The same curtain the farm shows while its models arrive, so the wait is one unbroken picture.
     return (
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        height: '100vh',
-        fontSize: '24px',
-        color: '#fff',
-      }}>
-        🌾 Завантаження ферми...
+      <div className="f3d-curtain" role="status">
+        <div className="f3d-curtain-sun"><img className="item-icon" src="/icons/season-summer.webp" alt="" style={{ width: '100%', height: '100%' }} /></div>
+        <div className="f3d-curtain-title">Ферма прокидається…</div>
+        <div className="f3d-curtain-bar"><span style={{ width: '3%' }} /></div>
       </div>
     );
   }

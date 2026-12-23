@@ -5,6 +5,7 @@ import { GameContext } from '../state/GameContext';
 import { gameReducer, createInitialState } from '../state/gameReducer';
 import { GameContent } from '../App';
 import { HUD } from '../components/HUD';
+import { LoginScreen } from '../components/LoginScreen';
 import { FriendFarmScene } from '../components/FriendFarmView';
 import { ANIMALS } from '../constants/animals';
 import { SEASON_ORDER } from '../constants/seasons';
@@ -66,6 +67,8 @@ export default function OfflineGame() {
     const id = setInterval(() => dispatch({ type: 'TICK', now: Date.now() }), 1000);
     return () => clearInterval(id);
   }, []);
+  // ?login=1 shows the entry screen (no database is touched until a button is pressed).
+  if (new URLSearchParams(window.location.search).has('login')) return <LoginScreen />;
   // ?visit=1 shows this same farm the way a visiting friend would see it.
   if (new URLSearchParams(window.location.search).has('visit')) {
     return (
