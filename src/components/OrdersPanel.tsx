@@ -49,64 +49,54 @@ export function OrdersPanel() {
   };
 
   return (
-    <div className="panel">
+    <div className="panel ord">
       <h2 className="panel-title">
         <ItemIcon id="menu-orders" fallback="📜" size="1.4em" /> Замовлення
-        {streak > 0 && (
-          <span style={{ fontSize: '13px', marginLeft: '8px', color: '#FF6B35' }}>
-            🔥 {streak} (+{streakBonus}%)
-          </span>
-        )}
+        {streak > 0 && <span className="ord-streak">Серія {streak} · +{streakBonus}%</span>}
       </h2>
-      <ul className="order-list">
+      <ul className="ord-list">
         {state.orders.map((order) => {
           const isExpired = !!order.expired;
           const timeLeft = Math.max(0, Math.ceil((order.expiresAt - Date.now()) / 1000));
           const minutes = Math.floor(timeLeft / 60);
           const seconds = timeLeft % 60;
+          const ready = canFulfill(order.id);
+          const pays = isExpired ? Math.round(order.reward * 0.25) : Math.round(order.reward * (1 + streak * 0.1));
 
           return (
-            <li
-              key={order.id}
-              className={`order-item ${isExpired ? 'order-expired' : ''}`}
-            >
-              <div className="order-header">
-                <span className="order-customer">
-                  {order.customerEmoji} {order.customerName}
+            <li key={order.id} className={`ord-card ${isExpired ? 'ord-card--late' : ''} ${ready ? 'ord-card--ready' : ''}`}>
+              <div className="ord-who">
+                <span className="ord-face">{order.customerEmoji}</span>
+                <b>{order.customerName}</b>
+                <span className={`ord-time ${isExpired ? 'ord-time--late' : ''}`}>
+                  {isExpired ? 'запізно' : `${minutes}:${seconds.toString().padStart(2, '0')}`}
                 </span>
-                {isExpired ? (
-                  <span className="order-timer" style={{ color: '#E53935' }}>💀 Протухло!</span>
-                ) : (
-                  <span className="order-timer">⏱ {minutes}:{seconds.toString().padStart(2, '0')}</span>
-                )}
               </div>
-              <div className="order-items">
-                {Object.entries(order.items).map(([itemId, qty]) => (
-                  <span key={itemId} className="order-item-req">
-                    <ItemIcon id={itemId} fallback={getItemEmoji(itemId)} /> {getItemName(itemId)} ×{qty}
-                    {' '}
-                    <span className={(state.inventory[itemId as ItemId] ?? 0) >= (qty ?? 0) ? 'ingredient-ok' : 'ingredient-missing'}>
-                      ({state.inventory[itemId as ItemId] ?? 0})
+
+              <div className="ord-wants">
+                {Object.entries(order.items).map(([itemId, qty]) => {
+                  const have = state.inventory[itemId as ItemId] ?? 0;
+                  const enough = have >= (qty ?? 0);
+                  return (
+                    <span key={itemId} className={`ord-item ${enough ? 'ord-item--ok' : ''}`} title={getItemName(itemId)}>
+                      <span className="ord-item-pic"><ItemIcon id={itemId} fallback={getItemEmoji(itemId)} size="100%" /></span>
+                      <span className="ord-item-text">
+                        <b>{getItemName(itemId)}</b>
+                        <small>{Math.min(have, qty ?? 0)} із {qty}</small>
+                      </span>
                     </span>
-                  </span>
-                ))}
+                  );
+                })}
               </div>
-              <div className="order-footer">
-                <span className="order-reward">
-                  {isExpired ? (
-                    <span style={{ color: '#E53935' }}>💀 <s>{order.reward}<Coin /></s> → {Math.round(order.reward * 0.25)}<Coin /> (25%)</span>
-                  ) : streak > 0 ? (
-                    <><Coin /> {Math.round(order.reward * (1 + streak * 0.1))} · ✨ {order.xpReward} XP · 🔥+{streakBonus}%</>
-                  ) : (
-                    <><Coin /> {order.reward} · ✨ {order.xpReward} XP</>
-                  )}
+
+              <div className="ord-pay">
+                <span className="ord-reward">
+                  {isExpired && <s>{order.reward}</s>}
+                  <b>{pays}</b><Coin />
+                  <small>+{order.xpReward} XP{isExpired ? ' · лише чверть' : ''}</small>
                 </span>
-                <button
-                  className={`btn ${isExpired ? 'btn-buy' : 'btn-sell'}`}
-                  disabled={!canFulfill(order.id)}
-                  onClick={() => handleFulfill(order.id)}
-                >
-                  {isExpired ? '💀 Виконати' : 'Виконати'}
+                <button className="btn btn-buy" disabled={!ready} onClick={() => handleFulfill(order.id)}>
+                  {ready ? 'Віддати' : 'Ще не все є'}
                 </button>
               </div>
             </li>

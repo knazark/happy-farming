@@ -3070,3 +3070,55 @@ body {
   .inv-sell .btn { font-size: 10.5px; padding: 3px 2px; }
 }
 .night-mode .inv-card { background: linear-gradient(180deg, #334155, #1e293b); border-color: #475569; box-shadow: 0 4px 0 #0b1220; color: #e2e8f0; }
+
+/* ===== Orders: one card a customer, what they want as picture chips, what they pay ===== */
+.ord-streak { margin-left: 10px; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 900; color: #fff; background: linear-gradient(180deg, #ff9f1c, #f07a17); border: 2px solid #b85a0c; vertical-align: middle; }
+.ord-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.ord-card { padding: 12px; background: linear-gradient(180deg, #fffdf6, #fff3d6); border: 3px solid #e0b56d; border-radius: 20px; box-shadow: 0 4px 0 #d2a155; color: #4a2c12; }
+.ord-card--ready { border-color: #58a52c; box-shadow: 0 4px 0 #3b7a1a; background: linear-gradient(180deg, #f8ffec, #e8f6d2); }
+.ord-card--late { border-color: #c9bda2; box-shadow: 0 4px 0 #b3a78d; background: linear-gradient(180deg, #f3ede0, #e6dcc6); }
+.ord-who { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.ord-who b { flex: 1; font-size: 16px; font-weight: 900; }
+.ord-face { width: 40px; height: 40px; display: grid; place-items: center; font-size: 24px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, #ffc23d 70%); border: 3px solid #8a5a2b; box-shadow: 0 2px 0 #6b4226; }
+.ord-time { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 900; color: #6b4a2a; background: #f1dfb6; }
+.ord-time--late { color: #fff; background: #b8301f; }
+.ord-wants { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.ord-item { display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 999px; background: #fde3d6; border: 2px solid #f1b9a3; color: #8a3b1c; }
+.ord-item--ok { background: #e4f4d3; border-color: #b6dc94; color: #2f6314; }
+.ord-item-pic { width: 38px; height: 38px; flex: none; display: grid; place-items: center; font-size: 24px; border-radius: 50%; background: #fffdf6; }
+.ord-item-pic .item-icon { width: 86%; height: 86%; }
+.ord-item-text { display: flex; flex-direction: column; line-height: 1.15; }
+.ord-item-text b { font-size: 13px; font-weight: 900; }
+.ord-item-text small { font-size: 11px; font-weight: 800; }
+.ord-pay { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ord-reward { display: flex; align-items: baseline; gap: 4px; font-size: 20px; font-weight: 900; color: #6b3a00; }
+.ord-reward s { font-size: 13px; color: #9a8b70; margin-right: 4px; }
+.ord-reward small { margin-left: 8px; font-size: 12px; font-weight: 800; color: #8a6a44; }
+.ord-pay .btn { padding: 8px 18px; font-size: 14px; }
+@media (max-width: 500px) {
+  .ord-card { padding: 10px; }
+  .ord-item { padding: 4px 9px 4px 4px; }
+  .ord-item-pic { width: 30px; height: 30px; }
+  .ord-item-text b { font-size: 11.5px; }
+  .ord-reward { font-size: 17px; }
+  .ord-pay .btn { padding: 7px 12px; font-size: 13px; }
+}
+.night-mode .ord-card { background: linear-gradient(180deg, #334155, #1e293b); border-color: #475569; box-shadow: 0 4px 0 #0b1220; color: #e2e8f0; }
+.night-mode .ord-reward { color: #ffd23f; }
+
+/* Friends: the same tabs and rows as the market */
+.panel-popup .neighbor-tabs { gap: 8px; }
+.panel-popup .neighbor-tab {
+  padding: 8px 10px; font-weight: 900; font-size: 14px; color: #6b4226;
+  background: linear-gradient(180deg, #f6e3b4, #e9cf94); border: 3px solid #b98a4a; border-radius: 16px; box-shadow: 0 3px 0 #a0763a;
+}
+.panel-popup .neighbor-tab:hover { background: linear-gradient(180deg, #fbecc4, #efd8a2); transform: translateY(-2px); }
+.panel-popup .neighbor-tab-active,
+.panel-popup .neighbor-tab-active:hover { background: linear-gradient(180deg, #ffe58a, #ffc93a); border-color: #b8791a; color: #4a2c12; box-shadow: 0 1px 0 #8f5c10; transform: translateY(2px); }
+.panel-popup .neighbor-item,
+.panel-popup .leaderboard-row {
+  background: linear-gradient(180deg, #fffdf6, #fff3d6); border: 2px solid #e0b56d; border-radius: 14px; box-shadow: 0 3px 0 #d2a155; color: #4a2c12;
+}
+.panel-popup .leaderboard-row { margin-bottom: 6px; }
+.panel-popup .leaderboard-me { border-color: #58a52c; box-shadow: 0 3px 0 #3b7a1a; background: linear-gradient(180deg, #f8ffec, #e8f6d2); }
+.panel-popup .invite-url { background: #fff6df; border: 2px dashed #c9a565; color: #6b4226; }
