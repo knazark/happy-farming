@@ -69,9 +69,9 @@ export function smoothPath(path: Path, rounds = 3): Path {
 export function farmPaths(layout: FarmLayout): Path[] {
   const f = layout.field;
   const d = decorSpots(layout);
-  // tight to the garden at the back and on the left, where the scarecrow, flowerbed and barrel stand close
+  // tight to the garden on the left, where the barrel stands close; a proper road's width elsewhere
   const left = f.cx - f.w / 2 - 0.6;
-  const back = f.cz - f.d / 2 - 0.55;
+  const back = f.cz - f.d / 2 - 1.4;
   const right = f.cx + f.w / 2 + 1.6;
   const front = f.cz + f.d / 2 + 1.6;
   const doorX = d.house[0] - 1.1;

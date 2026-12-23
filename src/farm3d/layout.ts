@@ -37,23 +37,23 @@ export type DecorSpots = {
 // always in front of it or to its right, so the two never meet.
 function spotsFor(field: Rect): DecorSpots {
   const at = (dx: number, dz: number): [number, number] => [field.cx + dx, field.cz + dz];
-  const back = -field.d / 2; // far edge of the field
+  const back = -field.d / 2; // far edge of the field; the yard behind it leaves room for the road round the garden
   const left = -field.w / 2;
   return {
-    house: at(-1.5, back - 3.5),
-    doghouse: at(left + 0.1, back - 2.8),
+    house: at(-1.5, back - 5.5),
+    doghouse: at(left + 0.1, back - 4.8),
     pond: at(left - 4.9, back + 0.9),
     well: at(left - 3.2, 2.5),
-    scarecrow: at(5.2, back - 1.9),
-    flowerbed: at(2.8, back - 1.8),
+    scarecrow: at(5.2, back - 3.9),
+    flowerbed: at(2.8, back - 3.8),
     barrel: at(left - 1.6, -0.5),
-    haystack: at(8, back - 2.6),
-    kalyna: at(left - 3.4, back - 2.6),
+    haystack: at(8, back - 4.6),
+    kalyna: at(left - 3.4, back - 4.6),
     // On the far side, behind the pen, where its sails show against open meadow.
-    windmill: at(-left + 4.5, back - 5.8),
-    trees: [at(left - 6.9, back - 4.1), at(left - 2.4, back - 6.1), at(4, back - 6.1), at(9, back - 4.1), at(left - 6.4, 3), at(left - 4.4, 6.5)],
+    windmill: at(-left + 4.5, back - 7.8),
+    trees: [at(left - 6.9, back - 6.1), at(left - 2.4, back - 8.1), at(4, back - 8.1), at(9, back - 6.1), at(left - 6.4, 3), at(left - 4.4, 6.5)],
     // The strip of yard in front of the doghouse, clear of the house and of everything else.
-    petArea: { cx: field.cx + left - 0.3, cz: field.cz + back - 1.3, w: 5, d: 1.4 },
+    petArea: { cx: field.cx + left - 0.3, cz: field.cz + back - 3.3, w: 5, d: 1.4 },
   };
 }
 
@@ -91,7 +91,7 @@ function zonesFor(field: Rect, pen: Rect): Record<Zone, Rect> {
     // Ducks and geese keep to the pond and its near bank.
     water: { cx: d.pond[0], cz: d.pond[1] + 1.7, w: 5.6, d: 6 },
     // Hives stand in a row behind the pasture, by the orchard and the mill.
-    apiary: { cx: right + 4.2, cz: back - 2.6, w: 6.4, d: 1.4 },
+    apiary: { cx: right + 4.2, cz: back - 4.4, w: 6.4, d: 1.4 },
     pets: d.petArea,
   };
 }

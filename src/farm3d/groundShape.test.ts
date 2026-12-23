@@ -80,6 +80,14 @@ describe('routePoint', () => {
     expect(q.x).toBeGreaterThan(p.x);
     expect(p.yaw).toBeCloseTo(0, 1);
   });
+  it('the road keeps a tractor\'s width clear of the porch and its step', () => {
+    const d = decorSpots(L);
+    // the porch step reaches 3.15 in front of the house's middle; the tractor is 0.7 wide each side
+    const porchEnd = d.house[1] + 3.15;
+    for (const [x, z] of ring) {
+      if (Math.abs(x - (d.house[0] - 1.1)) < 1.6) expect(z - porchEnd).toBeGreaterThan(0.7);
+    }
+  });
   it('never leaves the road, whatever the distance', () => {
     for (const dist of [-4, 0.1, length * 0.37, length * 3.2]) {
       const p = routePoint(ring, dist);
