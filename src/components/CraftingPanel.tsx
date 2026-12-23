@@ -122,7 +122,7 @@ export function CraftingPanel() {
               <div className="recipe-card__emoji"><ItemIcon id={recipe.id} fallback={recipe.emoji} size="1.7em" /></div>
               <span className="recipe-card__name">{recipe.name}</span>
               {locked ? (
-                <span className="recipe-card__lock">🔒 Рів.{recipe.unlockLevel}</span>
+                <span className="recipe-card__lock"><ItemIcon id="ui-lock" fallback="🔒" /> Рів.{recipe.unlockLevel}</span>
               ) : (
                 <>
                   <div className="recipe-card__ingredients">
@@ -133,7 +133,7 @@ export function CraftingPanel() {
                       const enough = !lockLevel && have >= need;
                       return (
                         <span key={itemId} className={`recipe-card__ing ${lockLevel ? 'ingredient-locked' : enough ? 'ingredient-ok' : 'ingredient-missing'}`}>
-                          {lockLevel ? `🔒 Рів.${lockLevel}` : <><ItemIcon id={itemId} fallback={getItemEmoji(itemId)} />{have}/{need}</>}
+                          {lockLevel ? <><ItemIcon id="ui-lock" fallback="🔒" /> Рів.{lockLevel}</> : <><ItemIcon id={itemId} fallback={getItemEmoji(itemId)} />{have}/{need}</>}
                         </span>
                       );
                     })}

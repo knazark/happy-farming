@@ -119,7 +119,7 @@ export function ShopPanel() {
                   <span className="mk-pic"><ItemIcon id={animal.id} fallback={animal.emoji} size="100%" /></span>
                   <span className="mk-name">{animal.name}</span>
                   {locked ? (
-                    <span className="mk-lock">🔒 Рівень {animal.unlockLevel}</span>
+                    <span className="mk-lock"><ItemIcon id="ui-lock" fallback="🔒" /> Рівень {animal.unlockLevel}</span>
                   ) : (
                     <>
                       <span className="mk-gives">

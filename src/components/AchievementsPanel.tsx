@@ -1,3 +1,4 @@
+import { ItemIcon } from './ItemIcon';
 import { Coin } from './Coin';
 import { useGame } from '../state/GameContext';
 import { ACHIEVEMENT_LIST } from '../constants/achievements';
@@ -15,7 +16,7 @@ export function AchievementsPanel() {
           const unlocked = state.achievements.includes(ach.id);
           return (
             <div key={ach.id} className={`achievement-item ${unlocked ? 'achievement-unlocked' : 'achievement-locked'}`}>
-              <span className="achievement-emoji">{unlocked ? ach.emoji : '🔒'}</span>
+              <span className="achievement-emoji">{unlocked ? ach.emoji : <ItemIcon id="ui-lock" fallback="🔒" />}</span>
               <div className="achievement-info">
                 <strong>{ach.name}</strong>
                 <span className="achievement-desc">{ach.description}</span>

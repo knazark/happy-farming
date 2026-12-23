@@ -166,7 +166,7 @@ export function CropSelector({ plotIndex, onClose }: CropSelectorProps) {
             <div className="cs-later-list">
               {unavailable.map(({ crop, reason }) => (
                 <span key={crop.id} className="cs-chip">
-                  {reason === 'level' ? '🔒' : <ItemIcon id={crop.id} fallback={crop.emoji} />} {crop.name}
+                  {reason === 'level' ? <ItemIcon id="ui-lock" fallback="🔒" /> : <ItemIcon id={crop.id} fallback={crop.emoji} />} {crop.name}
                   <small>
                     {reason === 'level'
                       ? `рівень ${crop.unlockLevel}`

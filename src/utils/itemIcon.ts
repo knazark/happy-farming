@@ -22,14 +22,14 @@ const HUD_ICON = /^(season-(spring|summer|autumn|winter)|weather-(sunny|rainy|st
 
 /** Picture of a crop, an animal or one of the small things above; null for what only has an emoji. */
 export function iconUrl(itemId: string): string | null {
-  if (itemId in CROPS) return `/icons/crop-${itemId}.png`;
-  if (ANIMAL_ICONS.has(itemId)) return `/icons/animal-${itemId}.png`;
-  if (HUD_ICON.test(itemId)) return `/icons/${itemId}.png`;
-  if (itemId in ITEM_ICONS) return `/icons/item-${ITEM_ICONS[itemId]}.png`;
-  if (itemId in RECIPES) return `/icons/dish-${itemId}.png`;
+  if (itemId in CROPS) return `/icons/crop-${itemId}.webp`;
+  if (ANIMAL_ICONS.has(itemId)) return `/icons/animal-${itemId}.webp`;
+  if (HUD_ICON.test(itemId)) return `/icons/${itemId}.webp`;
+  if (itemId in ITEM_ICONS) return `/icons/item-${ITEM_ICONS[itemId]}.webp`;
+  if (itemId in RECIPES) return `/icons/dish-${itemId}.webp`;
   if (itemId.endsWith('_product')) {
     const product = PRODUCT_ICONS[itemId.slice(0, -'_product'.length)];
-    if (product) return `/icons/item-${product}.png`;
+    if (product) return `/icons/item-${product}.webp`;
   }
   return null;
 }
