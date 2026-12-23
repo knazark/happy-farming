@@ -3015,3 +3015,24 @@ body {
 @media (max-width: 500px) { .radio-pop { position: fixed; top: auto; bottom: 96px; left: 8px; right: 8px; width: auto; } }
 .night-mode .radio-pop { background: linear-gradient(180deg, #334155, #1e293b); border-color: #64748b; color: #e2e8f0; box-shadow: 0 5px 0 #0b1220; }
 .night-mode .radio-head small, .night-mode .radio-volume { color: #94a3b8; }
+
+/* header tokens hold rendered icons now: let the picture fill the round badge */
+.game-layout-v2 .hud-env-emoji { background: none; border: 0; overflow: visible; }
+.game-layout-v2 .hud-env-emoji .item-icon { width: 118%; height: 118%; filter: drop-shadow(0 2px 0 rgba(74, 44, 18, 0.25)); }
+.game-layout-v2 .hud-night-btn .item-icon { filter: none; }
+.game-layout-v2 .hud-level-badge .item-icon { width: 1.25em; height: 1.25em; vertical-align: -0.25em; filter: none; }
+/* the little "+30%" tags beside season and weather: tokens like the rest */
+.game-layout-v2 .hud-mod {
+  background: linear-gradient(180deg, #fffaf0, #fbe6b8);
+  border: 2px solid #8a5a2b;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-weight: 900;
+  box-shadow: 0 2px 0 #6b4226;
+}
+.game-layout-v2 .hud-mod--good { color: #2f6314; }
+.game-layout-v2 .hud-mod--bad { color: #b8301f; }
+@media (max-width: 500px) {
+  .game-layout-v2 .hud-env { flex-wrap: wrap; row-gap: 4px; }
+  .game-layout-v2 .hud-mods { flex-basis: 100%; justify-content: flex-end; }
+}

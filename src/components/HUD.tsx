@@ -1,3 +1,4 @@
+import { ItemIcon } from './ItemIcon';
 import { Radio } from './Radio';
 import { Coin } from './Coin';
 import { isSoundOn, setSoundOn } from '../utils/soundSettings';
@@ -66,7 +67,7 @@ export function HUD() {
         <div>
           <h1 className="hud-title">{displayName}</h1>
           <div className="hud-level">
-            <span className="hud-level-badge">⭐ {state.level}</span>
+            <span className="hud-level-badge"><ItemIcon id="ui-star" fallback="⭐" /> {state.level}</span>
             {state.level < MAX_LEVEL && (
               <>
                 <div className="hud-xp-bar">
@@ -84,7 +85,7 @@ export function HUD() {
       <div className="hud-right">
         <div className="hud-env">
           <div className="hud-env-item">
-            <span className="hud-env-emoji">{season.emoji}</span>
+            <span className="hud-env-emoji"><ItemIcon id={`season-${state.season}`} fallback={season.emoji} size="100%" /></span>
             <div className="hud-env-col">
               <span className="hud-env-name">{season.name}</span>
               <span className="hud-env-desc">{season.description}</span>
@@ -92,7 +93,7 @@ export function HUD() {
             </div>
           </div>
           <div className="hud-env-item">
-            <span className="hud-env-emoji">{weather.emoji}</span>
+            <span className="hud-env-emoji"><ItemIcon id={`weather-${state.weather.type}`} fallback={weather.emoji} size="100%" /></span>
             <div className="hud-env-col">
               <span className="hud-env-name">{weather.name}</span>
               <span className="hud-env-desc">{weather.effect}</span>
@@ -120,7 +121,7 @@ export function HUD() {
           title={nightMode ? 'Денний режим' : 'Нічний режим'}
           aria-label={nightMode ? 'Денний режим' : 'Нічний режим'}
         >
-          {nightMode ? '☀️' : '🌙'}
+          <ItemIcon id={nightMode ? 'ui-sun' : 'ui-moon'} fallback={nightMode ? '☀️' : '🌙'} size="1.5em" />
         </button>
         <button
           className="hud-night-btn"
@@ -131,7 +132,7 @@ export function HUD() {
           title={soundOn ? 'Вимкнути звук' : 'Увімкнути звук'}
           aria-label={soundOn ? 'Вимкнути звук' : 'Увімкнути звук'}
         >
-          {soundOn ? '🔊' : '🔇'}
+          <ItemIcon id={soundOn ? 'ui-sound-on' : 'ui-sound-off'} fallback={soundOn ? '🔊' : '🔇'} size="1.5em" />
         </button>
         <Radio />
         <span className="hud-coins"><Coin /> {state.coins}</span>

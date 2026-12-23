@@ -29,6 +29,14 @@ describe('iconUrl', () => {
     const files = Object.keys(import.meta.glob('../../public/icons/*.png'));
     for (const id of ids) expect(files, id).toContain(`../../public${iconUrl(id)}`);
   });
+  it('seasons, weather and the header buttons have pictures, and their files exist', () => {
+    const files = Object.keys(import.meta.glob('../../public/icons/*.png'));
+    const ids = ['season-spring', 'season-summer', 'season-autumn', 'season-winter', 'weather-sunny', 'weather-rainy', 'weather-stormy', 'weather-snowy', 'ui-moon', 'ui-sun', 'ui-sound-on', 'ui-sound-off', 'ui-star', 'ui-lock'];
+    for (const id of ids) {
+      expect(iconUrl(id)).toBe(`/icons/${id}.png`);
+      expect(files, id).toContain(`../../public/icons/${id}.png`);
+    }
+  });
   it('unknown things fall back to their emoji', () => {
     expect(iconUrl('no-such-thing')).toBeNull();
   });

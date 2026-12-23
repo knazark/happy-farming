@@ -312,6 +312,150 @@ def radio():
         cyl((x + 0.08, -0.1, z + 0.16), 0.018, 0.32, "#e5462f")
 
 
+def cloud(z=0.75, color="#f3f7fb"):
+    for x, y, zz, r in ((0, 0, z, 0.42), (0.45, 0, z - 0.06, 0.33), (-0.45, 0, z - 0.08, 0.3), (0.18, 0, z + 0.26, 0.3), (-0.2, 0, z + 0.2, 0.26)):
+        ball((x, y, zz), (r, r * 0.8, r * 0.85), color)
+    ball((0, 0, z - 0.2), (0.7, 0.3, 0.2), color)
+
+
+def sun_at(at=(0, 0, 0.75), r=0.42):
+    at = Vector(at)
+    ball(at, (r, r * 0.6, r), "#ffc93a")
+    ball(at + Vector((0, -r * 0.3, 0)), (r * 0.82, r * 0.5, r * 0.82), "#ffe27a")
+    for a in range(10):
+        t = a * math.tau / 10
+        d = Vector((math.cos(t), 0, math.sin(t)))
+        cyl(at + d * r * 1.45, r * 0.11, r * 0.42, "#ffb020", rot=(0, math.pi / 2 - t, 0), r2=r * 0.02)
+
+
+def w_sunny():
+    sun_at((0, 0, 0.75), 0.46)
+
+
+def w_rainy():
+    cloud(0.95, "#c9d6e6")
+    for x in (-0.4, -0.05, 0.32):
+        ball((x, -0.05, 0.3), (0.07, 0.07, 0.13), "#4aa3e8")
+        cyl((x + 0.02, -0.05, 0.42), 0.055, 0.14, "#4aa3e8", rot=(0, 0.15, 0), r2=0.005)
+
+
+def w_stormy():
+    cloud(0.98, "#8b97ab")
+    for a, b in (((0.12, -0.2, 0.68), (-0.14, -0.2, 0.38)), ((-0.14, -0.2, 0.38), (0.1, -0.2, 0.4)), ((0.1, -0.2, 0.4), (-0.12, -0.2, 0.02))):
+        a, b = Vector(a), Vector(b)
+        bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=0.09, radius2=0.05, depth=(b - a).length, location=(a + b) / 2)
+        o = done(bpy.context.object, "#ffd23f")
+        o.rotation_euler = (b - a).to_track_quat("Z", "Y").to_euler()
+
+
+def w_snowy():
+    cloud(0.95, "#e8f1fa")
+    for x, z in ((-0.4, 0.32), (0.0, 0.2), (0.38, 0.34), (-0.18, 0.02), (0.22, 0.0)):
+        ball((x, -0.05, z), 0.07, "#ffffff")
+
+
+def s_spring():
+    for a in range(5):
+        t = a * math.tau / 5 + 0.3
+        ball((math.cos(t) * 0.36, 0, 0.75 + math.sin(t) * 0.36), (0.3, 0.1, 0.3), "#ff9fc2")
+        ball((math.cos(t) * 0.42, -0.06, 0.75 + math.sin(t) * 0.42), (0.16, 0.05, 0.16), "#ffd1e3")
+    ball((0, -0.08, 0.75), (0.17, 0.1, 0.17), "#ffd23f")
+
+
+def s_summer():
+    for a in range(12):
+        t = a * math.tau / 12
+        ball((math.cos(t) * 0.5, 0, 0.75 + math.sin(t) * 0.5), (0.2, 0.06, 0.13), "#ffc93a", rot=(0, -t, 0))
+    ball((0, -0.03, 0.75), (0.34, 0.12, 0.34), "#6b4226")
+    ball((0, -0.1, 0.75), (0.26, 0.06, 0.26), "#8a5a2b")
+
+
+def s_autumn():
+    # a maple-ish leaf: five lobes on a stem
+    for t, r in ((math.pi / 2, 0.42), (math.pi / 2 + 1.0, 0.34), (math.pi / 2 - 1.0, 0.34), (math.pi / 2 + 2.0, 0.24), (math.pi / 2 - 2.0, 0.24)):
+        ball((math.cos(t) * r * 0.75, 0, 0.72 + math.sin(t) * r * 0.75), (0.2, 0.05, r * 0.72), "#f0711c", rot=(0, math.pi / 2 - t, 0))
+    ball((0, 0, 0.7), (0.3, 0.06, 0.28), "#f59a2a")
+    cyl((0.02, 0, 0.3), 0.03, 0.4, "#8a5a2b", rot=(0, 0.15, 0))
+
+
+def s_winter():
+    c = Vector((0, 0, 0.75))
+    ball(c, 0.1, "#bfe6ff")
+    for a in range(6):
+        t = a * math.tau / 6 + math.pi / 2
+        d = Vector((math.cos(t), 0, math.sin(t)))
+        cyl(c + d * 0.3, 0.045, 0.6, "#8fd0ff", rot=(0, math.pi / 2 - t, 0))
+        for s in (-1, 1):
+            t2 = t + s * 0.8
+            d2 = Vector((math.cos(t2), 0, math.sin(t2)))
+            cyl(c + d * 0.36 + d2 * 0.1, 0.035, 0.22, "#8fd0ff", rot=(0, math.pi / 2 - t2, 0))
+        ball(c + d * 0.6, 0.06, "#e8f6ff")
+
+
+def u_moon():
+    # a crescent: one disc with another bitten out of it
+    moon = ball((0, 0, 0.75), (0.52, 0.2, 0.52), "#ffe27a")
+    bite = ball((0.26, 0, 0.9), (0.46, 0.4, 0.46), "#ffe27a")
+    cut = moon.modifiers.new("cut", "BOOLEAN")
+    cut.object = bite
+    cut.operation = "DIFFERENCE"
+    bpy.context.view_layer.objects.active = moon
+    bpy.ops.object.modifier_apply(modifier="cut")
+    bpy.data.objects.remove(bite)
+    for x, z in ((0.42, 1.1), (0.6, 0.62), (0.2, 0.72)):
+        ball((x, 0, z), 0.055, "#fff0a8")
+
+
+def u_sun():
+    sun_at((0, 0, 0.75), 0.4)
+
+
+def speaker(on=True):
+    box((-0.3, 0, 0.75), (0.3, 0.3, 0.36), "#8a5a2b")
+    cyl((0.02, 0, 0.75), 0.2, 0.5, "#a8743e", rot=(0, X, 0), r2=0.46)
+    cyl((0.28, 0, 0.75), 0.44, 0.04, "#5b3a1e", rot=(0, X, 0))
+    if on:
+        for r in (0.3, 0.5):
+            for a in range(7):
+                t = (a - 3) * 0.26
+                ball((0.42 + math.cos(t) * r, 0, 0.75 + math.sin(t) * r), 0.05, "#58a52c")
+    else:
+        for s in (-1, 1):
+            box((0.72, -0.02, 0.75), (0.5, 0.08, 0.09), "#e5462f", rot=(0, s * math.pi / 4, 0))
+
+
+def u_sound_on():
+    speaker(True)
+
+
+def u_sound_off():
+    speaker(False)
+
+
+def u_star():
+    c = Vector((0, 0, 0.75))
+    ball(c, (0.3, 0.14, 0.3), "#ffd23f")
+    for a in range(5):
+        t = a * math.tau / 5 + math.pi / 2
+        d = Vector((math.cos(t), 0, math.sin(t)))
+        cyl(c + d * 0.38, 0.2, 0.5, "#ffc93a", rot=(0, math.pi / 2 - t, 0), r2=0.01)
+    ball(c + Vector((-0.08, -0.12, 0.1)), (0.1, 0.04, 0.08), "#fff0a8")
+
+
+def u_lock():
+    box((0, 0, 0.42), (0.8, 0.3, 0.64), "#ffc23d")
+    torus((0, 0, 0.82), 0.26, 0.075, "#9aa3ad", rot=(X, 0, 0))
+    ball((0, -0.16, 0.46), 0.09, "#5b3a1e")
+    box((0, -0.16, 0.34), (0.07, 0.04, 0.16), "#5b3a1e")
+
+
+HUD_ICONS = {
+    "weather-sunny": w_sunny, "weather-rainy": w_rainy, "weather-stormy": w_stormy, "weather-snowy": w_snowy,
+    "season-spring": s_spring, "season-summer": s_summer, "season-autumn": s_autumn, "season-winter": s_winter,
+    "ui-moon": u_moon, "ui-sun": u_sun, "ui-sound-on": u_sound_on, "ui-sound-off": u_sound_off, "ui-star": u_star, "ui-lock": u_lock,
+}
+
+
 ITEMS = dict(
     radio=radio, tractor=tractor, seedbag=seedbag, fuel=fuel,
     egg=egg, feather=feather, down=down, meat=meat, wool=wool, milk=milk, mushroom=mushroom, fish=fish, bone=bone,
@@ -688,7 +832,7 @@ def render(name, out, yaw=0.5, pitch=0.42, pad=1.1):
     sh.show_cavity = True; sh.cavity_type = "WORLD"; sh.cavity_ridge_factor = 0.4; sh.cavity_valley_factor = 0.6
     sh.show_object_outline = True; sh.object_outline_color = (0.29, 0.2, 0.15); sh.show_specular_highlight = False
     sc.display.render_aa = "16"
-    (ITEMS.get(name) or DISHES.get(name) or globals()[name])()
+    (ITEMS.get(name) or DISHES.get(name) or HUD_ICONS.get(name) or globals()[name])()
     bpy.context.view_layer.update()
     lo = Vector((1e9,) * 3); hi = Vector((-1e9,) * 3)
     for o in sc.objects:
@@ -721,6 +865,12 @@ for name in ITEMS:
     if ONLY and name not in ONLY:
         continue
     render(name, os.path.join(OUT, f"item-{name}.png"))
+    made.append(name)
+for name in HUD_ICONS:
+    if ONLY and name not in ONLY and "hud" not in ONLY:
+        continue
+    # seen straight on, like a badge
+    render(name, os.path.join(OUT, f"{name}.png"), yaw=0.18, pitch=0.12)
     made.append(name)
 for name in DISHES:
     if ONLY and name not in ONLY and "dishes" not in ONLY:
