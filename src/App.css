@@ -3036,3 +3036,37 @@ body {
   .game-layout-v2 .hud-env { flex-wrap: wrap; row-gap: 4px; }
   .game-layout-v2 .hud-mods { flex-basis: 100%; justify-content: flex-end; }
 }
+
+/* The curtain over the farm while it loads (here, not in the 3D chunk's styles: it shows before that chunk arrives) */
+.f3d-curtain {
+  position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: radial-gradient(circle at 50% 38%, #d8f0a0 0%, #a9d86e 45%, #7cc242 100%);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.f3d-curtain-lift { opacity: 0; transform: translateY(-3%); pointer-events: none; }
+.f3d-curtain-sun { width: 120px; height: 120px; animation: f3d-curtain-turn 6s linear infinite; }
+.f3d-curtain-sun .item-icon { filter: drop-shadow(0 6px 0 rgba(74, 44, 18, 0.2)); }
+.f3d-curtain-title { font: 900 22px system-ui, sans-serif; color: #3b5a14; text-shadow: 0 2px 0 rgba(255, 255, 255, 0.6); }
+.f3d-curtain-bar { width: min(260px, 60%); height: 18px; padding: 3px; border-radius: 999px; background: #fffaf0; border: 3px solid #8a5a2b; box-shadow: 0 4px 0 #6b4226; }
+.f3d-curtain-bar span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ffc93a, #ff9f1c); transition: width 0.3s ease; }
+@keyframes f3d-curtain-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .f3d-curtain-sun { animation: none; } }
+
+/* ===== The store (inventory): shelves of picture tiles ===== */
+.inv-group { margin: 12px 2px 8px; font-size: 13px; font-weight: 900; letter-spacing: 0.4px; text-transform: uppercase; color: #8a6a44; }
+.inv-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px 10px; }
+.inv-card {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px;
+  background: linear-gradient(180deg, #fffdf6, #fff3d6); border: 3px solid #e0b56d; border-radius: 18px; box-shadow: 0 4px 0 #d2a155; color: #4a2c12;
+}
+.inv-pic { width: 64px; height: 64px; background: radial-gradient(circle at 35% 25%, #ffffff, #fbe9c0 78%); }
+.inv-sell { display: flex; flex-direction: column; gap: 5px; width: 100%; margin-top: 2px; }
+.inv-sell .btn { width: 100%; padding: 4px 6px; font-size: 12px; white-space: nowrap; }
+.inv .mk-pen { margin-top: 4px; }
+@media (max-width: 500px) {
+  .inv-grid { grid-template-columns: repeat(3, 1fr); gap: 10px 6px; }
+  .inv-card { padding: 8px 4px; border-radius: 14px; }
+  .inv-pic { width: 50px; height: 50px; }
+  .inv-sell .btn { font-size: 10.5px; padding: 3px 2px; }
+}
+.night-mode .inv-card { background: linear-gradient(180deg, #334155, #1e293b); border-color: #475569; box-shadow: 0 4px 0 #0b1220; color: #e2e8f0; }

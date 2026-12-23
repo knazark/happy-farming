@@ -21,6 +21,7 @@ import { dragMove, dragStart, type Drag } from './dragPan';
 import { scenePalette } from './palette';
 import { useNightMode } from './useNightMode';
 import { PlotTile } from './PlotTile';
+import { FarmCurtain } from './FarmCurtain';
 import { Weather3D } from './Weather3D';
 import { AnimalPen } from './AnimalPen';
 import { Scene } from './Scene';
@@ -214,6 +215,7 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onUnavailable, farm
       )}
       {/* the sky's mood over the whole picture: overcast for rain, dark with lightning for a storm */}
       {sky !== 'sunny' && <div className={`f3d-sky f3d-sky-${sky}`} aria-hidden="true" />}
+      <FarmCurtain started={size.w > 0} />
       <div className="f3d-zoom">
         <button type="button" aria-label="Наблизити" onClick={() => setRawView(zoomBy(view, 1.3, model, size.w, size.h))}>+</button>
         <button type="button" aria-label="Віддалити" onClick={() => setRawView(zoomBy(view, 1 / 1.3, model, size.w, size.h))}>−</button>

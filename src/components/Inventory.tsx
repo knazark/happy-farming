@@ -53,23 +53,45 @@ export function Inventory({ onClose }: { onClose?: () => void }) {
     onClose?.();
   };
 
+  const full = totalItems >= state.storageCapacity;
+  const canGrow = state.storageCapacity < STORAGE_MAX;
+  const growCost = storageUpgradeCost(state.storageCapacity);
+
   return (
-    <div className="panel">
+    <div className="panel inv">
       <h2 className="panel-title">
-        <ItemIcon id="menu-inventory" fallback="🧺" size="1.4em" /> Інвентар ({totalItems}/{state.storageCapacity})
+        <ItemIcon id="menu-inventory" fallback="🧺" size="1.4em" /> Комора
         {marketLabel && <span className="market-label"> {marketLabel}</span>}
       </h2>
-      {totalItems >= state.storageCapacity && (
-        <div style={{ background: '#FFF3E0', border: '1px solid #FF9800', borderRadius: 8, padding: '8px 12px', marginBottom: 10, fontSize: 13, textAlign: 'center', color: '#E65100' }}>
-          ⚠️ Інвентар повний! Продайте предмети або збільшіть місце
+
+      {/* how full the store is, and the way to make it bigger */}
+      <div className={`mk-pen ${full ? 'mk-pen--full' : ''}`}>
+        <div className="mk-pen-info">
+          <b>Зайнято: {totalItems} із {state.storageCapacity}</b>
+          <div className="mk-pen-bar"><span style={{ width: `${Math.min(100, (totalItems / state.storageCapacity) * 100)}%` }} /></div>
+          {full && <small>Комора повна — продайте щось або розширте її</small>}
+          {!canGrow && <small style={{ color: '#8a6a44' }}>Більшою комора вже не буває ({STORAGE_MAX})</small>}
         </div>
-      )}
+        {canGrow && (
+          <button
+            className="btn btn-buy"
+            disabled={state.coins < growCost}
+            onClick={() => {
+              dispatch({ type: 'UPGRADE_STORAGE' });
+              showToast(`🧺 Інвентар збільшено! +${STORAGE_UPGRADE_AMOUNT} місць −${growCost}💰`, 'spend');
+            }}
+          >
+            +{STORAGE_UPGRADE_AMOUNT} місць · {growCost}<Coin />
+          </button>
+        )}
+      </div>
+
       {items.length === 0 ? (
-        <p className="panel-empty">Порожньо</p>
+        <p className="panel-empty">У коморі порожньо — зберіть урожай</p>
       ) : (
         <>
           {items.length > 1 && (
-            <button className="btn btn-sell-all" onClick={handleSellAll}>
+            <button className="btn btn-sell mk-feed" onClick={handleSellAll}>
               Продати все · {sellAllTotal}<Coin />
             </button>
           )}
@@ -86,44 +108,32 @@ export function Inventory({ onClose }: { onClose?: () => void }) {
               else crops.push(item);
             }
             const groups = [
-              { label: '🌾 Культури', items: crops },
-              { label: '🐾 Продукти', items: products },
-              { label: '🧑‍🍳 Крафт', items: crafts },
-              { label: '🪵 Інше', items: other },
-            ].filter(g => g.items.length > 0);
+              { label: 'Урожай', items: crops },
+              { label: 'Від тварин', items: products },
+              { label: 'Страви й вироби', items: crafts },
+              { label: 'Інше', items: other },
+            ].filter((g) => g.items.length > 0);
 
-            return groups.map(group => (
+            return groups.map((group) => (
               <div key={group.label}>
-                <div className="inventory-group-label">
-                  {group.label}
-                </div>
-                <ul className="inventory-list">
+                <div className="inv-group">{group.label}</div>
+                <ul className="inv-grid">
                   {group.items.map(([id, qty]) => {
                     const info = getItemInfo(id as ItemId);
                     const unitPrice = Math.round(info.sellPrice * state.marketPriceMultiplier);
                     const totalPrice = Math.round(info.sellPrice * qty! * state.marketPriceMultiplier);
                     return (
-                      <li key={id} className="inventory-item">
-                        <span className="inventory-item-info">
-                          <ItemIcon id={id} fallback={info.emoji} size="1.5em" /> {info.name} × {qty}
-                        </span>
-                        <div className="inventory-buttons">
-                          <button
-                            className="btn btn-sell"
-                            onClick={() =>
-                              dispatch({ type: 'SELL_ITEM', itemId: id as ItemId, quantity: 1 })
-                            }
-                          >
-                            1 ({unitPrice}<Coin />)
+                      <li key={id} className="inv-card">
+                        <span className="mk-owned">×{qty}</span>
+                        <span className="mk-pic inv-pic"><ItemIcon id={id} fallback={info.emoji} size="100%" /></span>
+                        <span className="mk-name">{info.name}</span>
+                        <div className="inv-sell">
+                          <button className="btn btn-sell" onClick={() => dispatch({ type: 'SELL_ITEM', itemId: id as ItemId, quantity: 1 })}>
+                            1 · {unitPrice}<Coin />
                           </button>
                           {qty! > 1 && (
-                            <button
-                              className="btn btn-sell"
-                              onClick={() =>
-                                dispatch({ type: 'SELL_ITEM', itemId: id as ItemId, quantity: qty! })
-                              }
-                            >
-                              Все ({totalPrice}<Coin />)
+                            <button className="btn btn-sell" onClick={() => dispatch({ type: 'SELL_ITEM', itemId: id as ItemId, quantity: qty! })}>
+                              Усі · {totalPrice}<Coin />
                             </button>
                           )}
                         </div>
@@ -135,24 +145,6 @@ export function Inventory({ onClose }: { onClose?: () => void }) {
             ));
           })()}
         </>
-      )}
-
-      {state.storageCapacity < STORAGE_MAX ? (
-        <button
-          className="btn btn-buy shop-upgrade-btn"
-          disabled={state.coins < storageUpgradeCost(state.storageCapacity)}
-          onClick={() => {
-            const cost = storageUpgradeCost(state.storageCapacity);
-            dispatch({ type: 'UPGRADE_STORAGE' });
-            showToast(`🧺 Інвентар збільшено! +${STORAGE_UPGRADE_AMOUNT} місць −${cost}💰`, 'spend');
-          }}
-        >
-          <ItemIcon id="menu-inventory" fallback="🧺" size="1.4em" /> Збільшити +{STORAGE_UPGRADE_AMOUNT} ({storageUpgradeCost(state.storageCapacity)}<Coin />)
-        </button>
-      ) : (
-        <div style={{ textAlign: 'center', color: '#9A7B55', fontSize: '13px', padding: '8px' }}>
-          📦 Максимальний інвентар ({STORAGE_MAX})
-        </div>
       )}
     </div>
   );

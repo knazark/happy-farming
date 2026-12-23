@@ -240,7 +240,16 @@ export function GameContent() {
       <div className="game-center">
         {farmBroken ? farmDown : (
           <FarmErrorBoundary fallback={farmDown}>
-            <Suspense fallback={null}>
+            <Suspense
+              fallback={(
+                // the same curtain the farm itself shows, while its code is still on the way
+                <div className="f3d-curtain" role="status">
+                  <div className="f3d-curtain-sun"><ItemIcon id="season-summer" fallback="🌻" size="100%" /></div>
+                  <div className="f3d-curtain-title">Ферма прокидається…</div>
+                  <div className="f3d-curtain-bar"><span style={{ width: '5%' }} /></div>
+                </div>
+              )}
+            >
               <Farm3D
                 onPlotClick={handlePlotClick}
                 onAnimalClick={handleAnimalClick}
@@ -285,11 +294,11 @@ export function GameContent() {
         <button
           className={`bar-btn ${activePanel === 'inventory' ? 'bar-btn-active' : ''}`}
           onClick={() => togglePanel('inventory')}
-          aria-label="Інвентар"
+          aria-label="Комора"
           aria-current={activePanel === 'inventory' ? 'page' : undefined}
         >
           <span className="bar-btn-icon" aria-hidden="true"><ItemIcon id="menu-inventory" fallback="🧺" size="1.25em" /></span>
-          <span className="bar-btn-label">Інвентар</span>
+          <span className="bar-btn-label">Комора</span>
           {inventoryCount > 0 && <span className="bar-badge">{inventoryCount}</span>}
         </button>
         <button
@@ -321,7 +330,7 @@ export function GameContent() {
               className="panel-popup"
               role="dialog"
               aria-modal="true"
-              aria-label={activePanel === 'shop' ? 'Магазин' : activePanel === 'crafting' ? 'Крафт' : activePanel === 'orders' ? 'Замовлення' : activePanel === 'inventory' ? 'Інвентар' : 'Друзі'}
+              aria-label={activePanel === 'shop' ? 'Магазин' : activePanel === 'crafting' ? 'Крафт' : activePanel === 'orders' ? 'Замовлення' : activePanel === 'inventory' ? 'Комора' : 'Друзі'}
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
