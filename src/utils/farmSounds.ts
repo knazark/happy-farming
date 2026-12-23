@@ -1,6 +1,7 @@
 // Sounds of the farm: mostly synthesised with Web Audio, with recordings (public/sounds) replacing them one by one.
 // Everything is gentle and in one pentatonic scale, so any combination sounds friendly.
-import type { Season } from '../types';
+import type { Season, WeatherType } from '../types';
+import { ambienceTrack, type AmbienceTrack } from './ambienceTrack';
 import { isSoundOn, noteHz, SOUND_CHANGE_EVENT } from './soundSettings';
 
 let ctx: AudioContext | null = null;
@@ -27,6 +28,7 @@ function audio(): { ctx: AudioContext; master: GainNode; ambience: GainNode } | 
     window.addEventListener(SOUND_CHANGE_EVENT, () => {
       on = isSoundOn();
       master?.gain.setTargetAtTime(on ? 0.6 : 0, ctx!.currentTime, 0.05);
+      applyAmbience();
     });
   }
   if (ctx.state === 'suspended') void ctx.resume();
@@ -164,63 +166,72 @@ export function voice(animalId: string): void {
   if (VOICES.has(animalId)) sample(`voice-${animalId}`, 0.85, 600);
 }
 
-let ambienceTimer: ReturnType<typeof setInterval> | null = null;
+// ---- background: a recording that loops for as long as it suits the season, hour and weather
+let wanted: AmbienceTrack | null = null;
+let playing: { name: AmbienceTrack; src: AudioBufferSourceNode; gain: GainNode } | null = null;
+const loops = new Map<AmbienceTrack, AudioBuffer | 'loading'>();
+const AMBIENCE_VOLUME = 0.55;
 
-function chirp(into: AudioNode) {
-  const a = audio();
-  if (!a) return;
-  const t = a.ctx.currentTime;
-  const base = 9 + Math.floor(Math.random() * 6);
-  const count = 2 + Math.floor(Math.random() * 3);
-  for (let i = 0; i < count; i++) {
-    const osc = a.ctx.createOscillator();
-    const gain = a.ctx.createGain();
-    const at = t + i * 0.11;
-    const hz = noteHz(base + (i % 2));
-    osc.frequency.setValueAtTime(hz * 1.15, at);
-    osc.frequency.exponentialRampToValueAtTime(hz, at + 0.06);
-    gain.gain.setValueAtTime(0, at);
-    gain.gain.linearRampToValueAtTime(0.05, at + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0008, at + 0.09);
-    osc.connect(gain);
-    gain.connect(into);
-    osc.start(at);
-    osc.stop(at + 0.11);
+/** Brings what is heard in line with what is wanted; safe to call at any time, any number of times. */
+function applyAmbience(): void {
+  // Not before the first tap: until then the browser keeps the audio context suspended.
+  if (!ctx || ctx.state !== 'running' || !ambience) return;
+  const now = ctx.currentTime;
+  const target = on ? wanted : null;
+  if (playing && playing.name !== target) {
+    // fade the old one out and let it go
+    const old = playing;
+    playing = null;
+    old.gain.gain.cancelScheduledValues(now);
+    old.gain.gain.setTargetAtTime(0, now, 0.5);
+    old.src.stop(now + 2.5);
   }
-}
-
-function cricket(into: AudioNode) {
-  const a = audio();
-  if (!a) return;
-  const t = a.ctx.currentTime;
-  for (let i = 0; i < 4; i++) note(4200, t + i * 0.055, 0.04, 0.018, 'sine', into);
+  if (!target || playing) return;
+  const got = loops.get(target);
+  if (got === 'loading') return;
+  if (!got) {
+    loops.set(target, 'loading');
+    const context = ctx;
+    fetch(`/sounds/${target}.mp3`)
+      .then((r) => r.arrayBuffer())
+      .then((data) => context.decodeAudioData(data))
+      .then((buffer) => {
+        loops.set(target, buffer);
+        applyAmbience();
+      })
+      .catch(() => loops.delete(target));
+    return;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = got;
+  src.loop = true;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.setTargetAtTime(AMBIENCE_VOLUME, now, 0.9);
+  src.connect(gain);
+  gain.connect(ambience);
+  src.start();
+  playing = { name: target, src, gain };
 }
 
 /**
- * Background life: birdsong by day, crickets at night, a breath of wind now and then.
- * Safe to call again whenever season or time of day changes; starts only once sound is allowed.
+ * Background life, from recordings: birdsong by day, frogs at night, rain and thunder when the
+ * weather turns; winter is quiet. Safe to call whenever season, hour or weather changes.
  */
-export function setAmbience(season: Season, night: boolean): void {
-  if (ambienceTimer) clearInterval(ambienceTimer);
-  ambienceTimer = setInterval(() => {
-    // Not before the first tap: until then the browser keeps the audio context suspended.
-    if (!ctx || ctx.state !== 'running' || !on || !ambience || document.hidden) return;
-    const roll = Math.random();
-    if (night) {
-      if (roll < 0.55) cricket(ambience);
-    } else if (season !== 'winter') {
-      if (roll < 0.3) chirp(ambience);
-    }
-    if (roll > 0.93) puff(ctx.currentTime, 1.6, season === 'winter' ? 0.07 : 0.04, 350, ambience);
-  }, 900);
+export function setAmbience(season: Season, night: boolean, weather: WeatherType = 'sunny'): void {
+  wanted = ambienceTrack(season, night, weather);
+  applyAmbience();
 }
 
 export function stopAmbience(): void {
-  if (ambienceTimer) clearInterval(ambienceTimer);
-  ambienceTimer = null;
+  wanted = null;
+  applyAmbience();
 }
 
 /** Call from the first tap or click anywhere, so sound is ready by the time something plays. */
 export function unlockAudio(): void {
-  audio();
+  const a = audio();
+  // the context may still be resuming: try now and once it reports running
+  applyAmbience();
+  if (a && a.ctx.state !== 'running') void a.ctx.resume().then(applyAmbience);
 }

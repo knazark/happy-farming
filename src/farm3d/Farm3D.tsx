@@ -76,9 +76,9 @@ export default function Farm3D({ onPlotClick, onAnimalClick, onUnavailable, farm
   const palette = useMemo(() => scenePalette(state.season, night), [state.season, night]);
   // Birdsong by day, crickets at night; it stops with the 3D view.
   useEffect(() => {
-    setAmbience(state.season, night);
+    setAmbience(state.season, night, state.weather.type);
     return stopAmbience;
-  }, [state.season, night]);
+  }, [state.season, night, state.weather.type]);
 
   // What is waiting for the player: shown as one big button, and announced with a chime when it grows.
   const ready = useMemo(
